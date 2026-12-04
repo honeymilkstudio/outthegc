@@ -139,11 +139,14 @@ async function audienceOf(plan: any) {
   for (const gid of plan.audience?.groups || []) { const g: any = await getJ(`g/${gid}`); (g?.members || []).forEach((m: string) => out.add(m)); }
   (plan.audience?.people || []).forEach((p: string) => out.add(p));
   if (plan.audience?.friends) (await myFriends(plan.owner)).forEach((f) => out.add(f));
+  // surprise: people it's kept secret from never get it, not even a notification
+  for (const h of plan.audience?.hide || []) if (h !== plan.owner) out.delete(h);
   return out;
 }
 async function canSee(uid: string, plan: any) {
   if (!plan) return false;
   if (plan.owner === uid) return true;
+  if ((plan.audience?.hide || []).includes(uid)) return false; // it's a surprise for them
   if ((plan.audience?.people || []).includes(uid)) return true;
   const gs = new Set(await myGroups(uid));
   if ((plan.audience?.groups || []).some((g: string) => gs.has(g))) return true;
@@ -153,6 +156,7 @@ async function canSee(uid: string, plan: any) {
 /* group-shared plans are group property: any member of one of its groups can lock/cancel/edit, like the group chat */
 async function canEdit(uid: string, plan: any) {
   if (plan.owner === uid) return true;
+  if ((plan.audience?.hide || []).includes(uid)) return false;
   if (plan.kind === "mine") return false;
   const gs = new Set(await myGroups(uid));
   return (plan.audience?.groups || []).some((g: string) => gs.has(g));
@@ -178,7 +182,9 @@ async function cleanAudience(uid: string, a: any) {
   const allowed = new Set(await myFriends(uid));
   for (const g of gs) { const gd: any = await getJ(`g/${g}`); (gd?.members || []).forEach((m: string) => allowed.add(m)); }
   const people = Array.isArray(a?.people) ? [...new Set(a.people.filter((p: unknown) => typeof p === "string" && allowed.has(p as string) && p !== uid))].slice(0, 50) as string[] : [];
-  return { groups, people, friends: a?.friends === true };
+  // "keep it a secret from": anyone u could share with (or who's in one of the picked groups)
+  const hide = Array.isArray(a?.hide) ? [...new Set(a.hide.filter((p: unknown) => typeof p === "string" && allowed.has(p as string) && p !== uid))].slice(0, 20) as string[] : [];
+  return { groups, people: people.filter((p) => !hide.includes(p)), friends: a?.friends === true, hide };
 }
 
 function cleanPlan(b: any, id: string, owner: string, audience: any, created: number) {
@@ -467,7 +473,8 @@ async function snapshot(uid: string) {
   lists.flat().forEach((k) => planIds.add(k));
   const cutoff = (() => { const d = new Date(); d.setDate(d.getDate() - 45); return d.toISOString().slice(0, 10); })();
   const plans = ((await Promise.all([...planIds].map((p) => getJ(`x/${p}`)))).filter(Boolean) as any[])
-    .filter((p) => p.dates?.some((d: string) => d >= cutoff));
+    .filter((p) => p.dates?.some((d: string) => d >= cutoff))
+    .filter((p) => p.owner === uid || !(p.audience?.hide || []).includes(uid)); // surprises stay hidden from the person they're for
   const visible = new Set(plans.map((p) => p.id));
   const uids = new Set<string>([uid, ...fids]);
   groups.forEach((g) => g.members.forEach((m: string) => uids.add(m)));

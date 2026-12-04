@@ -258,6 +258,15 @@ button.big,.btn.big{min-height:54px;padding:12px 26px;font-size:17px}
 .ways .gbtn>div{width:100%;display:flex;justify-content:center}
 .altbtn{min-height:40px!important;height:40px;font-size:14px!important;font-weight:500!important;letter-spacing:.01em;border-width:1px!important;border-color:#dadce0!important;border-radius:999px;color:#1f1f1f!important}
 .altbtn .wi{font-size:15px}
+.whenpick{display:grid;gap:8px}
+.wl{font-weight:600;font-size:14px;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line,#3a2a33);background:transparent;color:inherit;border-radius:999px;padding:7px 13px;font-weight:600;font-size:14px;min-height:36px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--lime);color:var(--limeInk);border-color:var(--lime)}
+.chip.more{border-style:dashed;opacity:.85}
+.othertime{display:flex;gap:8px;align-items:center}.othertime input{max-width:180px}
+.secret{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line,#e4e2e8)}
+.hidepill[aria-pressed="true"]{background:#ff2e9a!important;color:#fff!important;border-color:#ff2e9a!important}
 .trouble{justify-self:center;font-size:13px!important;color:#6d6470!important;text-decoration:underline;text-underline-offset:3px;min-height:0!important;padding:4px 0!important}
 .helpitem{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:#f6f6f8;font-size:14px}.helpitem span{color:#4a3a44}.helpitem a{color:#c4006a}
 .minor{justify-content:center;margin-top:0;flex-direction:column;align-items:center;gap:0}.minor .ghost{min-height:0;padding:3px 0}
@@ -779,11 +788,13 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
       <div class="datelist" id="p-dates" style="margin-top:5px"></div>
       <button type="button" class="ghost" id="p-adddate" style="font-size:14px;padding-left:0">+ another option</button>
     </div>
-    <div class="two">
-      <label for="p-slot">roughly when
-        <select id="p-slot"><option value="">whenever</option><option value="morning">morning</option><option value="afternoon">afternoon</option><option value="evening">evening</option><option value="late">late night</option></select>
-      </label>
-      <label for="p-time">exact time <span class="hint">if u know</span><input id="p-time" type="time"></label>
+    <div class="whenpick">
+      <div class="wl">roughly when</div>
+      <div class="chips" id="slot-chips" role="group" aria-label="roughly when"></div>
+      <div class="wl">exact time <span class="hint">if u know</span></div>
+      <div class="chips" id="time-chips" role="group" aria-label="exact time"></div>
+      <div class="othertime" id="time-other" hidden><input id="p-time" type="time" aria-label="pick a time"><button type="button" class="ghost" id="time-done">done</button></div>
+      <div hidden><select id="p-slot"><option value="">whenever</option><option value="morning">morning</option><option value="afternoon">afternoon</option><option value="evening">evening</option><option value="late">late night</option></select></div>
     </div>
     <div id="p-audwrap">
       <div style="font-weight:600;font-size:14px;margin-bottom:6px">who can see this</div>
@@ -792,6 +803,13 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
         <div class="pills"><button type="button" class="pill" id="aud-friends" aria-pressed="false"><span class="ic">🫶</span>all my friends</button><button type="button" class="pill" id="aud-pickppl" aria-pressed="false"><span class="ic">👤</span>specific people</button></div>
         <div class="pills" id="aud-people" hidden></div>
         <div class="hint" id="aud-summary"></div>
+        <div class="secret">
+          <button type="button" class="pill" id="aud-secret" aria-pressed="false"><span class="ic">🤫</span>keep it a secret from…</button>
+          <div id="aud-hidewrap" hidden>
+            <p class="hint" style="margin:4px 0 6px">surprise party? pick who can't see it. they won't see it on the calendar, in notifications or in their calendar app, even though they're in the group.</p>
+            <div class="pills" id="aud-hide"></div>
+          </div>
+        </div>
       </div>
     </div>
     <label for="p-link">invite or event link <span class="hint">partiful, eventbrite, luma, dice… paste it and we'll fill in what we can</span>
@@ -1174,7 +1192,7 @@ function reactsFor(id){const r={down:[],maybe:[],pass:[]};const all=[...S.people
 const bestDate=pl=>pl.dates.slice().sort((a,b)=>tally(b).f-tally(a).f||a.localeCompare(b))[0];
 const isUpcoming=pl=>pl.dates.some(d=>d>=tkey);
 const canEdit=pl=>pl.owner===S.me.id||(pl.kind!=='mine'&&(pl.audience?.groups||[]).some(g=>myGids().has(g)));
-function audLabel(pl){const a=pl.audience||{},bits=[...(a.groups||[]).map(g=>G[g]?(G[g].emoji?G[g].emoji+' ':'')+G[g].name:null).filter(Boolean)];if(a.friends)bits.push(pl.owner===S.me.id?'ur friends':person(pl.owner).name+"'s friends");const ppl=(a.people||[]).map(u=>u===S.me.id?'u':person(u).name);if(ppl.length)bits.push(ppl.join(', '));return bits.length?bits.join(' · '):'just '+(pl.owner===S.me.id?'u':person(pl.owner).name)}
+function audLabel(pl){const a=pl.audience||{},bits=[...(a.groups||[]).map(g=>G[g]?(G[g].emoji?G[g].emoji+' ':'')+G[g].name:null).filter(Boolean)];if(a.friends)bits.push(pl.owner===S.me.id?'ur friends':person(pl.owner).name+"'s friends");const ppl=(a.people||[]).map(u=>u===S.me.id?'u':person(u).name);if(ppl.length)bits.push(ppl.join(', '));const hid=(a.hide||[]).map(u=>person(u).name);const base=bits.length?bits.join(' · '):'just '+(pl.owner===S.me.id?'u':person(pl.owner).name);return hid.length?base+' · 🤫 secret from '+hid.join(', '):base}
 
 async function sync(){
   try{
@@ -1334,7 +1352,7 @@ $('#m-mark').onclick=()=>setMode('mark');$('#m-look').onclick=()=>setMode('look'
 $('#dows').innerHTML=['sun','mon','tue','wed','thu','fri','sat'].map(d=>`<div class="dow">${d}</div>`).join('');
 
 /* ---------------- plan form ---------------- */
-const pd=$('#pdlg');let editing=null,kind='idea',vibe='',unf={image:'',location:''},unfT=null,lastUnf='',aud={groups:[],people:[],friends:false},pickPpl=false;
+const pd=$('#pdlg');let editing=null,kind='idea',vibe='',unf={image:'',location:''},unfT=null,lastUnf='',aud={groups:[],people:[],friends:false,hide:[]},pickPpl=false,pickHide=false;
 const KHINT={idea:"not decided yet. add a few possible days and let people react.",locked:"it's happening. pick the day.",mine:"stuff ur doing anyway. whoever can see it can tap \"i'll come\", and then it turns into a group plan."};
 function setKind(v){kind=v;pd.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===v));$('#k-hint').textContent=KHINT[v];
   $('#p-head').textContent=v==='mine'?(editing?'edit ur plans':'add ur own plans'):editing?(v==='locked'?'lock it in':'edit the idea'):(v==='locked'?'lock in plans':'float an idea');
@@ -1347,6 +1365,22 @@ function setDates(ds){$('#p-dates').innerHTML=ds.map((d,i)=>`<div class="dateopt
   $('#p-dates').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const v=[...$('#p-dates').querySelectorAll('input')].map(i=>i.value);v.splice(+b.dataset.rm,1);setDates(v)})}
 $('#p-adddate').onclick=()=>{const v=[...$('#p-dates').querySelectorAll('input')].map(i=>i.value);if(v.length<7){const last=v[v.length-1]?parse(v[v.length-1]):new Date(today);last.setDate(last.getDate()+1);v.push(key(last));setDates(v)}};
 function renderVibes(){$('#p-vibes').innerHTML=VIBES.map(v=>`<button type="button" data-vibe="${v}" aria-pressed="${vibe===v}" aria-label="${v?'vibe '+v:'no vibe'}">${v||'∅'}</button>`).join('');$('#p-vibes').querySelectorAll('[data-vibe]').forEach(b=>b.onclick=()=>{vibe=b.dataset.vibe;renderVibes()})}
+
+/* friendly "when" picker: chips for the rough time and common exact times */
+const SLOTDEF=[['','whenever'],['morning','☀️ morning'],['afternoon','🌤️ afternoon'],['evening','🌆 evening'],['late','🌙 late night']];
+const TIMES={'':['12:00','15:00','18:00','19:00','20:00','21:00'],morning:['08:00','09:00','10:00','11:00'],afternoon:['12:00','13:00','14:00','15:00','16:00'],evening:['17:00','18:00','19:00','20:00'],late:['21:00','22:00','23:00','00:00']};
+const slotOf=t=>{const h=+t.slice(0,2);return h>=5&&h<12?'morning':h>=12&&h<17?'afternoon':h>=17&&h<21?'evening':'late'};
+const t12=t=>{let [h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+ap};
+function renderWhen(){const slot=$('#p-slot').value,time=$('#p-time').value;
+  $('#slot-chips').innerHTML=SLOTDEF.map(([v,l])=>`<button type="button" class="chip" data-slot="${v}" aria-pressed="${slot===v}">${l}</button>`).join('');
+  const list=[...TIMES[slot]];if(time&&!list.includes(time))list.push(time);list.sort((a,b)=>(a==='00:00'?'24:00':a).localeCompare(b==='00:00'?'24:00':b));
+  $('#time-chips').innerHTML=list.map(t=>`<button type="button" class="chip" data-time="${t}" aria-pressed="${time===t}">${t12(t)}</button>`).join('')+`<button type="button" class="chip more" id="time-more">other time…</button>`;
+  $('#slot-chips').querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{$('#p-slot').value=b.dataset.slot;const t=$('#p-time').value;if(t&&b.dataset.slot&&slotOf(t)!==b.dataset.slot)$('#p-time').value='';renderWhen()});
+  $('#time-chips').querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{const t=b.dataset.time;$('#p-time').value=$('#p-time').value===t?'':t;if($('#p-time').value&&!$('#p-slot').value)$('#p-slot').value=slotOf(t);renderWhen()});
+  $('#time-more').onclick=()=>{$('#time-other').hidden=false;$('#p-time').focus();try{$('#p-time').showPicker()}catch{}};
+}
+$('#p-time').addEventListener('change',()=>{const t=$('#p-time').value;if(t&&!$('#p-slot').value)$('#p-slot').value=slotOf(t);renderWhen()});
+$('#time-done').onclick=()=>{$('#time-other').hidden=true;renderWhen()};
 // who can see it
 const knownPeople=()=>{const ids=new Set(S.friends);S.groups.forEach(g=>g.members.forEach(m=>ids.add(m)));ids.delete(S.me.id);return [...ids].map(person).sort((a,b)=>a.name.localeCompare(b.name))};
 function renderAud(){
@@ -1359,8 +1393,17 @@ function renderAud(){
   $('#aud-people').innerHTML=kp.map(p=>`<button type="button" class="pill" data-ap="${esc(p.id)}" aria-pressed="${aud.people.includes(p.id)}"><span class="ic">${dotHTML(p).replace('class="dot"','class="dot" style="width:24px;height:24px;font-size:11px"')}</span>${esc(p.name)}${p.handle?' <span class="handle">@'+esc(p.handle)+'</span>':''}</button>`).join('');
   $('#aud-people').querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{const id=b.dataset.ap;aud.people=aud.people.includes(id)?aud.people.filter(x=>x!==id):[...aud.people,id];renderAud()});
   const bits=[...aud.groups.map(g=>G[g]?.name).filter(Boolean)];if(aud.friends)bits.push(`ur ${S.friends.length} friend${S.friends.length===1?'':'s'}`);aud.people.forEach(u=>bits.push(person(u).name));
-  $('#aud-summary').textContent=bits.length?'visible to: '+bits.join(', '):'only u can see this right now. pick who to share it with.';
+  // who would normally see it (so we can offer them in "keep it a secret from")
+  const pool=new Set(aud.people);aud.groups.forEach(g=>(G[g]?.members||[]).forEach(m=>pool.add(m)));if(aud.friends)S.friends.forEach(f=>pool.add(f));aud.hide.forEach(h=>pool.add(h));pool.delete(S.me.id);
+  aud.hide=aud.hide.filter(h=>pool.has(h));
+  $('#aud-secret').setAttribute('aria-pressed',pickHide||aud.hide.length>0);$('#aud-secret').hidden=!pool.size;
+  $('#aud-hidewrap').hidden=!(pickHide||aud.hide.length);
+  $('#aud-hide').innerHTML=[...pool].map(person).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<button type="button" class="pill hidepill" data-ah="${esc(p.id)}" aria-pressed="${aud.hide.includes(p.id)}"><span class="ic">${aud.hide.includes(p.id)?'🙈':dotHTML(p).replace('class="dot"','class="dot" style="width:24px;height:24px;font-size:11px"')}</span>${esc(p.name)}</button>`).join('');
+  $('#aud-hide').querySelectorAll('[data-ah]').forEach(b=>b.onclick=()=>{const id=b.dataset.ah;aud.hide=aud.hide.includes(id)?aud.hide.filter(x=>x!==id):[...aud.hide,id];aud.people=aud.people.filter(x=>!aud.hide.includes(x));renderAud()});
+  const hid=aud.hide.map(u=>person(u).name);
+  $('#aud-summary').textContent=(bits.length?'visible to: '+bits.join(', '):'only u can see this right now. pick who to share it with.')+(hid.length?'  ·  🤫 except '+hid.join(', '):'');
 }
+$('#aud-secret').onclick=()=>{pickHide=!(pickHide||aud.hide.length);if(!pickHide)aud.hide=[];renderAud()};
 $('#aud-friends').onclick=()=>{aud.friends=!aud.friends;renderAud()};
 $('#aud-pickppl').onclick=()=>{pickPpl=!pickPpl;renderAud()};
 function showPreview(d,msg){const pv=$('#p-preview');if(!d&&!msg){pv.hidden=true;return}pv.hidden=false;if(msg){pv.className='preview noimg';pv.textContent=msg;return}
@@ -1372,7 +1415,7 @@ async function tryUnfurl(){const url=$('#p-link').value.trim();if(!/^https:\/\/[
     if(d.title&&(!$('#p-title').value.trim()||$('#p-title').dataset.auto==='1')){$('#p-title').value=d.title;$('#p-title').dataset.auto='1'}
     if(kind==='idea')setKind('locked');
     if(d.date){if(d.date<tkey)toast('heads up: that date already passed');else setDates([d.date])}
-    if(d.time)$('#p-time').value=d.time;
+    if(d.time){$('#p-time').value=d.time;renderWhen()}
     if(d.tickets&&!$('#p-tickets').value.trim())$('#p-tickets').value=url;
     unf={image:d.image||'',location:d.location||''};showPreview(d);
   }catch(err){showPreview(null,err.message||"couldn't read that link, fill it in by hand")}}
@@ -1384,9 +1427,10 @@ function openPlan(pl,k,day){
   const d=day||(sel>=tkey?sel:tkey);
   setDates(pl?(pl.dates.filter(x=>x>=tkey).length?pl.dates.filter(x=>x>=tkey):[tkey]):[d]);
   $('#p-title').value=pl?pl.title:'';$('#p-title').dataset.auto='0';$('#p-slot').value=pl?pl.slot:'';$('#p-time').value=pl?pl.time:'';$('#p-link').value=pl?pl.link:'';$('#p-note').value=pl?pl.note:'';
+  $('#time-other').hidden=true;renderWhen();
   vibe=pl?.vibe||'';renderVibes();unf={image:pl?.image||'',location:pl?.location||''};$('#p-tickets').value=pl?.tickets||'';lastUnf=pl?.link||'';showPreview(null);
   const g=curGroup();
-  aud=pl?{groups:[...(pl.audience?.groups||[])],people:[...(pl.audience?.people||[])],friends:!!pl.audience?.friends}:g?{groups:[g.id],people:[],friends:false}:{groups:S.groups.map(x=>x.id),people:[],friends:S.friends.length>0};
+  aud=pl?{groups:[...(pl.audience?.groups||[])],people:[...(pl.audience?.people||[])],friends:!!pl.audience?.friends,hide:[...(pl.audience?.hide||[])]}:g?{groups:[g.id],people:[],friends:false,hide:[]}:{groups:S.groups.map(x=>x.id),people:[],friends:S.friends.length>0,hide:[]};pickHide=aud.hide.length>0;
   pickPpl=false;$('#p-audwrap').hidden=!!(pl&&pl.owner!==S.me.id);renderAud();
   setKind(k||'idea');pd.showModal();$('#p-title').focus();
 }
