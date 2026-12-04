@@ -114,7 +114,7 @@ async function setHandle(uid: string, h: string) {
 
 /* ---------------- people / groups helpers ---------------- */
 const publicUser = (u: any, visiblePlans?: Set<string>) => ({
-  id: u.id, name: u.name, handle: u.handle || "", color: u.color, days: u.days || {},
+  id: u.id, name: u.name, handle: u.handle || "", color: u.color, photoV: u.photoV || 0, days: u.days || {},
   reactions: visiblePlans ? Object.fromEntries(Object.entries(u.reactions || {}).filter(([k]) => visiblePlans.has(k))) : {},
 });
 async function myGroups(uid: string) { return keysUnder(`ug/${uid}/`); }
@@ -360,6 +360,7 @@ async function deleteUser(uid: string) {
   for (const k of await keysUnder(`s/${uid}/`)) await s.delete(`s/${uid}/${k}`);
   const u: any = await getJ(`u/${uid}`); if (u?.rcHash) await s.delete(`rc/${u.rcHash}`); if (u?.handle) await s.delete(`h/${u.handle}`);
   if (u?.email) await s.delete(`em/${await sha(u.email)}`); if (u?.googleSub) await s.delete(`gs/${u.googleSub}`);
+  await s.delete(`up/${uid}`);
   await s.delete(`fl/${uid}`); await s.delete(`u/${uid}`);
 }
 
@@ -482,7 +483,7 @@ async function snapshot(uid: string) {
   plans.forEach((p) => { uids.add(p.owner); (p.audience?.people || []).forEach((x: string) => uids.add(x)); });
   const people = (await Promise.all([...uids].map((u) => getJ(`u/${u}`)))).filter(Boolean).map((u: any) => publicUser(u, visible));
   return {
-    me: { id: me.id, name: me.name, handle: me.handle || "", color: me.color, days: me.days || {}, reactions: me.reactions || {}, push: me.push || "all" },
+    me: { id: me.id, name: me.name, handle: me.handle || "", color: me.color, photoV: me.photoV || 0, days: me.days || {}, reactions: me.reactions || {}, push: me.push || "all" },
     groups: groups.map((g) => ({ id: g.id, name: g.name, emoji: g.emoji || "", photoV: g.photoV || 0, members: g.members, admins: g.admins, created: g.created })),
     friends: fids, people, plans,
   };
@@ -511,6 +512,11 @@ export default async function handle(req: Request): Promise<Response> {
   /* ---------- public bits ---------- */
   if (a === "pushkey" && method === "GET") return json({ key: (await vapid()).publicKey });
 
+  if (a === "u" && c === "photo" && method === "GET" && ID.test(b || "")) {
+    const img = await s.get(`up/${b}`, { type: "arrayBuffer" });
+    if (!img) return bad("no photo", 404);
+    return new Response(img, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
+  }
   if (a === "g" && c === "photo" && method === "GET") {
     const img = await s.get(`gp/${b}`, { type: "arrayBuffer" });
     if (!img) return bad("no photo", 404);
@@ -726,8 +732,20 @@ export default async function handle(req: Request): Promise<Response> {
       next.reactions = out;
     }
     if (["all", "locked", "off"].includes(body.push)) next.push = body.push;
+    if (typeof body.color === "string" && COLORS.includes(body.color)) next.color = body.color;
     await s.setJSON(`u/${uid}`, next);
     return json({ ok: true });
+  }
+  if (a === "me" && b === "photo" && method === "POST") {
+    const u: any = await getJ(`u/${uid}`);
+    if (body.remove === true) { await s.delete(`up/${uid}`); await s.setJSON(`u/${uid}`, { ...u, photoV: 0 }); return json({ photoV: 0 }); }
+    const m = String(body.data || "").match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) return bad("send a jpeg");
+    const bytes = Uint8Array.from(atob(m[1]), (ch) => ch.charCodeAt(0));
+    if (bytes.length > 400_000 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return bad("that photo is too big or not a jpeg");
+    await s.set(`up/${uid}`, bytes.buffer);
+    const photoV = Date.now(); await s.setJSON(`u/${uid}`, { ...u, photoV });
+    return json({ photoV });
   }
   if (a === "me" && b === "handle" && method === "POST") {
     const h = normHandle(body.handle);

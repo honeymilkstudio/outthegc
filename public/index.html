@@ -462,6 +462,88 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
   .bottombar.sticky{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);justify-content:center}}
 @media(prefers-reduced-motion:reduce){.day,button{transition:none}.day:hover{transform:none}.fx,.confetti{display:none}}
 
+
+/* ===== new look: home feed, settings, a11y ===== */
+.dot{overflow:hidden}.dot img{width:100%;height:100%;object-fit:cover;display:block}
+#feed{display:none}
+.newlook.feedon #feed{display:block}
+.newlook.feedon #app main .grid,.newlook.feedon #mobilebar{display:none!important}
+.fchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.fchip{min-height:40px;padding:8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--soft);font:600 14px Inter,Archivo,sans-serif;display:inline-flex;gap:6px;align-items:center}
+.fchip b{opacity:.65;font-weight:700}
+.fchip[aria-pressed="true"]{background:#f3eef8;color:#140f1c;border-color:#f3eef8;border-radius:18px 18px 18px 5px}
+.fchip.vote{background:var(--lime);color:#140f1c;border-color:var(--lime)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px 22px}
+.fcard{display:flex;flex-direction:column;min-width:0}
+.fposter{position:relative;aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--card);border:0;padding:0;cursor:pointer;display:block;width:100%;min-height:0;text-align:left}
+.fposter:hover{transform:translateY(-2px)}
+.fposter img{width:100%;height:100%;object-fit:cover;display:block}
+.fposter .art{width:100%;height:100%;display:grid;place-items:center;font-size:84px;background:linear-gradient(150deg,#c7b3ff,#9fd8ef 50%,#ecf59a)}
+.fposter .art.a2{background:linear-gradient(150deg,#ffb8d9,#c9b0ff 50%,#8fc3ff)}.fposter .art.a3{background:linear-gradient(150deg,#ffd58a,#ffb8d9 55%,#c9b0ff)}.fposter .art.a4{background:linear-gradient(150deg,#9ff0c3,#9fd8ef 55%,#c7b3ff)}
+.fwhen{position:absolute;left:12px;top:12px;background:#f3eef8;color:#140f1c;font:700 13px Inter,sans-serif;padding:7px 12px;border-radius:18px 18px 18px 4px;max-width:calc(100% - 24px)}
+.fwhen::after{content:"";position:absolute;left:-5px;bottom:0;width:12px;height:12px;background:#f3eef8;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.fme{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;background:#b77cff;color:#140f1c;border-radius:18px 18px 4px 18px;padding:4px 11px 4px 5px;font:800 12px Inter,sans-serif;box-shadow:0 6px 14px rgba(0,0,0,.35);max-width:calc(100% - 24px)}
+.fme.m{background:#3a2a52;color:#efe2ff}.fme.n{background:rgba(20,15,28,.82);color:#f3eef8}.fme.cx{background:#5a1d2c;color:#ffd1dc}
+.fme .dot{width:22px!important;height:22px!important;font-size:10px;margin-right:-7px;box-shadow:0 0 0 2px currentColor}
+.fme span.l{margin-left:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fme.solo span.l{margin-left:6px}
+.ftitle{font:800 17px Inter,sans-serif;margin-top:12px;line-height:1.25;overflow-wrap:anywhere}
+.fsub{font-size:13px;color:var(--soft);margin-top:2px}
+.fread{font-size:12px;color:#9c8fa8;margin-top:3px;font-weight:600}
+.fyn{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.fyn button{min-height:36px;padding:6px 12px;font:700 13px Inter,sans-serif;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.fyn button[aria-pressed="true"]{background:var(--lime);color:#140f1c;border-color:var(--lime)}
+.fyn button.mb[aria-pressed="true"]{background:#3a2a52;color:#efe2ff;border-color:#3a2a52}
+.ffloat{border-radius:26px 26px 26px 6px;background:var(--card);border:1px dashed #4a2c3c;aspect-ratio:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:10px;padding:20px;text-align:left;color:var(--ink);min-height:0;width:100%;cursor:pointer}
+.ffloat .typing{display:flex;gap:6px;background:#33192a;border-radius:18px 18px 18px 4px;padding:12px 14px}.ffloat .typing i{width:9px;height:9px;border-radius:50%;background:#c2a9b5}
+@media(prefers-reduced-motion:no-preference){.ffloat .typing i{animation:tdot 1.2s infinite}.ffloat .typing i:nth-child(2){animation-delay:.2s}.ffloat .typing i:nth-child(3){animation-delay:.4s}}
+@keyframes tdot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.ffloat b{font:900 22px Fraunces,Georgia,serif}.ffloat span{font-size:13px;color:var(--soft)}
+.fempty{grid-column:1/-1;color:var(--soft);padding:10px 0}
+body.newlook.feedon #htitle{font-family:Fraunces,Georgia,serif;font-weight:900;font-stretch:normal;font-variation-settings:normal;background:none;-webkit-text-fill-color:currentColor;color:var(--ink);letter-spacing:-.025em;font-size:clamp(36px,5.2vw,64px)}
+body.newlook.feedon #htitle em{font-style:normal;color:var(--lime)}
+body.newlook.feedon .appdeco .gem{display:none}
+#pf-prev .dot{margin-right:0}
+@media(max-width:860px){.newlook.feedon #app .tabs{display:none}}
+/* settings */
+#setdlg{width:min(980px,calc(100vw - 32px));max-width:none;padding:0;border-radius:28px;background:#1d0d14;color:#fbf2f4;border:1px solid #3d2330}
+#setdlg::backdrop{background:rgba(8,3,6,.7);backdrop-filter:blur(3px)}
+.setwrap{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:min(640px,calc(100vh - 80px))}
+.setnav{border-right:1px solid #3d2330;padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.setnav h2{font:900 28px Fraunces,Georgia,serif;margin:4px 10px 14px}
+.setnav button{justify-content:flex-start;gap:12px;border:0;background:transparent;color:#d9c6cf;font:600 15px Inter,sans-serif;padding:10px 12px;border-radius:16px;min-height:46px;text-align:left}
+.setnav button .e{width:30px;height:30px;border-radius:10px;background:#2a1520;display:grid;place-items:center;font-size:15px;flex:none}
+.setnav button[aria-current="true"]{background:#f3eef8;color:#140f1c;border-radius:18px 18px 18px 5px}.setnav button[aria-current="true"] .e{background:#d4ff5a}
+.setnav button:hover{transform:none;background:#2a1520}.setnav button[aria-current="true"]:hover{background:#f3eef8}
+.setnav .who{margin-top:auto;font-size:12px;color:#a58f9a;padding:10px 12px;overflow-wrap:anywhere}
+.setbody{padding:26px 32px 30px;position:relative;max-height:calc(100vh - 80px);overflow-y:auto}
+.setbody h3.st{font:900 26px Fraunces,Georgia,serif;margin:0 0 4px;padding-right:50px}
+.setbody .lead2{color:var(--soft);font-size:14px;margin:0 0 20px}
+.setx{position:absolute;right:20px;top:18px;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;background:#2a1520;border:0;color:#fbf2f4;font-size:18px}
+.setpanel .sect{background:#24111a;border-radius:20px;padding:16px 18px;margin-bottom:12px;display:grid;gap:10px}
+.setpanel .sect h3{margin:0;font:800 16px Inter,sans-serif;font-stretch:normal}
+.profcard{display:flex;gap:24px;align-items:center;background:#24111a;border-radius:26px 26px 26px 6px;padding:20px;margin-bottom:12px;flex-wrap:wrap}
+.pfav{position:relative;width:108px;height:108px;flex:none}
+.pfav .dot,.pfav img{width:108px!important;height:108px!important;font-size:40px;border-radius:50%;box-shadow:0 0 0 4px var(--lime)}
+.pfav label{position:absolute;right:-4px;bottom:0;width:40px;height:40px;border-radius:50%;background:#b77cff;color:#140f1c;display:grid;place-items:center;font-size:17px;border:3px solid #24111a;cursor:pointer}
+.pffields{flex:1 1 260px;display:grid;gap:12px}
+.pffields label.l{font-size:12px;font-weight:700;color:var(--soft);display:block;margin-bottom:4px}
+.pffields input{width:100%}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}
+.swatches button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:0}
+.swatches button[aria-pressed="true"]{box-shadow:0 0 0 3px #24111a,0 0 0 5px #fbf2f4}
+.pfprev{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft);flex-wrap:wrap}
+.pfprev .fme{position:static}
+.togrow{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.togrow b{display:block;font-size:15px}.togrow small{color:var(--soft);font-size:13px}
+.tog{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:99px;background:#4a2c3c;position:relative;flex:none;cursor:pointer;margin:0;border:0}
+.tog::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#c2a9b5;transition:transform .15s}
+.tog:checked{background:var(--lime)}.tog:checked::after{transform:translateX(20px);background:#140f1c}
+@media(max-width:720px){.setwrap{grid-template-columns:1fr}.setnav{border-right:0;border-bottom:1px solid #3d2330;flex-direction:row;overflow-x:auto;padding:14px;gap:6px}.setnav h2,.setnav .who{display:none}.setnav button{flex:none;min-height:42px}.setnav button .e{display:none}.setbody{padding:20px 18px 26px}#setdlg{width:100vw;max-height:100vh;border-radius:22px 22px 0 0;margin-bottom:0}}
+/* accessibility prefs */
+body.bigtext #app,body.bigtext dialog{zoom:1.15}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+body.hc{--soft:#e6d6de!important;--line:#7a5466!important}
 /* ===== redesign test: dark + side nav ===== */
 /* fluz-ish touches + accessibility */
 body.newlook:has(#app:not([hidden])) .pinkbtn{color:#1a0408}
@@ -763,17 +845,19 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#3d2330}
   <a href="#cal" class="skip">skip to the calendar</a>
   <nav class="rail" aria-label="Main">
     <a href="/" class="rmark" id="r-logo" aria-label="outthegc home">otgc</a>
-    <a href="/" class="rico" id="r-home" aria-label="my calendar"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span class="tip">my calendar</span></a>
+    <a href="/" class="rico" id="r-home" aria-label="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span class="tip">home</span></a>
+    <button class="rico" id="r-cal" aria-label="my calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="tip">my calendar</span></button>
     <div class="rsep"></div>
     <div class="rgroups" id="r-groups"></div>
     <div class="rsep"></div>
     <button class="rico add" id="r-plan" aria-label="new plan"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tip">new plan</span></button>
     <div class="rsp"></div>
+    <button class="rico" id="r-gear" aria-label="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span class="tip">settings</span></button>
     <button class="rico" id="r-bell" aria-label="notifications"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z M10 21h4"/></svg><span class="tip">notifications</span></button>
     <button class="rme" id="r-me" aria-label="you"></button>
   </nav>
   <nav class="tabbar" aria-label="Main">
-    <a href="/" class="rico" id="t-home" aria-label="my calendar"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></a>
+    <a href="/" class="rico" id="t-home" aria-label="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></a>
     <button class="rico" id="t-groups" aria-label="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 15c3 0 6 1.5 6 5"/></svg></button>
     <button class="rico add" id="t-plan" aria-label="new plan"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="rico" id="t-cal" aria-label="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
@@ -805,6 +889,7 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#3d2330}
       <div id="notice" hidden class="banner"></div>
       <div class="card" id="needhandle" hidden style="margin-bottom:20px;display:grid;gap:8px;max-width:620px"><b style="font-size:18px">pick ur @username</b><span class="muted">so friends can tell u apart from anyone else with ur name.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="at" style="flex:1 1 200px"><span>@</span><input id="nh-handle" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="kyra.h"></div><button class="dark" id="nh-save">save</button></div><div class="hstat" id="nh-stat"></div></div>
       <div id="emptycard"></div>
+      <section id="feed" aria-label="plans"><div class="fchips" id="fchips" role="group" aria-label="show"></div><div class="fgrid" id="fgrid"></div></section>
       <div class="grid">
         <section>
           <div class="monthbar">
@@ -1001,6 +1086,52 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#3d2330}
   </div>
 </dialog>
 
+
+<!-- settings (new look) -->
+<dialog id="setdlg" aria-labelledby="set-title">
+  <div class="setwrap">
+    <nav class="setnav" aria-label="settings sections">
+      <h2>settings</h2>
+      <button data-sp="pf"><span class="e">🙂</span>ur profile</button>
+      <button data-sp="cal"><span class="e">📅</span>calendar</button>
+      <button data-sp="nt"><span class="e">🔔</span>notifications</button>
+      <button data-sp="si"><span class="e">🔑</span>signing in</button>
+      <button data-sp="pv"><span class="e">🤫</span>privacy + friends</button>
+      <button data-sp="ax"><span class="e">👁</span>accessibility</button>
+      <button data-sp="ab"><span class="e">💬</span>about</button>
+      <div class="who" id="set-who"></div>
+    </nav>
+    <div class="setbody">
+      <button class="setx" id="set-x" aria-label="Close settings">✕</button>
+      <div class="setpanel" data-p="pf">
+        <h3 class="st" id="set-title">ur profile</h3><p class="lead2">this is how u show up to ur friends in every group.</p>
+        <div class="profcard">
+          <div class="pfav"><span id="pf-av"></span><label for="pf-file" aria-label="change photo" title="change photo">📷</label><input id="pf-file" type="file" accept="image/*" hidden></div>
+          <div class="pffields">
+            <div><label class="l" for="pf-name">name</label><input id="pf-name" maxlength="30" autocomplete="nickname"></div>
+            <div><label class="l" for="pf-handle">@username</label><div class="at"><span>@</span><input id="pf-handle" maxlength="20" autocapitalize="none" spellcheck="false"></div><div class="hstat" id="pf-hstat"></div></div>
+            <div><span class="l" style="font-size:12px;font-weight:700;color:var(--soft)">ur color (when there's no photo)</span><div class="swatches" id="pf-colors" role="group" aria-label="ur color"></div></div>
+            <div class="pfprev">how u look on plans: <span class="fme solo" id="pf-prev"></span></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="lime" id="pf-save">save</button><button class="ghost" id="pf-rm" hidden>remove photo</button><span class="muted" id="pf-msg" role="status"></span></div>
+      </div>
+      <div class="setpanel" data-p="cal" hidden><h3 class="st">calendar</h3><p class="lead2">get ur plans into the calendar app u already use.</p></div>
+      <div class="setpanel" data-p="nt" hidden><h3 class="st">notifications</h3><p class="lead2">choose what pings u.</p></div>
+      <div class="setpanel" data-p="si" hidden><h3 class="st">signing in</h3><p class="lead2">add google and email so u can always get back in.</p></div>
+      <div class="setpanel" data-p="pv" hidden><h3 class="st">privacy + friends</h3><p class="lead2">each plan has its own "who can see this". for surprises, pick "keep it a secret from…" when u make the plan, and that person won't see it anywhere.</p></div>
+      <div class="setpanel" data-p="ax" hidden><h3 class="st">accessibility</h3><p class="lead2">these stay on this device.</p>
+        <div class="sect"><label class="togrow"><span><b>bigger text</b><small>makes everything about 15% bigger</small></span><input type="checkbox" class="tog" id="ax-big"></label></div>
+        <div class="sect"><label class="togrow"><span><b>less motion</b><small>stops floating stickers, confetti and animations</small></span><input type="checkbox" class="tog" id="ax-calm"></label></div>
+        <div class="sect"><label class="togrow"><span><b>stronger contrast</b><small>makes grey text and lines brighter</small></span><input type="checkbox" class="tog" id="ax-hc"></label></div>
+        <div class="sect"><h3>works with</h3><p class="muted" style="margin:0">screen readers (voiceover, talkback), keyboard (tab + enter), and ur phone's own text size and reduce-motion settings.</p></div>
+      </div>
+      <div class="setpanel" data-p="ab" hidden><h3 class="st">about outthegc</h3><p class="lead2">plans for the group chat. made in philly 💗</p>
+        <div class="sect"><a href="/privacy">privacy</a><a href="/terms">terms</a><a href="/?look=old">go back to the old look</a></div>
+      </div>
+    </div>
+  </div>
+</dialog>
 <!-- recovery code -->
 <dialog id="rcdlg">
   <div class="dbody">
@@ -1251,7 +1382,7 @@ let view=new Date(today.getFullYear(),today.getMonth(),1),sel=tkey,mode='mark',d
 const me=()=>S.me;
 const person=id=>P[id]||(S.me&&id===S.me.id?S.me:null)||{id,name:'someone',color:'#999',days:{},reactions:{}};
 const hnd=p=>p&&p.handle?` <span class="handle">@${esc(p.handle)}</span>`:'';
-const dotHTML=p=>`<span class="dot" title="${esc(p.name)}" style="background:${esc(p.color)}">${esc((p.name||'?')[0].toUpperCase())}</span>`;
+const dotHTML=p=>`<span class="dot" title="${esc(p.name)}" style="background:${esc(p.color)}">${p.photoV&&/^[a-z0-9]{6,32}$/.test(p.id||'')?`<img src="/api/u/${esc(p.id)}/photo?v=${esc(p.photoV)}" alt="">`:esc((p.name||'?')[0].toUpperCase())}</span>`;
 const gIcon=g=>g.photoV?`<img src="/api/g/${esc(g.id)}/photo?v=${esc(g.photoV)}" alt="">`:esc(g.emoji||'👥');
 const myGids=()=>new Set(S.groups.map(g=>g.id));
 const curGroup=()=>ctx==='home'?null:G[ctx]||null;
@@ -1291,7 +1422,9 @@ function renderTabs(){
   $('#tabs').querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go)});
   $('#tab-new').onclick=()=>{$('#ngform').reset();$('#ng-err').hidden=true;$('#ngdlg').showModal()};
   const me=dotHTML(S.me);$('#r-me').innerHTML=me;$('#t-me').innerHTML=me;
-  $('#r-home').classList.toggle('on',ctx==='home');$('#r-home').toggleAttribute('aria-current',ctx==='home');$('#t-home').classList.toggle('on',ctx==='home');$('#t-groups').classList.toggle('on',ctx!=='home');
+  const nl=document.body.classList.contains('newlook'),hf=ctx==='home'&&(!nl||homeView==='feed'),hc=ctx==='home'&&nl&&homeView==='cal';
+  $('#r-home').classList.toggle('on',hf);$('#r-home').toggleAttribute('aria-current',hf);$('#t-home').classList.toggle('on',hf);
+  $('#r-cal').classList.toggle('on',hc);$('#t-cal').classList.toggle('on',hc);$('#t-groups').classList.toggle('on',ctx!=='home');
   $('#r-groups').innerHTML=S.groups.slice().sort((a,b)=>a.created-b.created).map(g=>`<a class="rico grp ${ctx===g.id?'on':''}" ${ctx===g.id?'aria-current="page"':''} href="/g/${esc(g.id)}" data-go="${esc(g.id)}" aria-label="${esc(g.name)}">${gIcon(g)}<span class="tip">${esc(g.name)}</span></a>`).join('')+`<button class="rico newg" id="r-newg" aria-label="new group">+<span class="tip">new group</span></button>`;
   $('#r-groups').querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go)});
   $('#r-newg').onclick=()=>$('#tab-new').click();
@@ -1314,6 +1447,11 @@ function renderHero(){
     $('#heroact').innerHTML=`<button class="lime" id="h-mylink">share my plans</button><button class="ghost" id="h-app">get the app</button>`;
     $('#h-mylink').onclick=()=>openMe(true);
     document.title='outthegc';
+    if(feedOn()){const up=S.plans.filter(p=>!p.cancelled&&p.dates.some(d=>d>=tkey));
+      $('#htitle').innerHTML=`hey <em>${esc(S.me.name)}</em>, what's the move?`;
+      $('#hsub').innerHTML=`the gc has <b>${up.filter(p=>p.kind!=='idea').length} plan${up.filter(p=>p.kind!=='idea').length===1?'':'s'}</b> coming up and <b>${up.filter(p=>p.kind==='idea').length} idea${up.filter(p=>p.kind==='idea').length===1?'':'s'}</b> floating.`;
+      $('#heroact').innerHTML=`<button class="ghost" id="h-mylink" style="border:1.5px solid rgba(255,255,255,.3)">💬 drop it in the gc</button><button class="lime" id="h-new">+ float a plan</button><span id="h-app" hidden></span>`;
+      $('#h-mylink').onclick=()=>openMe(true);$('#h-new').onclick=()=>openPlan(null,'idea')}
   }
   $('#h-app').onclick=openApp;
   $('#planshead').textContent='the plans';
@@ -1412,7 +1550,42 @@ function renderSide(){
   bindPlans($('#planlist'));
   $('#m-idea').hidden=!g;
 }
-function renderAll(){if(!S.me)return;renderTabs();renderHero();renderCal();renderDay();renderSide()}
+function renderAll(){if(!S.me)return;document.body.classList.toggle('feedon',feedOn());renderTabs();renderHero();renderCal();renderDay();renderSide();if(feedOn())renderFeed()}
+let homeView='feed',feedF='up';
+const feedOn=()=>document.body.classList.contains('newlook')&&ctx==='home'&&homeView==='feed';
+function renderFeed(){
+  const up=S.plans.filter(p=>!p.cancelled&&p.dates.some(d=>d>=tkey)),past=S.plans.filter(p=>!p.dates.some(d=>d>=tkey));
+  const chips=[['up','upcoming',up.filter(p=>p.kind!=='idea').length],['ideas','🗳 ideas floating',up.filter(p=>p.kind==='idea').length,'vote'],...S.groups.slice().sort((a,b)=>a.created-b.created).map(g=>['g:'+g.id,(g.emoji?g.emoji+' ':'')+g.name,null]),['past','past',past.length]];
+  if(!chips.some(c=>c[0]===feedF))feedF='up';
+  $('#fchips').innerHTML=chips.map(([k,l,n,cl])=>`<button class="fchip ${cl&&n?cl:''}" data-f="${esc(k)}" aria-pressed="${feedF===k}">${esc(l)}${n!=null?` <b>${n}</b>`:''}</button>`).join('');
+  $('#fchips').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{feedF=b.dataset.f;renderFeed()});
+  let list=feedF==='past'?past:feedF==='ideas'?up.filter(p=>p.kind==='idea'):feedF.startsWith('g:')?up.filter(p=>(p.audience?.groups||[]).includes(feedF.slice(2))):up.filter(p=>p.kind!=='idea');
+  const first=p=>p.dates.filter(d=>d>=tkey).sort()[0]||p.dates.slice().sort().pop();
+  list=list.slice().sort((a,b)=>feedF==='past'?first(b).localeCompare(first(a)):first(a).localeCompare(first(b)));
+  const card=(pl,i)=>{const r=reactsFor(pl.id),mine=(S.me.reactions||{})[pl.id]||'',isOwner=pl.owner===S.me.id;
+    const g=(pl.audience?.groups||[]).map(x=>G[x]).find(Boolean);
+    const d=first(pl),dd=parse(d),wk=dd.toLocaleDateString(undefined,{weekday:'short'}).toLowerCase();
+    const when=pl.kind==='idea'&&pl.dates.length>1?`${pl.dates.length} days to pick from`:`${wk} ${dd.getMonth()+1}/${dd.getDate()}${pl.time?' · '+fmtTime(pl.time):pl.slot&&SLOT[pl.slot]?' · '+SLOT[pl.slot]:''}`;
+    const img=/^https:\/\//.test(pl.image||'')?`<img src="${esc(pl.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'art',textContent:'${esc(pl.vibe||'✦')}'}))">`:g?.photoV?`<img src="/api/g/${esc(g.id)}/photo?v=${esc(g.photoV)}" alt="" loading="lazy">`:`<div class="art ${['','a2','a3','a4'][i%4]}" aria-hidden="true">${esc(pl.vibe||'✦')}</div>`;
+    const going=r.down.slice();if(pl.kind!=='idea'&&!going.some(p=>p.id===pl.owner)&&!r.maybe.concat(r.pass).some(p=>p.id===pl.owner))going.unshift(person(pl.owner));const others=going.filter(p=>p.id!==S.me.id);
+    let me;
+    if(pl.cancelled)me=`<span class="fme cx solo"><span class="l">cancelled</span></span>`;
+    else if(mine==='down'||(isOwner&&pl.kind!=='idea'))me=`<span class="fme">${[S.me,...others].slice(0,3).map(dotHTML).join('')}<span class="l">ur in${others.length?' · +'+others.length:''}</span></span>`;
+    else if(mine==='maybe')me=`<span class="fme m">${[S.me,...others].slice(0,2).map(dotHTML).join('')}<span class="l">u said maybe</span></span>`;
+    else if(going.length)me=`<span class="fme n">${going.slice(0,3).map(dotHTML).join('')}<span class="l">${going.length} ${pl.kind==='idea'?'down':'pulling up'}</span></span>`;
+    else me=`<span class="fme n solo"><span class="l">${pl.kind==='idea'?'u down?':'who\'s in?'}</span></span>`;
+    const sub=[g?g.name:(pl.kind==='mine'?(isOwner?'ur own plans':person(pl.owner).name+"'s plans"):'friends'),pl.location].filter(Boolean).join(' · ');
+    const read=`${going.length} ${pl.kind==='idea'?'down':'pulling up'}${r.maybe.length?' · '+r.maybe.length+' maybe':''}${pl.kind==='idea'?' · idea from '+(isOwner?'u':person(pl.owner).name):''}`;
+    const yes=pl.kind==='idea'?'🔥 down':'🙋 i\'m there';
+    const yn=pl.cancelled||feedF==='past'?'':pl.kind==='mine'&&!isOwner?`<div class="fyn"><button data-fjoin="${esc(pl.id)}">🙋 i'll come</button></div>`:isOwner&&pl.kind!=='idea'?'':`<div class="fyn"><button data-fr="${esc(pl.id)}" data-v="down" aria-pressed="${mine==='down'}">${yes}</button><button class="mb" data-fr="${esc(pl.id)}" data-v="maybe" aria-pressed="${mine==='maybe'}">🤔 maybe</button></div>`;
+    return`<article class="fcard"><button class="fposter" data-open="${esc(pl.id)}" aria-label="${esc(pl.title)}, ${esc(when)}. open it">${img}<span class="fwhen">${esc(when)}</span>${me}</button><div class="ftitle">${esc(pl.title)}${pl.kind==='idea'?'?':''}</div><div class="fsub">${esc(sub)}</div><div class="fread">${esc(read)}</div>${yn}</article>`};
+  const flo=feedF==='past'?'':`<button class="ffloat" id="f-float"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><b>float a plan</b><span>or start a "which day works?" and drop it in the gc</span></button>`;
+  $('#fgrid').innerHTML=(list.length?list.map(card).join(''):`<p class="fempty">${feedF==='past'?'nothing in the past yet.':'nothing here yet. float something and get the gc going.'}</p>`)+flo;
+  $('#fgrid').querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{react(b.dataset.fr,b.dataset.v);renderFeed()});
+  $('#fgrid').querySelectorAll('[data-fjoin]').forEach(b=>b.onclick=()=>joinPlan(b.dataset.fjoin));
+  $('#fgrid').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const pl=S.plans.find(p=>p.id===b.dataset.open);if(!pl)return;const g=(pl.audience?.groups||[]).find(x=>G[x]);homeView='cal';if(g)go(g);else{renderAll()}sel=first(pl);view=new Date(parse(sel).getFullYear(),parse(sel).getMonth(),1);renderAll();setTimeout(()=>{const t=$('#daycard');t&&t.scrollIntoView({behavior:'smooth',block:'start'})},60)});
+  const f=$('#f-float');if(f)f.onclick=()=>openPlan(null,'idea');
+}
 function pick(k,jump){sel=k;if(jump){const d=parse(k);view=new Date(d.getFullYear(),d.getMonth(),1)}renderCal();renderDay()}
 
 /* my own doc: free days + reactions */
@@ -1569,10 +1742,10 @@ $('#nh-handle').addEventListener('input',e=>checkHandle(e.target,$('#nh-stat')))
 $('#nh-save').onclick=async()=>{const h=normH($('#nh-handle').value);if(!h)return;try{const r=await api('me/handle',{method:'POST',body:{handle:h}});S.me.handle=r.handle;$('#needhandle').hidden=true;toast('ur @'+r.handle+' ✦')}catch(e){$('#nh-stat').textContent=e.message;$('#nh-stat').style.color='var(--bad)'}};
 /* ---------------- me ---------------- */
 const md=$('#medlg');
-async function openMe(focusLink){loadWays();api('admin/status').then(r=>{$('#me-owner').hidden=!r.you}).catch(()=>{});$('#me-head').textContent=S.me.name+(S.me.handle?'  @'+S.me.handle:'');$('#me-name').value=S.me.name;$('#me-devout').hidden=true;
+async function openMe(focusLink,noShow){if(!noShow&&document.body.classList.contains('newlook')&&!focusLink)return openSettings('pf');loadWays();api('admin/status').then(r=>{$('#me-owner').hidden=!r.you}).catch(()=>{});$('#me-head').textContent=S.me.name+(S.me.handle?'  @'+S.me.handle:'');$('#me-name').value=S.me.name;$('#me-devout').hidden=true;
   $('#me-friends').innerHTML=S.friends.length?S.friends.map(f=>{const p=person(f);return`<div class="row"><span class="n">${dotHTML(p)}${esc(p.name)}${hnd(p)}</span><button class="ghost" data-unf="${esc(f)}" style="font-size:13px">remove</button></div>`}).join(''):'<p class="muted" style="margin:0">no friends connected yet. send someone ur link.</p>';
   $('#me-friends').querySelectorAll('[data-unf]').forEach(b=>b.onclick=async()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='sure? tap again';return}await api('friends/'+b.dataset.unf+'/remove',{method:'POST',body:{}});await sync();openMe()});
-  const cached=store.get('pu-mylink');$('#me-link').textContent=cached||'tap copy to make ur link';md.showModal();
+  const cached=store.get('pu-mylink');$('#me-link').textContent=cached||'tap copy to make ur link';if(!noShow)md.showModal();
   if(focusLink&&!cached)await makeLink(false)}
 async function makeLink(fresh){const r=await api('me/link',{method:'POST',body:{}});store.set('pu-mylink',r.url);$('#me-link').textContent=r.url;if(fresh)toast('new link made. the old one stopped working.')}
 
@@ -1586,12 +1759,13 @@ $('#me-ef').onsubmit=async e=>{e.preventDefault();const b=$('#me-e-go');b.disabl
   try{if(!meEStage){await api('me/email/start',{method:'POST',body:{email}});meEStage=1;$('#me-e-addr').readOnly=true;$('#me-e-code').hidden=false;$('#me-e-code').focus();b.textContent='confirm'}
     else{await api('me/email/verify',{method:'POST',body:{email,code:$('#me-e-code').value.trim()}});$('#me-ef').hidden=true;$('#me-e-status').textContent=email;$('#me-e-add').textContent='change';toast('email added ✦')}}
   catch(err){toast(err.message)}finally{b.disabled=false}};
-$('#r-me').onclick=$('#t-me').onclick=()=>openMe(false);
-$('#r-bell').onclick=()=>{openMe(false);setTimeout(()=>{const b=$('#push-on');b&&b.scrollIntoView({block:'center'})},150)};
-[$('#r-home'),$('#t-home'),$('#r-logo')].forEach(a=>a.onclick=e=>{e.preventDefault();go('home')});
+$('#r-me').onclick=$('#t-me').onclick=()=>openSettings('pf');
+$('#r-bell').onclick=()=>openSettings('nt');
+[$('#r-home'),$('#t-home'),$('#r-logo')].forEach(a=>a.onclick=e=>{e.preventDefault();homeView='feed';go('home')});
+$('#r-cal').onclick=$('#t-cal').onclick=()=>{homeView='cal';go('home')};
+$('#r-gear').onclick=()=>openSettings('pf');
 $('#r-plan').onclick=$('#t-plan').onclick=()=>openPlan(null,curGroup()?'idea':'mine');
 $('#t-groups').onclick=()=>{scrollTo({top:0,behavior:'smooth'});const t=$('#tabs');t&&t.animate([{transform:'scale(1.03)'},{transform:'none'}],{duration:300})};
-$('#t-cal').onclick=()=>$('#cal').scrollIntoView({behavior:'smooth',block:'start'});
 $('#mechip').onclick=()=>openMe(false);$('#me-x').onclick=()=>md.close();
 $('#me-copy').onclick=async()=>{if(!store.get('pu-mylink'))await makeLink(false);copyText(`see what i'm up to on outthegc 👉 ${store.get('pu-mylink')}`,'link copied')};
 $('#me-newlink').onclick=()=>makeLink(true);
@@ -1608,8 +1782,8 @@ function pushState(){const sup='serviceWorker' in navigator&&'PushManager' in wi
   $('#push-ios-first').hidden=!iosNeeds;$('#push-unsupported').hidden=sup||iosNeeds;$('#push-ui').hidden=!sup||iosNeeds;
   const on=store.get('pu-push')==='1';$('#push-level').value=S.me.push==='locked'?'locked':'all';$('#push-on').textContent=on?'update':'turn on notifications';$('#push-off').hidden=!on;
   $('#push-state').textContent=on?'on ✦':(sup&&Notification.permission==='denied'?'blocked in ur settings':'')}
-async function openApp(){const sa=isStandalone();$('#inst-done').hidden=!sa;$('#inst-ios').hidden=sa||!isIOS;$('#inst-android').hidden=sa||isIOS||!deferredInstall;$('#inst-other').hidden=sa||isIOS||!!deferredInstall;
-  pushState();ad.showModal();
+async function openApp(noShow){const sa=isStandalone();$('#inst-done').hidden=!sa;$('#inst-ios').hidden=sa||!isIOS;$('#inst-android').hidden=sa||isIOS||!deferredInstall;$('#inst-other').hidden=sa||isIOS||!!deferredInstall;
+  pushState();if(!noShow)ad.showModal();
   try{let u=store.get('pu-feed');if(!u){u=(await api('me/feed',{method:'POST',body:{}})).url;store.set('pu-feed',u)}const wc=u.replace(/^https?:/,'webcal:');$('#cal-apple').href=wc;$('#cal-google').href='https://calendar.google.com/calendar/r?cid='+encodeURIComponent(wc);$('#cal-copy').dataset.url=u}catch{}}
 $('#app-x').onclick=()=>ad.close();
 $('#inst-btn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();const r=await deferredInstall.userChoice;deferredInstall=null;$('#inst-android').hidden=true;if(r.outcome==='accepted')toast('outthegc is on ur home screen ✦')};
@@ -1622,6 +1796,52 @@ $('#push-on').onclick=async()=>{const btn=$('#push-on');btn.disabled=true;
     store.set('pu-push','1');toast('notifications on ✦');pushState()}catch(e){toast("couldn't turn on notifications")}finally{btn.disabled=false}};
 $('#push-off').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await api('push/unsub',{method:'POST',body:{endpoint:sub.endpoint}})}catch{}store.set('pu-push',null);toast('notifications off');pushState()};
 
+
+/* ---------------- settings (new look) ---------------- */
+const sd=$('#setdlg');let setMoved=false,pfPhoto=null,pfDrop=false,pfColor='';
+const PCOLORS=["#ff2e9a","#1fae4b","#7a4dff","#ff7a1a","#1f6bff","#c41fd6","#0f9c9c","#e0476b"];
+function moveSettings(){if(setMoved)return;setMoved=true;
+  const ms=[...md.querySelectorAll('.dbody > .sect')],as=[...ad.querySelectorAll('.dbody > .sect')];
+  const P=k=>sd.querySelector(`[data-p="${k}"]`);
+  P('cal').append(as[2]);P('nt').append(as[1],as[0]);const h=(x,t)=>{const e=x&&x.querySelector('h3');if(e)e.textContent=t};h(as[0],'put it on ur home screen');h(as[1],'push notifications');h(as[2],'send plans to ur calendar app');
+  ms.forEach(x=>{if(x.id==='me-ways'||x.classList.contains('pk-only'))P('si').append(x)});
+  P('pv').append(ms[0],ms[1]);
+  const ab=P('ab');ms.forEach(x=>{if(x.id==='me-owner'||x.querySelector('#me-out'))ab.append(x)});
+  const nm=ms[2];if(nm)nm.hidden=true}
+function setTab(k){sd.querySelectorAll('[data-sp]').forEach(b=>b.setAttribute('aria-current',b.dataset.sp===k));sd.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==k)}
+function pfRender(){const me={...S.me,color:pfColor||S.me.color,name:$('#pf-name').value||S.me.name};
+  const src=pfPhoto||(!pfDrop&&S.me.photoV?`/api/u/${S.me.id}/photo?v=${S.me.photoV}`:'');
+  $('#pf-av').innerHTML=src?`<img src="${esc(src)}" alt="ur photo" style="border-radius:50%;object-fit:cover">`:dotHTML({...me,photoV:0});
+  $('#pf-rm').hidden=!src;
+  $('#pf-colors').innerHTML=PCOLORS.map(c=>`<button type="button" style="background:${c}" data-c="${c}" aria-label="color ${c}" aria-pressed="${(pfColor||S.me.color)===c}"></button>`).join('');
+  $('#pf-colors').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pfColor=b.dataset.c;pfRender()});
+  const pv=src?`<span class="dot"><img src="${esc(src)}" alt=""></span>`:dotHTML({...me,photoV:0});
+  $('#pf-prev').innerHTML=`${pv}<span class="l">${esc(me.name)}'s in</span>`}
+async function openSettings(tab){moveSettings();pfPhoto=null;pfDrop=false;pfColor='';$('#pf-msg').textContent='';
+  $('#pf-name').value=S.me.name;$('#pf-handle').value=S.me.handle||'';$('#pf-hstat').textContent='';
+  $('#set-who').textContent='signed in as '+S.me.name+(S.me.handle?' · @'+S.me.handle:'');
+  pfRender();setTab(tab||'pf');sd.showModal();
+  openMe(false,true);openApp(true);
+  const sa=isStandalone();if(!sa){}
+  $('#ax-big').checked=document.body.classList.contains('bigtext');$('#ax-calm').checked=document.body.classList.contains('calm');$('#ax-hc').checked=document.body.classList.contains('hc')}
+sd.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>setTab(b.dataset.sp));
+$('#set-x').onclick=()=>sd.close();
+sd.addEventListener('click',e=>{if(e.target===sd)sd.close()});
+$('#pf-name').addEventListener('input',pfRender);
+$('#pf-handle').addEventListener('input',e=>checkHandle(e.target,$('#pf-hstat')));
+$('#pf-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{pfPhoto=await toJpeg(f);pfDrop=false;pfRender()}catch{toast("couldn't read that photo, try another")}e.target.value=''};
+$('#pf-rm').onclick=()=>{pfPhoto=null;pfDrop=true;pfRender()};
+$('#pf-save').onclick=async()=>{const b=$('#pf-save');b.disabled=true;$('#pf-msg').textContent='saving…';
+  try{const name=$('#pf-name').value.trim();const body={};if(name&&name!==S.me.name)body.name=name;if(pfColor&&pfColor!==S.me.color)body.color=pfColor;
+    if(Object.keys(body).length){await api('me',{method:'POST',body});Object.assign(S.me,body)}
+    if(pfPhoto){const r=await api('me/photo',{method:'POST',body:{data:pfPhoto}});S.me.photoV=r.photoV}
+    else if(pfDrop&&S.me.photoV){await api('me/photo',{method:'POST',body:{remove:true}});S.me.photoV=0}
+    const h=normH($('#pf-handle').value);if(h&&h!==S.me.handle){const r=await api('me/handle',{method:'POST',body:{handle:h}});S.me.handle=r.handle}
+    pfPhoto=null;pfDrop=false;$('#pf-msg').textContent='saved ✦';toast('profile saved ✦');await sync();pfRender()}
+  catch(e){$('#pf-msg').textContent=e.message||"couldn't save"}finally{b.disabled=false}};
+function applyAx(){let a={};try{a=JSON.parse(localStorage.getItem('otgc-ax')||'{}')}catch{}['bigtext','calm','hc'].forEach(k=>document.body.classList.toggle(k,!!a[k]))}
+function saveAx(){const a={bigtext:$('#ax-big').checked,calm:$('#ax-calm').checked,hc:$('#ax-hc').checked};try{localStorage.setItem('otgc-ax',JSON.stringify(a))}catch{}applyAx()}
+['#ax-big','#ax-calm','#ax-hc'].forEach(id=>$(id).onchange=saveAx);applyAx();
 /* ---------------- start ---------------- */
 let started=false,timer=null;
 async function startApp(){document.body.style.overflow='';
