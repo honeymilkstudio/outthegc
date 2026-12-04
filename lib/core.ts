@@ -560,7 +560,7 @@ export default async function handle(req: Request): Promise<Response> {
       const p = await checkNewProfile(body);
       if (typeof p === "string") return json({ needProfile: true, problem: body.name ? p : "" });
       const uid = await make(p);
-      return json({ token: await newSession(uid), recovery: await issueRecovery(uid), created: true });
+      return json({ token: await newSession(uid), created: true });
     };
     if (b === "google" && method === "POST") {
       let g; try { g = await verifyGoogle(body.credential); } catch (e: any) { return bad(String(e?.message || "").includes("set up") ? e.message : "google sign-in didn't go through. try again."); }
@@ -886,15 +886,19 @@ export default async function handle(req: Request): Promise<Response> {
 
   /* ---------- owner tools (/admin) ---------- */
   if (a === "admin") {
-    const owner: any = await getJ("_owner");
-    // the very first person to claim it becomes the owner. after that it's locked to them.
+    // the owner is whoever signs in with kyra's email or google account (OWNER_EMAIL can change it).
+    // nobody else can ever claim it, even if they find /admin first.
+    const ownerEmails = (process.env.OWNER_EMAIL || "kyra@honeymilk.studio").split(",").map(normEmail).filter(Boolean);
+    const meU: any = await getJ(`u/${uid}`);
+    const mine = [normEmail(meU?.email), normEmail(meU?.googleEmail)].filter(Boolean);
+    const emailOwner = mine.some((e) => ownerEmails.includes(e));
+    let owner: any = await getJ("_owner");
+    if (emailOwner && owner?.uid !== uid) { owner = { uid, t: Date.now() }; await s.setJSON("_owner", owner); }
     if (b === "claim" && method === "POST") {
-      if (owner && owner.uid !== uid) return bad("this site already has an owner", 403);
-      if (!owner) await s.setJSON("_owner", { uid, t: Date.now() }, { onlyIfNew: true });
-      const now: any = await getJ("_owner");
-      return now?.uid === uid ? json({ ok: true }) : bad("this site already has an owner", 403);
+      if (owner?.uid === uid) return json({ ok: true });
+      return bad(`owner tools are only for ${ownerEmails[0]}. sign in with that email or google account.`, 403);
     }
-    if (b === "status" && method === "GET") return json({ owner: !!owner, you: owner?.uid === uid });
+    if (b === "status" && method === "GET") return json({ owner: !!owner, you: owner?.uid === uid, ownerEmail: ownerEmails[0] });
     if (!owner || owner.uid !== uid) return bad("owner only", 403);
 
     if (b === "all" && method === "GET") {
@@ -911,7 +915,7 @@ export default async function handle(req: Request): Promise<Response> {
       const friendCount: Record<string, number> = {};
       for (const k of await keysUnder("uf/")) { const [x] = k.split("/"); friendCount[x] = (friendCount[x] || 0) + 1; }
       return json({
-        users: users.map((u) => ({ id: u.id, name: u.name, handle: u.handle || "", color: u.color, created: u.created, devices: devices[u.id] || 0, friends: friendCount[u.id] || 0, hasRecovery: !!u.rcHash, push: u.push })),
+        users: users.map((u) => ({ id: u.id, name: u.name, handle: u.handle || "", color: u.color, created: u.created, devices: devices[u.id] || 0, friends: friendCount[u.id] || 0, hasRecovery: !!u.rcHash, push: u.push, email: u.email || "", google: u.googleSub ? (u.googleEmail || "yes") : "" })),
         groups: groups.map((g) => ({ id: g.id, name: g.name, emoji: g.emoji, created: g.created, members: g.members, admins: g.admins })),
         plans: plans.map((p) => ({ id: p.id, title: p.title, owner: p.owner, kind: p.kind, dates: p.dates, cancelled: p.cancelled, audience: p.audience, updated: p.updated })),
       });
@@ -919,6 +923,14 @@ export default async function handle(req: Request): Promise<Response> {
     if (b === "user" && c && d === "rename" && method === "POST") {
       const u: any = await getJ(`u/${c}`); if (!u) return bad("no such person", 404);
       u.name = str(body.name, 30) || u.name; await s.setJSON(`u/${c}`, u); return json({ ok: true });
+    }
+    if (b === "user" && c && d === "email" && method === "POST") {
+      // for when a friend is locked out: give their account the email they can get into now
+      const email = normEmail(body.email);
+      if (!EMAIL_RE.test(email)) return bad("that email doesn't look right");
+      if (!(await getJ(`u/${c}`))) return bad("no such person", 404);
+      if (!(await linkEmail(c, email))) return bad("that email is already on another account. merge them instead.");
+      return json({ ok: true });
     }
     if (b === "user" && c && d === "recovery" && method === "POST") {
       // for when a friend is locked out: make them a new recovery code to send them privately

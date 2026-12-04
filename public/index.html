@@ -258,6 +258,8 @@ button.big,.btn.big{min-height:54px;padding:12px 26px;font-size:17px}
 .ways .gbtn>div{width:100%;display:flex;justify-content:center}
 .altbtn{min-height:40px!important;height:40px;font-size:14px!important;font-weight:500!important;letter-spacing:.01em;border-width:1px!important;border-color:#dadce0!important;border-radius:999px;color:#1f1f1f!important}
 .altbtn .wi{font-size:15px}
+.trouble{justify-self:center;font-size:13px!important;color:#6d6470!important;text-decoration:underline;text-underline-offset:3px;min-height:0!important;padding:4px 0!important}
+.helpitem{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:#f6f6f8;font-size:14px}.helpitem span{color:#4a3a44}.helpitem a{color:#c4006a}
 .minor{justify-content:center;margin-top:0;flex-direction:column;align-items:center;gap:0}.minor .ghost{min-height:0;padding:3px 0}
 @media(max-width:600px){#out.lp .authwrap .authcard{padding:26px 20px 20px}}
 .aview{display:grid;gap:12px}
@@ -476,18 +478,18 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
           <button class="lime big" type="button" data-auth="new">start planning, it's free</button>
           <a class="btn white big" href="#app-dl">get the app</a>
         </div>
-        <p class="tiny lp-only">takes 30 seconds · no password · no app store needed</p>
+        <p class="tiny lp-only">takes 30 seconds · sign in with google or email · no app store needed</p>
         <div class="authwrap" id="authwrap">
           <div class="authcard" role="dialog" aria-labelledby="authtitle">
             <button class="ghost sheetx" type="button" aria-label="close">✕</button>
             <div class="authbody">
             <div class="sheethead"><img class="alogo" src="/icon-192.png" alt=""><b id="authtitle">ur in in 30 seconds ✦</b></div>
             <div id="auth-new" class="aview">
-              <p class="asub" id="wb-line-sub">pick whatever's easiest. no passwords, ever.</p>
+              <p class="asub" id="wb-line-sub">no passwords, ever.</p>
               <p class="wb" id="wb-line" hidden>welcome back 👋</p>
               <div class="ways">
                 <div id="g-btn" class="gbtn" hidden></div>
-                <button class="altbtn" id="to-pk" type="button"><span class="wi" aria-hidden="true">🔑</span>continue with passkey</button>
+                <button class="altbtn" id="to-pk" type="button" hidden><span class="wi" aria-hidden="true">🔑</span>continue with passkey</button>
               </div>
               <div id="em-quick" hidden>
                 <div class="or"><span>or</span></div>
@@ -497,7 +499,16 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
                   <button class="dark" id="eq-go" style="width:100%">continue with email</button>
                 </form>
               </div>
-              <div class="minor"><button class="ghost" id="to-code" type="button">have a code from ur other device?</button><button class="ghost" id="to-rec" type="button">lost ur phone? use ur recovery code</button></div>
+              <button class="ghost trouble" id="to-help" type="button">trouble signing in? forgot which email?</button>
+              <div class="minor" id="pk-minor" hidden><button class="ghost" id="to-code" type="button">have a code from ur other device?</button><button class="ghost" id="to-rec" type="button">lost ur phone? use ur recovery code</button></div>
+            </div>
+            <div id="auth-help" class="aview" hidden>
+              <p class="alead"><b>no passwords here</b>, so nothing to reset. try these:</p>
+              <div class="helpitem"><b>signed up with google?</b><span>tap <i>continue with google</i> and pick the same google account. on a new phone that's all u need.</span></div>
+              <div class="helpitem"><b>signed up with email?</b><span>type the same email and we'll send a fresh code. check spam if it doesn't show up.</span></div>
+              <div class="helpitem"><b>used google before?</b><span>ur gmail works for email codes too. type it under email.</span></div>
+              <div class="helpitem"><b>can't get into that email or google account?</b><span>message whoever runs ur group's outthegc (or <a href="mailto:kyra@honeymilk.studio?subject=outthegc%20sign%20in">kyra@honeymilk.studio</a>). they can add a new email to ur account so nothing gets lost.</span></div>
+              <button class="ghost back" id="help-back" type="button">← back</button>
             </div>
             <div id="auth-pk" class="aview" hidden>
               <p class="alead"><b>passkey</b> uses whatever unlocks this phone or laptop: face id, fingerprint or ur passcode. on a computer without those, u can scan a code with ur phone. nothing about it leaves ur device.</p>
@@ -568,7 +579,7 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
         <h2 class="sech">one link. the whole chat's in.</h2>
         <p class="secsub">no app to download, no account drama. drop it in the group chat and go.</p>
         <ol class="steps">
-          <li class="step"><span class="num">1</span><div class="stepart"><div class="mini-bub">outthegc.vercel.app/g/…<br><b>🍕 pizza rats</b> · tap to join</div></div><h3>drop the link in the gc</h3><p>make a group with the same name and pic as ur chat. everyone taps in with face id.</p></li>
+          <li class="step"><span class="num">1</span><div class="stepart"><div class="mini-bub">outthegc.vercel.app/g/…<br><b>🍕 pizza rats</b> · tap to join</div></div><h3>drop the link in the gc</h3><p>make a group with the same name and pic as ur chat. everyone taps in with google or their email.</p></li>
           <li class="step"><span class="num">2</span><div class="stepart"><div class="mini-cal" data-heat="0,1,2,0,3,1,0,2,3,1,0,2,1,0"></div></div><h3>tap the days ur free</h3><p>green for free, pink for maybe. the days that work for most people glow.</p></li>
           <li class="step"><span class="num">3</span><div class="stepart"><div class="mini-lock"><span>✦ locked in</span><b>sat · cookie swap</b></div></div><h3>lock it in</h3><p>pick the day, add the time and the event link. confetti, countdown, done.</p></li>
         </ol>
@@ -828,7 +839,7 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
     </div>
     <div class="sect" id="gs-savedsect" hidden>
       <h3>save @names for friends</h3>
-      <p class="muted" style="margin:0">type the usernames ur friends should get. each one gets a personal link: they open it, use their passkey, and they're in this group as that @name. nobody else can take it.</p>
+      <p class="muted" style="margin:0">type the usernames ur friends should get. each one gets a personal link: they open it, sign in with google or their email, and they're in this group as that @name. nobody else can take it.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="gs-save-in" placeholder="@sofia @alex @jenny" autocapitalize="none" spellcheck="false" style="flex:1 1 220px"><button type="button" class="dark sm" id="gs-save-go">save names</button></div>
       <div class="people" id="gs-saved"></div>
     </div>
@@ -872,15 +883,15 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
       <h3>ur name</h3>
       <div class="join" style="display:flex;gap:8px"><input id="me-name" maxlength="30" aria-label="Your name"><button class="dark sm" id="me-savename">save</button></div>
     </div>
-    <div class="sect">
+    <div class="sect pk-only" hidden>
       <h3>sign in on another device</h3>
       <p class="muted" style="margin:0">phones on the same apple or google account usually just work. for anything else, make a code here and type it on the other device.</p>
       <button class="sm" id="me-devcode" style="justify-self:start">make a sign-in code</button>
       <div id="me-devout" class="infobox" hidden></div>
     </div>
     <div class="sect" id="me-ways" hidden>
-      <h3>backup ways to sign in</h3>
-      <p class="muted" style="margin:0">if ur passkey ever acts up, or u get a new phone, these get u back in.</p>
+      <h3>ways to sign in</h3>
+      <p class="muted" style="margin:0">add both so u can always get back in, even on a new phone.</p>
       <div class="wayrow" id="me-g-row" hidden><span>google</span><b id="me-g-status">not connected</b><div id="me-g-btn"></div></div>
       <div class="wayrow" id="me-e-row" hidden><span>email</span><b id="me-e-status">not added</b><button class="sm" id="me-e-add" type="button">add email</button></div>
       <form id="me-ef" class="join" hidden style="display:grid;gap:8px">
@@ -889,7 +900,7 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
         <button class="dark sm" id="me-e-go" style="justify-self:start">email me a code</button>
       </form>
     </div>
-    <div class="sect">
+    <div class="sect pk-only" hidden>
       <h3>recovery code</h3>
       <p class="muted" style="margin:0">lost ur saved one? make a new one. the old one stops working.</p>
       <button class="sm" id="me-newrec" style="justify-self:start">make a new recovery code</button>
@@ -1019,10 +1030,11 @@ async function afterAuth(){
   startApp();
 }
 
-const AVIEWS=['auth-new','auth-pk','auth-profile','auth-email','auth-code','auth-rec'];
+const AVIEWS=['auth-new','auth-help','auth-pk','auth-profile','auth-email','auth-code','auth-rec'];
 function aview(id){AVIEWS.forEach(v=>{const el=document.getElementById(v);if(el)el.hidden=v!==id});authErr('');if(id==='auth-new'&&AUTHCFG.google)gisButton($('#g-btn'),onGoogleCred)}
 function showProfile(lead,btn){$('#prof-lead').innerHTML=lead;$('#su-go').textContent=btn;aview('auth-profile');setTimeout(()=>$('#su-name').focus(),50)}
 $('#to-pk').onclick=()=>aview('auth-pk');
+$('#to-help').onclick=()=>aview('auth-help');$('#help-back').onclick=()=>aview('auth-new');
 $('#pk-back').onclick=()=>aview('auth-new');
 $('#pk-new').onclick=()=>{pendingAlt=null;showProfile('<b>new here ✦</b> pick ur name + a username, then save a passkey on this device.','create account with passkey')};
 $('#prof-back').onclick=()=>{pendingAlt=null;aview('auth-new')};
@@ -1044,6 +1056,8 @@ async function altResult(r,again){
 async function onGoogleCred(credential){authErr('');try{const r=await api('auth/google',{method:'POST',body:{credential,...profileBody()}});await altResult(r,{kind:'google',credential})}catch(e){authErr(e.message)}}
 async function loadAuthCfg(){try{AUTHCFG=await api('auth/config')}catch{}
   $('#em-quick').hidden=!AUTHCFG.email;
+  const noAlt=!(AUTHCFG.google||AUTHCFG.email);$('#to-pk').hidden=!noAlt;$('#pk-minor').hidden=!noAlt;document.querySelectorAll('.pk-only').forEach(x=>x.hidden=!noAlt);
+  if(!AUTHCFG.google)$('#em-quick').querySelector('.or').hidden=true;
   if(AUTHCFG.google)gisButton($('#g-btn'),onGoogleCred)}
 let emStage=0;
 function emailReset(){emStage=0;$('#em-codewrap').hidden=true;$('#em-code').value='';$('#em-go').textContent='email me a code';$('#em-resend').hidden=true;$('#em-addr').readOnly=false}
@@ -1094,7 +1108,7 @@ async function showOut(){
   $('#out').classList.toggle('lp',isLanding);
   const aw=$('#authwrap');
   const openAuth=mode=>{if(!isLanding)return;aw.classList.add('open');document.body.style.overflow='hidden';if(AUTHCFG.google)gisButton($('#g-btn'),onGoogleCred);
-    aview('auth-new');{const wbk=mode==='in'||store.get('pu-had')==='1';$('#wb-line').hidden=!wbk;$('#wb-line-sub').textContent=wbk?'sign in the same way u did last time.':"pick whatever's easiest. no passwords, ever.";$('#authtitle').textContent=wbk?'welcome back 👋':'ur in in 30 seconds ✦';$('#wb-line').hidden=true}};
+    aview('auth-new');{const wbk=mode==='in'||store.get('pu-had')==='1';$('#wb-line').hidden=!wbk;$('#wb-line-sub').textContent=wbk?'use the same google account or email as last time.':"no passwords, ever.";$('#authtitle').textContent=wbk?'welcome back 👋':'ur in in 30 seconds ✦';$('#wb-line').hidden=true}};
   const closeAuth=()=>{aw.classList.remove('open');document.body.style.overflow=''};
   document.querySelectorAll('#out [data-auth]').forEach(b=>b.onclick=()=>{if(isLanding)openAuth(b.dataset.auth);else aview('auth-new')});
   $('#out .sheetx').onclick=closeAuth;
@@ -1119,7 +1133,7 @@ async function showOut(){
     io.observe(box)})();
   document.querySelectorAll('.mini-cal').forEach(m=>{if(m.children.length)return;m.innerHTML=m.dataset.heat.split(',').map(h=>`<i class="${+h?'h'+h:''}"></i>`).join('')});
   // this device has had an account before: lead with "sign in" so nobody makes a second account by accident
-  if(store.get('pu-had')==='1'&&!devMatch&&!cMatch){$('#authtitle').textContent='welcome back 👋';$('#wb-line-sub').textContent='sign in the same way u did last time.'}
+  if(store.get('pu-had')==='1'&&!devMatch&&!cMatch){$('#authtitle').textContent='welcome back 👋';$('#wb-line-sub').textContent='use the same google account or email as last time.'}
   // instagram / tiktok / facebook / snapchat / line in-app browsers usually block passkeys
   $('#inapp').hidden=!/Instagram|FBAN|FBAV|TikTok|musical_ly|Snapchat|Line\/|LinkedInApp|Twitter/i.test(navigator.userAgent);
   if(devMatch){aview('auth-code');$('#dv-code').value=devMatch[1].toUpperCase();$('#lede').textContent='add this device to ur account.';$('#lede2').textContent='tap the button and use ur passkey. u stay signed in on ur other device too.'}
@@ -1127,11 +1141,11 @@ async function showOut(){
   try{
     if(gMatch&&inviteCode){const g=await api('g/'+gMatch[1]+'/preview?i='+encodeURIComponent(inviteCode));
       ib.innerHTML=`<div class="invitecard">${g.photoV?`<img class="gphoto" src="/api/g/${esc(g.id)}/photo?v=${esc(g.photoV)}" alt="">`:''}<div><div class="muted" style="color:#c9b8c3">ur invited to</div><div class="big">${esc((g.emoji?g.emoji+' ':'')+g.name)}</div><div class="muted" style="color:#c9b8c3">${esc(g.count)} ${g.count===1?'person':'people'} in it</div></div></div>`;ib.hidden=false;
-      $('#lede').textContent='join the group on outthegc.';$('#lede2').textContent="sign in with google, email or a passkey. no password.";document.title=(g.emoji?g.emoji+' ':'')+g.name+' · outthegc'}
+      $('#lede').textContent='join the group on outthegc.';$('#lede2').textContent="sign in with google or ur email. no password.";document.title=(g.emoji?g.emoji+' ':'')+g.name+' · outthegc'}
     if(cMatch&&inviteCode){const c=await api('c/'+cMatch[1]+'/preview?i='+encodeURIComponent(inviteCode));claimGid=c.group?.id||'';
       const g=c.group;ib.innerHTML=`<div class="invitecard">${g&&g.photoV?`<img class="gphoto" src="/api/g/${esc(g.id)}/photo?v=${esc(g.photoV)}" alt="">`:''}<div><div class="muted" style="color:#c9b8c3">${esc(c.by)} saved a spot for u</div><div class="big">@${esc(c.handle)}</div>${g?`<div class="muted" style="color:#c9b8c3">in ${esc((g.emoji?g.emoji+' ':'')+g.name)} · ${esc(g.count)} in it</div>`:''}</div></div>`;ib.hidden=false;
       const h=$('#su-handle');h.value=c.handle;h.readOnly=true;$('#su-hstat').textContent='this @name is saved just for u ✦';$('#su-hstat').style.color='var(--green)';
-      $('#lede').textContent='ur spot is saved.';$('#lede2').textContent="pick google, email or a passkey, then add what ur friends call u. that's it.";
+      $('#lede').textContent='ur spot is saved.';$('#lede2').textContent="sign in with google or ur email, then add what ur friends call u. that's it.";
 }
     if(uMatch&&inviteCode){const u=await api('u/'+uMatch[1]+'/preview?i='+encodeURIComponent(inviteCode));
       ib.innerHTML=`<div class="invitecard"><span class="dot" style="background:${esc(u.color)};width:56px;height:56px;font-size:22px">${esc(u.name[0].toUpperCase())}</span><div><div class="big">${esc(u.name)}</div><div class="muted" style="color:#c9b8c3">wants to share their plans with u</div></div></div>`;ib.hidden=false;
@@ -1207,7 +1221,7 @@ function renderHero(){
   $('#h-app').onclick=openApp;
   $('#planshead').textContent='the plans';
   $('#bestcard').hidden=!g;
-  $('#emptycard').innerHTML=!g&&!S.groups.length?`<div class="card empty"><div><h2>start with ur group chat</h2><p style="margin:0">make a group, copy its invite link, drop it in the chat. friends tap it, type their name, use their passkey, done.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dark" id="e-new">+ new group</button><button id="e-link">share my plans instead</button></div></div>`:'';
+  $('#emptycard').innerHTML=!g&&!S.groups.length?`<div class="card empty"><div><h2>start with ur group chat</h2><p style="margin:0">make a group, copy its invite link, drop it in the chat. friends tap it, sign in with google or their email, done.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dark" id="e-new">+ new group</button><button id="e-link">share my plans instead</button></div></div>`:'';
   const en=$('#e-new');if(en){en.onclick=()=>$('#tab-new').click();$('#e-link').onclick=()=>openMe(true)}
   $('#legend').innerHTML=(g?`<span><i class="sw" style="background:color-mix(in srgb,var(--green) 25%,var(--card))"></i>a few free</span><span><i class="sw" style="background:var(--green)"></i>everyone free</span>`:'')+`<span><i class="sw" style="background:var(--lime);border-radius:50%"></i>ur free</span><span><i class="sw" style="background:var(--maybe);border-radius:50%"></i>ur a maybe</span><span><i class="sw" style="border:1.5px dashed var(--pink)"></i>floating idea</span><span><i class="sw" style="background:var(--grad)"></i>locked in</span><span><i class="sw" style="border:1.5px solid #7a4dff"></i>someone's own plans</span><span><i class="sw"></i><s>cancelled</s></span>`;
   $('#taphint').textContent=mode==='mark'?'tap a day: once = free · twice = maybe · again = clear. it shows in all ur groups.':'just looking: tap a day to see what\'s on';
@@ -1439,7 +1453,7 @@ async function openMe(focusLink){loadWays();api('admin/status').then(r=>{$('#me-
   if(focusLink&&!cached)await makeLink(false)}
 async function makeLink(fresh){const r=await api('me/link',{method:'POST',body:{}});store.set('pu-mylink',r.url);$('#me-link').textContent=r.url;if(fresh)toast('new link made. the old one stopped working.')}
 
-async function loadWays(){try{const w=await api('me/signins');const any=w.config.google||w.config.email;$('#me-ways').hidden=!any;
+async function loadWays(){try{const w=await api('me/signins');const any=w.config.google||w.config.email;$('#me-ways').hidden=!any;document.querySelectorAll('.pk-only').forEach(x=>x.hidden=!!any);
   $('#me-g-row').hidden=!w.config.google;$('#me-g-status').textContent=w.google||'not connected';
   if(w.config.google){AUTHCFG.google=w.config.google;if(!w.google)gisButton($('#me-g-btn'),async cred=>{try{const r=await api('me/google',{method:'POST',body:{credential:cred}});$('#me-g-status').textContent=r.google||'connected';$('#me-g-btn').innerHTML='';toast('google connected ✦')}catch(e){toast(e.message)}});else $('#me-g-btn').innerHTML=''}
   $('#me-e-row').hidden=!w.config.email;$('#me-e-status').textContent=w.email||'not added';$('#me-e-add').textContent=w.email?'change':'add email'}catch{}}
