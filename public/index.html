@@ -254,8 +254,9 @@ button.big,.btn.big{min-height:54px;padding:12px 26px;font-size:17px}
 /* hero art: chat bubbles + phone */
 .heroart{position:relative;min-height:660px;display:grid;place-items:center}
 .phone{width:272px;aspect-ratio:9/19.5;background:#12060e;border-radius:46px;padding:9px;box-shadow:0 40px 90px rgba(10,0,8,.55),inset 0 0 0 2px #3a2a33;transform:rotate(3deg);position:relative;z-index:2}
-.ph-screen{position:relative;height:100%;background:#fff;color:#160b12;border-radius:38px;overflow:hidden;display:flex;flex-direction:column;padding:0 12px}
-.ph-status{display:flex;justify-content:space-between;align-items:center;font:700 12px Archivo;padding:12px 10px 6px;letter-spacing:.02em}
+.ph-screen{position:relative;height:100%;background:#1c0a14;color:#fff;border-radius:38px;overflow:hidden;display:flex;flex-direction:column}
+.ph-shot{display:block;width:100%;flex:1;min-height:0;object-fit:cover;object-position:top}
+.ph-status{display:flex;justify-content:space-between;align-items:center;font:700 12px Archivo;padding:12px 22px 6px;letter-spacing:.02em;background:#1c0a14;color:#fff}
 .ph-status span:last-child{font-size:9px;letter-spacing:.1em}
 .island{width:84px;height:24px;border-radius:999px;background:#12060e}
 .ph-top{background:var(--plum);border-radius:16px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;margin-top:4px}
@@ -272,7 +273,7 @@ button.big,.btn.big{min-height:54px;padding:12px 26px;font-size:17px}
 .ph-nav{margin-top:auto;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #ececf0;padding:8px 0 22px;font-size:16px}
 .ph-nav span{opacity:.45}.ph-nav .on{opacity:1}
 .ph-nav .plus{opacity:1;width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-weight:700}
-.ph-home{position:absolute;bottom:7px;left:50%;translate:-50% 0;width:96px;height:4px;border-radius:9px;background:#160b12}
+.ph-home{position:absolute;bottom:7px;left:50%;translate:-50% 0;width:96px;height:4px;border-radius:9px;background:#160b12;z-index:2}
 .tagline{font-size:12px;font-weight:700}
 .bub{position:absolute;z-index:3;background:#fff;color:#160b12;padding:10px 14px;border-radius:20px 20px 20px 6px;font-weight:600;font-size:15px;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:220px}
 .bub.me{background:#2f7bff;color:#fff;border-radius:20px 20px 6px 20px;display:grid;gap:2px}
@@ -381,11 +382,30 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
 .lpv-img span:first-child{font-size:44px}.lpv-img .mark{font-size:40px;white-space:nowrap}
 .lpv-t{padding:8px 12px;display:grid;font-size:13px}.lpv-t span{color:#8a8090}
 .imsg-r{background:#ecebef;padding:9px 14px;border-radius:20px 20px 20px 6px;width:fit-content;font-size:15px}
+.ophone{transform:rotate(-2deg);box-shadow:0 40px 80px rgba(40,60,0,.35)}
+.tbar img.gav{object-fit:cover;padding:0}
+.lpv2{display:block;width:210px;border-radius:18px;background:#ecebef;position:relative;text-align:left}
+.lpv2 img{display:block;width:100%;height:150px;object-fit:cover;border-radius:18px 18px 0 0}
+.lpv2 div{padding:7px 11px;display:grid;font-size:12px}.lpv2 div span{color:#8a8090}
+.tb{position:absolute;top:-12px;left:-12px;background:#2f7bff;color:#fff;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:700;border:2px solid #fff}
+.thread .ai:not(.on){display:none!important}
+.ai.on{animation:msgin .38s cubic-bezier(.2,.9,.3,1.25)}
+.row.me.ai.on{transform-origin:100% 100%}.row.them.ai.on{transform-origin:0 100%}
+@keyframes msgin{from{opacity:0;transform:translateY(10px) scale(.85)}}
+.typing .dots{background:#ecebef;border-radius:18px 18px 18px 6px;padding:11px 13px;display:flex;gap:4px}
+.typing .dots i{width:7px;height:7px;border-radius:50%;background:#9a96a0;animation:tdot 1s infinite}
+.typing .dots i:nth-child(2){animation-delay:.15s}.typing .dots i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{30%{transform:translateY(-3px);background:#6d6470}}
+.thread.fade{transition:opacity .5s;opacity:0}
+.pics{display:flex;justify-content:flex-end;gap:0;flex:none}
+.pics img{width:150px;height:200px;object-fit:cover;border-radius:6px;border:7px solid #fff;border-bottom-width:26px;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.pics img:nth-child(1){transform:rotate(-7deg) translateY(6px)}.pics img:nth-child(2){transform:rotate(3deg);margin-left:-26px;z-index:1;position:relative}.pics img:nth-child(3){transform:rotate(-2deg) translateY(10px);margin-left:-26px}.pics img:nth-child(4){transform:rotate(5deg);margin-left:-26px;position:relative;z-index:1}.pics img:nth-child(5){transform:rotate(-5deg) translateY(4px);margin-left:-26px}
+.vibes-top{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
 .lpfoot{background:var(--plum);color:#d9c8d3;padding-top:22px;font-size:14px;overflow:hidden}
 .footrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .bigmark{white-space:nowrap;font-size:min(19vw,300px);line-height:.62;text-align:center;margin-bottom:-.1em;margin-top:.15em}
 @media(max-width:860px){.tstep{grid-template-columns:minmax(0,1fr);gap:18px}.hero-in,.outro-in,.views{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.heroart{min-height:500px}.lphero{padding-block:32px 56px}.lpsec{padding-block:56px}}
-@media(max-width:600px){.hide-sm{display:none!important}.lpnav .mark{font-size:23px}.lpnav-r{gap:2px}.lpnav-r button{padding-inline:12px;font-size:14px;min-height:40px}.heroart{min-height:620px;padding-top:70px}.b1,.s2{display:none}.b2{left:0;top:0}.b3{bottom:2%}.herotitle{font-size:clamp(40px,11vw,52px)}.herocta>*{flex:1 1 100%}.phone{width:250px}.bub{font-size:13px;max-width:180px}.s1{width:76px;height:76px;font-size:15px}.embed{width:min(280px,100%)}.outro{padding-block:56px}}
+@media(max-width:600px){.pics img{width:84px;height:112px;border-width:5px;border-bottom-width:18px}.pics{justify-content:center;width:100%}.hide-sm{display:none!important}.lpnav .mark{font-size:23px}.lpnav-r{gap:2px}.lpnav-r button{padding-inline:12px;font-size:14px;min-height:40px}.heroart{min-height:620px;padding-top:70px}.b1,.s2{display:none}.b2{left:0;top:0}.b3{bottom:2%}.herotitle{font-size:clamp(40px,11vw,52px)}.herocta>*{flex:1 1 100%}.phone{width:250px}.bub{font-size:13px;max-width:180px}.s1{width:76px;height:76px;font-size:15px}.embed{width:min(280px,100%)}.outro{padding-block:56px}}
 @media(max-width:860px){.grid,.landing,.empty{grid-template-columns:minmax(0,1fr)}.panel{position:static}.stack{height:360px}.landing{min-height:0}}
 @media(max-width:600px){.cal{gap:4px}.day{border-radius:11px;padding:4px 5px;aspect-ratio:auto;min-height:62px}.ev,.idea,.cx,.mn{font-size:0;height:6px;padding:0}.cnt{font-size:10.5px}.dn{font-size:15px}.two{grid-template-columns:1fr}.day.mine::after{top:4px;right:4px;width:9px;height:9px}.band .deco{display:none}.stack .floatchip{display:none}
   .bottombar.sticky{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);justify-content:center}}
@@ -461,12 +481,7 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
         <div class="phone">
           <div class="ph-screen">
             <div class="ph-status"><span>9:41</span><i class="island"></i><span>●●● ▮</span></div>
-            <div class="ph-top"><span class="mark">outthegc</span><span class="ph-tab">🍕 pizza rats</span></div>
-            <div class="ph-mo">december</div>
-            <div class="ph-cal" id="phcal"></div>
-            <div class="ph-plan"><span class="tagline">locked in ✦ sat dec 12</span><b>cookie swap 🍪</b><span>3pm · maya's place · 5 going</span></div>
-            <div class="ph-idea"><span class="tagline">💭 idea</span><b>sushi + karaoke?</b><span>🔥 4 · 🙋 3</span></div>
-            <div class="ph-nav"><span class="on">📅</span><span>💭</span><span class="plus">+</span><span>👥</span><span>🙂</span></div>
+            <img class="ph-shot" src="/img/app-shot.jpg" alt="the outthegc app on a phone: a group calendar where the days most friends are free glow green">
             <i class="ph-home"></i>
           </div>
         </div>
@@ -492,9 +507,10 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
     </section>
 
     <section class="lpsec vibes-sec">
-      <div class="inner gut">
-        <h2 class="sech">every kind of hang</h2>
-        <p class="secsub">big or tiny, planned or "who's up rn".</p>
+      <div class="inner gut vibes-top">
+        <div><h2 class="sech">every kind of hang</h2>
+        <p class="secsub">big or tiny, planned or "who's up rn".</p></div>
+        <div class="pics"><img src="/img/party-hug.jpg" alt="two friends hugging at a party" loading="lazy"><img src="/img/party-bubbles.jpg" alt="friend blowing bubbles at a party" loading="lazy"><img src="/img/party-tub.jpg" alt="three friends with drinks in a bathtub" loading="lazy"><img src="/img/party-cheers.jpg" alt="two glasses with cotton candy clinking" loading="lazy"><img src="/img/party-crew.jpg" alt="a crew of friends throwing up peace signs" loading="lazy"></div>
       </div>
       <div class="marquee" aria-hidden="true"><div class="mq">
         <span>brunch 🥞</span><span>movie night 🍿</span><span>pottery class 🏺</span><span>birthday dinner 🎂</span><span>beach day 🏖️</span><span>game night 🎲</span><span>thrifting 🛍️</span><span>concert 🎤</span><span>book club 📚</span><span>picnic 🧺</span><span>karaoke 🎶</span><span>girls' trip ✈️</span><span>cookie swap 🍪</span><span>hot girl walk 👟</span>
@@ -576,11 +592,21 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
           <ol class="osteps"><li>make a group with ur chat's name + pic</li><li>copy the invite link, paste it in the chat</li><li>on iphone: share → <b>add to home screen</b> so it opens like an app</li></ol>
           <div class="herocta"><button class="dark big" type="button" data-auth="new">start planning</button><button class="btn big outline" type="button" data-auth="in">sign in</button></div>
         </div>
-        <div class="imsg" aria-hidden="true">
-          <div class="imsg-b">join 🍕 pizza rats on outthegc 👉</div>
-          <div class="lpv"><div class="lpv-img"><span>🍕</span><span class="mark">outthegc</span></div><div class="lpv-t"><b>🍕 pizza rats · outthegc</b><span>outthegc.vercel.app</span></div></div>
-          <div class="imsg-r">omg finally 😭</div>
-          <div class="imsg-r">i'm in</div>
+        <div class="tphone ophone" aria-label="a group chat where someone shares the outthegc link and friends reply">
+          <div class="tscreen">
+            <div class="tbar"><span class="back">‹</span><img class="gav" src="/img/party-tub.jpg" alt=""><b>pizza rats</b><span>7 people</span></div>
+            <div class="thread" id="ochat">
+              <div class="tday">today 8:02 pm</div>
+              <div class="row me ai"><div class="col"><div class="msg">ok i made us a thing so we actually go out 👇</div></div></div>
+              <div class="row me ai"><div class="col"><div class="lpv2"><img src="/img/party-tub.jpg" alt=""><div><b>🍕 pizza rats · outthegc</b><span>outthegc.vercel.app</span></div><span class="tb ai">❤️ 2</span></div></div></div>
+              <div class="row them ai" data-av="M" data-c="#ff2e9a"><span class="av" style="--c:#ff2e9a">M</span><div class="col"><span class="who">maya</span><div class="msg">omg finally 😭</div></div></div>
+              <div class="row them ai" data-av="D" data-c="#1f6bff"><span class="av" style="--c:#1f6bff">D</span><div class="col"><span class="who">dev</span><div class="msg">wait this is actually cute</div></div></div>
+              <div class="row them ai" data-av="J" data-c="#7a4dff"><span class="av" style="--c:#7a4dff">J</span><div class="col"><span class="who">jordan</span><div class="msg">i'm in 🙋 already tapped my days</div></div></div>
+              <div class="row them ai" data-av="P" data-c="#c41fd6"><span class="av" style="--c:#c41fd6">P</span><div class="col"><span class="who">priya</span><div class="msg">sat?? sat.</div></div></div>
+              <div class="row them typing" id="otyping" hidden><span class="av" style="--c:#999">·</span><div class="dots"><i></i><i></i><i></i></div></div>
+            </div>
+            <div class="tinput"><span>iMessage</span><b>↑</b></div>
+          </div>
         </div>
       </div>
     </section>
@@ -948,6 +974,21 @@ async function showOut(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aw.classList.contains('open'))closeAuth()});
   // tiny calendar in the hero phone + step 2 card
   const pc=$('#phcal');if(pc&&!pc.children.length){const heat=[0,1,0,2,1,0,1,2,3,1,0,1,3,2,0,1,2,1,0,2,1,1,0,2,3,2,1,0];pc.innerHTML=heat.map((h,i)=>`<i class="${h?'h'+h:''}${i===12?' top':''}">${i+1}</i>`).join('')}
+
+  // "drop it in the gc" phone: messages arrive one by one with typing dots, then loop
+  (function(){const box=$('#ochat');if(!box||box.dataset.go)return;box.dataset.go='1';
+    const items=[...box.querySelectorAll('.ai')],typ=$('#otyping');
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){items.forEach(i=>i.classList.add('on'));return}
+    let i=0,running=false,timer=null;const wait=ms=>new Promise(r=>timer=setTimeout(r,ms));
+    async function run(){if(running)return;running=true;
+      while(running){box.classList.remove('fade');items.forEach(x=>x.classList.remove('on'));i=0;await wait(700);
+        for(const it of items){if(!running)return;
+          if(it.classList.contains('them')){const av=typ.querySelector('.av');av.textContent=it.dataset.av;av.style.setProperty('--c',it.dataset.c);box.append(typ);typ.hidden=false;await wait(1100);typ.hidden=true}
+          else await wait(it.classList.contains('tb')?500:800);
+          it.classList.add('on')}
+        await wait(3200);box.classList.add('fade');await wait(600)}}
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)run();else{running=false;clearTimeout(timer)}}),{threshold:.3});
+    io.observe(box)})();
   document.querySelectorAll('.mini-cal').forEach(m=>{if(m.children.length)return;m.innerHTML=m.dataset.heat.split(',').map(h=>`<i class="${+h?'h'+h:''}"></i>`).join('')});
   // this device has had an account before: lead with "sign in" so nobody makes a second account by accident
   if(store.get('pu-had')==='1'&&!devMatch&&!$('#welcomeback')){

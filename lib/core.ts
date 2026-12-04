@@ -1,4 +1,7 @@
 import { getStore } from "./store.js";
+import { waitUntil as vercelWaitUntil } from "@vercel/functions";
+// keep sending push notifications after the response goes out (Vercel), or just let them run (local)
+const context = { waitUntil(p: Promise<unknown>) { try { vercelWaitUntil(p); } catch { p.catch(() => {}); } } };
 import webpush from "web-push";
 import {
   generateRegistrationOptions, verifyRegistrationResponse,
