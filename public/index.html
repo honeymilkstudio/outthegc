@@ -252,18 +252,27 @@ button.big,.btn.big{min-height:54px;padding:12px 26px;font-size:17px}
 .invitecard .gphoto{width:64px;height:64px}
 .invitecard .big{font:800 28px/1 Archivo;font-stretch:72%}
 /* hero art: chat bubbles + phone */
-.heroart{position:relative;min-height:540px;display:grid;place-items:center}
-.phone{width:290px;background:#fff;color:#160b12;border-radius:40px;padding:12px;border:8px solid #12060e;box-shadow:0 40px 90px rgba(10,0,8,.55);transform:rotate(3deg);position:relative;z-index:2}
-.ph-top{background:var(--plum);border-radius:26px 26px 14px 14px;padding:14px 14px 12px;display:flex;align-items:center;justify-content:space-between}
-.ph-top .mark{font-size:15px;white-space:nowrap}
-.ph-tab{background:var(--lime);color:var(--limeInk);font:700 11px Archivo;padding:4px 8px;white-space:nowrap;border-radius:999px}
-.ph-mo{font:800 20px Archivo;font-stretch:72%;margin:10px 4px 6px}
-.ph-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 2px}
-.ph-cal i{aspect-ratio:1;border-radius:8px;background:#eeeef1;display:grid;place-items:center;font:600 10px Archivo;font-style:normal;color:#6d6470}
+.heroart{position:relative;min-height:660px;display:grid;place-items:center}
+.phone{width:272px;aspect-ratio:9/19.5;background:#12060e;border-radius:46px;padding:9px;box-shadow:0 40px 90px rgba(10,0,8,.55),inset 0 0 0 2px #3a2a33;transform:rotate(3deg);position:relative;z-index:2}
+.ph-screen{position:relative;height:100%;background:#fff;color:#160b12;border-radius:38px;overflow:hidden;display:flex;flex-direction:column;padding:0 12px}
+.ph-status{display:flex;justify-content:space-between;align-items:center;font:700 12px Archivo;padding:12px 10px 6px;letter-spacing:.02em}
+.ph-status span:last-child{font-size:9px;letter-spacing:.1em}
+.island{width:84px;height:24px;border-radius:999px;background:#12060e}
+.ph-top{background:var(--plum);border-radius:16px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.ph-top .mark{font-size:16px;white-space:nowrap}
+.ph-tab{background:var(--lime);color:var(--limeInk);font:700 10px Archivo;padding:4px 8px;white-space:nowrap;border-radius:999px}
+.ph-mo{font:800 18px Archivo;font-stretch:72%;margin:10px 2px 6px}
+.ph-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.ph-cal i{aspect-ratio:1;border-radius:7px;background:#eeeef1;display:grid;place-items:center;font:600 9px Archivo;font-style:normal;color:#6d6470}
 .ph-cal i.h1{background:#c9efd3;color:#14532d}.ph-cal i.h2{background:#7fd99a;color:#0d3b1e}.ph-cal i.h3{background:#1fae4b;color:#fff}
-.ph-cal i.top{outline:2.5px solid #ff2e9a;outline-offset:1px}
-.ph-plan{margin-top:10px;border-radius:20px;padding:12px 14px;background:var(--grad);display:grid;gap:2px;font-size:13px}
-.ph-plan b{font:800 22px/1 Archivo;font-stretch:72%}
+.ph-cal i.top{outline:2px solid #ff2e9a;outline-offset:1px}
+.ph-plan,.ph-idea{margin-top:8px;border-radius:16px;padding:9px 12px;display:grid;gap:1px;font-size:11px}
+.ph-plan{background:var(--grad)}.ph-idea{background:#efe9ff}
+.ph-plan b,.ph-idea b{font:800 18px/1 Archivo;font-stretch:72%}
+.ph-nav{margin-top:auto;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #ececf0;padding:8px 0 22px;font-size:16px}
+.ph-nav span{opacity:.45}.ph-nav .on{opacity:1}
+.ph-nav .plus{opacity:1;width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font-weight:700}
+.ph-home{position:absolute;bottom:7px;left:50%;translate:-50% 0;width:96px;height:4px;border-radius:9px;background:#160b12}
 .tagline{font-size:12px;font-weight:700}
 .bub{position:absolute;z-index:3;background:#fff;color:#160b12;padding:10px 14px;border-radius:20px 20px 20px 6px;font-weight:600;font-size:15px;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:220px}
 .bub.me{background:#2f7bff;color:#fff;border-radius:20px 20px 6px 20px;display:grid;gap:2px}
@@ -311,16 +320,21 @@ button.big,.btn.big{min-height:54px;padding:12px 26px;font-size:17px}
 .tlabel h3{font:800 clamp(26px,3vw,36px)/1 Archivo;font-stretch:72%;margin:12px 0 8px}
 .tlabel p{margin:0;font-size:17px;color:#4a3a44;max-width:28em}
 .tn{width:40px;height:40px;border-radius:50%;background:var(--plum);color:var(--lime);display:grid;place-items:center;font:800 18px Archivo}
-.tphone{justify-self:center;width:min(360px,100%);background:#12060e;border-radius:44px;padding:10px;box-shadow:0 30px 60px rgba(28,10,20,.22)}
-.tscreen{background:#fff;border-radius:35px;overflow:hidden}
+.tphone{justify-self:center;width:min(300px,100%);aspect-ratio:9/19.5;background:#12060e;border-radius:44px;padding:10px;box-shadow:0 30px 60px rgba(28,10,20,.22)}
+.tscreen{background:#fff;border-radius:35px;overflow:hidden;height:100%;display:flex;flex-direction:column;position:relative}
+.tscreen::after{content:"";position:absolute;bottom:7px;left:50%;translate:-50% 0;width:96px;height:4px;border-radius:9px;background:#160b12}
+.tinput{margin:0 12px 26px;border:1px solid #dcdce2;border-radius:999px;padding:7px 14px;font-size:13px;color:#a09aa6;display:flex;justify-content:space-between}
+.tinput b{color:#2f7bff}
 .tbar{display:grid;justify-items:center;gap:3px;padding:12px 12px 10px;background:#f7f7f9;border-bottom:1px solid #ececf0;position:relative}
-.tbar::before{content:"";width:90px;height:22px;border-radius:999px;background:#12060e;margin-bottom:6px}
+.tbar::before{content:"";width:84px;height:24px;border-radius:999px;background:#12060e;margin-bottom:6px}
 .tbar .gav{width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,#ff9ad2,#c8f25a);display:grid;place-items:center;font-size:20px}
 .tbar b{font-size:13px;font-weight:600}
 .tbar span{font-size:11px;color:#8a8090}
 .tbar .back{position:absolute;left:14px;top:50px;color:#2f7bff;font-size:22px}
-.thread{display:grid;gap:10px;padding:16px 14px 20px}
-.thread .embed{width:min(250px,100%)}
+.thread{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:16px 12px 12px}
+.thread>*{flex:none}
+.tinput{flex:none}
+.thread .embed{width:min(230px,100%)}.thread .embed b{font-size:22px}
 .thread .msg{font-size:15px}
 .tday{text-align:center;font-size:13px;font-weight:600;color:#8a8090}
 .thread .row{position:relative;display:flex;gap:10px;align-items:flex-end;justify-content:flex-start;flex-wrap:nowrap}
@@ -371,7 +385,7 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
 .footrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .bigmark{white-space:nowrap;font-size:min(19vw,300px);line-height:.62;text-align:center;margin-bottom:-.1em;margin-top:.15em}
 @media(max-width:860px){.tstep{grid-template-columns:minmax(0,1fr);gap:18px}.hero-in,.outro-in,.views{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.heroart{min-height:500px}.lphero{padding-block:32px 56px}.lpsec{padding-block:56px}}
-@media(max-width:600px){.hide-sm{display:none!important}.lpnav .mark{font-size:23px}.lpnav-r{gap:2px}.lpnav-r button{padding-inline:12px;font-size:14px;min-height:40px}.heroart{min-height:470px;padding-top:70px}.b1,.s2{display:none}.b2{left:0;top:0}.b3{bottom:2%}.herotitle{font-size:clamp(40px,11vw,52px)}.herocta>*{flex:1 1 100%}.phone{width:250px}.bub{font-size:13px;max-width:180px}.s1{width:76px;height:76px;font-size:15px}.embed{width:min(280px,100%)}.outro{padding-block:56px}}
+@media(max-width:600px){.hide-sm{display:none!important}.lpnav .mark{font-size:23px}.lpnav-r{gap:2px}.lpnav-r button{padding-inline:12px;font-size:14px;min-height:40px}.heroart{min-height:620px;padding-top:70px}.b1,.s2{display:none}.b2{left:0;top:0}.b3{bottom:2%}.herotitle{font-size:clamp(40px,11vw,52px)}.herocta>*{flex:1 1 100%}.phone{width:250px}.bub{font-size:13px;max-width:180px}.s1{width:76px;height:76px;font-size:15px}.embed{width:min(280px,100%)}.outro{padding-block:56px}}
 @media(max-width:860px){.grid,.landing,.empty{grid-template-columns:minmax(0,1fr)}.panel{position:static}.stack{height:360px}.landing{min-height:0}}
 @media(max-width:600px){.cal{gap:4px}.day{border-radius:11px;padding:4px 5px;aspect-ratio:auto;min-height:62px}.ev,.idea,.cx,.mn{font-size:0;height:6px;padding:0}.cnt{font-size:10.5px}.dn{font-size:15px}.two{grid-template-columns:1fr}.day.mine::after{top:4px;right:4px;width:9px;height:9px}.band .deco{display:none}.stack .floatchip{display:none}
   .bottombar.sticky{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);justify-content:center}}
@@ -445,10 +459,16 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
         <div class="bub b2">fr when tho 😭</div>
         <div class="bub me b3">tap ur free days 👇<span>outthegc.vercel.app/g/…</span></div>
         <div class="phone">
-          <div class="ph-top"><span class="mark">outthegc</span><span class="ph-tab">🍕 pizza rats</span></div>
-          <div class="ph-mo">december</div>
-          <div class="ph-cal" id="phcal"></div>
-          <div class="ph-plan"><span class="tagline">locked in ✦ sat dec 12</span><b>cookie swap 🍪</b><span>3pm · maya's place · 5 going</span></div>
+          <div class="ph-screen">
+            <div class="ph-status"><span>9:41</span><i class="island"></i><span>●●● ▮</span></div>
+            <div class="ph-top"><span class="mark">outthegc</span><span class="ph-tab">🍕 pizza rats</span></div>
+            <div class="ph-mo">december</div>
+            <div class="ph-cal" id="phcal"></div>
+            <div class="ph-plan"><span class="tagline">locked in ✦ sat dec 12</span><b>cookie swap 🍪</b><span>3pm · maya's place · 5 going</span></div>
+            <div class="ph-idea"><span class="tagline">💭 idea</span><b>sushi + karaoke?</b><span>🔥 4 · 🙋 3</span></div>
+            <div class="ph-nav"><span class="on">📅</span><span>💭</span><span class="plus">+</span><span>👥</span><span>🙂</span></div>
+            <i class="ph-home"></i>
+          </div>
         </div>
         <span class="sticker s1">6 of 7<br>free 🔥</span>
         <span class="sticker s2">i'm down</span>
@@ -491,31 +511,47 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
             <div class="tlabel"><span class="tn">1</span><h3>someone floats an idea</h3><p>no date set yet. friends react so u can tell who's actually into it.</p></div>
 <div class="tphone"><div class="tscreen"><div class="tbar"><span class="back">‹</span><span class="gav">🍕</span><b>pizza rats</b><span>7 people</span></div>
             <div class="thread">
+              <div class="tday">fri 9:41 pm</div>
+              <div class="row them"><span class="av" style="--c:#1f6bff">D</span><div class="col"><span class="who">dev</span><div class="msg">who's around this month</div></div></div>
+              <div class="row them"><span class="av" style="--c:#c41fd6">P</span><div class="col"><span class="who">priya</span><div class="msg">me!! pls</div></div></div>
               <div class="row them"><span class="av" style="--c:#ff2e9a">M</span><div class="col"><span class="who">maya</span><div class="msg">we NEED to do something before break</div></div></div>
               <div class="row them"><span class="av" style="--c:#7a4dff">J</span><div class="col"><span class="who">jordan</span><div class="embed e-idea"><span class="tagline">💭 idea</span><b>sushi + karaoke</b><span class="sub">fri 12 or sat 13 · evening</span><div class="reacts"><span>🔥 4</span><span>🙋 3</span><span>🤔 1</span></div></div></div></div>
-            </div></div></div>
+            </div><div class="tinput"><span>iMessage</span><b>↑</b></div></div></div>
           </div>
           <div class="tstep">
             <div class="tlabel"><span class="tn">2</span><h3>everyone taps the days they're free</h3><p>the day that works for the most people lights up. no polls, no "wait who said fri?"</p></div>
 <div class="tphone"><div class="tscreen"><div class="tbar"><span class="back">‹</span><span class="gav">🍕</span><b>pizza rats</b><span>7 people</span></div>
             <div class="thread">
+              <div class="row them"><span class="av" style="--c:#c41fd6">P</span><div class="col"><span class="who">priya</span><div class="msg">sushi karaoke is SO real</div></div></div>
+              <div class="row them"><span class="av" style="--c:#7a4dff">J</span><div class="col"><span class="who">jordan</span><div class="msg">ok but WHEN 😭</div></div></div>
+              <div class="row them"><span class="av" style="--c:#1f6bff">D</span><div class="col"><span class="who">dev</span><div class="msg">i work weekends sometimes</div></div></div>
               <div class="row me"><div class="col"><div class="msg">tap ur free days 👇</div></div></div>
               <div class="row me"><div class="col"><div class="embed e-week"><div class="wk"><i><em>mon</em>1</i><i><em>tue</em>2</i><i class="f1"><em>wed</em>3</i><i class="f2"><em>thu</em>3</i><i class="f2"><em>fri</em>4</i><i class="f3"><em>sat</em>6</i><i class="f1"><em>sun</em>2</i></div><span class="sub">sat 13 · <b>6 of 7 free</b> 🔥</span></div></div></div>
-            </div></div></div>
+              <div class="row them"><span class="av" style="--c:#ff2e9a">M</span><div class="col"><span class="who">maya</span><div class="msg">done ✅ sat looking good</div></div></div>
+            </div><div class="tinput"><span>iMessage</span><b>↑</b></div></div></div>
           </div>
           <div class="tstep">
             <div class="tlabel"><span class="tn">3</span><h3>lock it in</h3><p>pick the day, add the time. paste an invite link and a tickets link if it costs money.</p></div>
 <div class="tphone"><div class="tscreen"><div class="tbar"><span class="back">‹</span><span class="gav">🍕</span><b>pizza rats</b><span>7 people</span></div>
             <div class="thread">
+              <div class="row them"><span class="av" style="--c:#ff2e9a">M</span><div class="col"><span class="who">maya</span><div class="msg">sat is literally perfect</div></div></div>
+              <div class="row them"><span class="av" style="--c:#c41fd6">P</span><div class="col"><span class="who">priya</span><div class="msg">sat 🙌</div></div></div>
               <div class="row them"><span class="av" style="--c:#1fae4b">S</span><div class="col"><span class="who">sam</span><div class="embed e-lock"><span class="tagline">✦ locked in · in 8 days</span><b>sushi + karaoke 🎤</b><span class="sub">sat dec 13 · 7pm</span><div class="linkrow"><span>🎟️ rsvp</span><span>💳 tickets · $15</span></div></div></div></div>
-            </div></div></div>
+              <div class="row them"><span class="av" style="--c:#1f6bff">D</span><div class="col"><span class="who">dev</span><div class="msg">🎉🎉🎉</div></div></div>
+              
+            </div><div class="tinput"><span>iMessage</span><b>↑</b></div></div></div>
           </div>
           <div class="tstep">
             <div class="tlabel"><span class="tn">4</span><h3>other friends can tag along</h3><p>people outside the group only see the plans u share with them, and can tap "i'll come".</p></div>
 <div class="tphone"><div class="tscreen"><div class="tbar"><span class="back">‹</span><span class="gav">🍕</span><b>pizza rats</b><span>7 people</span></div>
             <div class="thread">
+              <div class="tday">sat 2:14 pm</div>
+              <div class="row them"><span class="av" style="--c:#1fae4b">S</span><div class="col"><span class="who">sam</span><div class="msg">reminder: sushi + karaoke tonight 🎤</div></div></div>
               <div class="row them"><span class="av" style="--c:#ff8a00">A</span><div class="col"><span class="who">alex <em>· not in the group</em></span><div class="msg">wait can i come 👀</div><div class="joined">🙋 alex tapped <b>i'll come</b></div></div></div>
-            </div></div></div>
+              <div class="row me"><div class="col"><div class="msg">obviously 💗</div></div></div>
+              <div class="row them"><span class="av" style="--c:#ff2e9a">M</span><div class="col"><span class="who">maya</span><div class="msg">the more the merrier</div></div></div>
+              
+            </div><div class="tinput"><span>iMessage</span><b>↑</b></div></div></div>
           </div>
         </div>
       </div>
