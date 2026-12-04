@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>owner tools · outthegc</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f6,#0f0a0d);--ink:light-dark(#160b12,#f4eef2);--soft:light-dark(#6d6470,#a99fa8);--card:light-dark(#fff,#1b1218);--line:light-dark(#e6e0e3,#33262e);--lime:#c8f25a;--pink:#ff2e9a;--bad:light-dark(#d4144c,#ff7d98)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif}
+[hidden]{display:none!important}
+.band{background:#1c0a14;color:#f6eef3;padding:18px max(5vw,16px) 22px}
+.mark{font:900 30px Fraunces,serif;font-variation-settings:"SOFT" 100,"WONK" 1;background:linear-gradient(180deg,#ffe3f2,#ff9ad2 38%,#ff2e9a 52%,#ff7cc4 72%,#ffd3ea);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
+h1{font:800 36px/1 Archivo;font-stretch:72%;margin:10px 0 0}
+h2{font:800 22px/1 Archivo;font-stretch:72%;margin:0 0 12px}
+main{max-width:1240px;margin:0 auto;padding:22px max(5vw,16px) 80px;display:grid;gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:12px}
+.stat b{display:block;font:800 34px/1 Archivo;font-stretch:72%}
+.stat span{color:var(--soft);font-size:13px}
+button,.btn{font:700 14px Archivo;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.lime{background:var(--lime);border-color:var(--lime);color:#17220a}.dark{background:var(--ink);color:var(--bg)}
+.ghost{border-color:transparent;background:transparent;padding:4px 8px;min-height:30px}
+.danger{color:var(--bad)}
+input,select{font:15px Archivo;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;color:var(--soft);font-weight:700;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{white-space:nowrap}
+.dot{width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:700 11px Archivo;vertical-align:middle;margin-right:6px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--bg);white-space:nowrap}
+.warn{background:color-mix(in srgb,var(--pink) 14%,var(--card));border-color:var(--pink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c0a14;color:#fff;padding:10px 18px;border-radius:999px;font-weight:600}
+code{font-size:12px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header class="band"><a class="mark" href="/">outthegc</a><h1>owner tools</h1><div style="color:#c9b8c3;margin-top:6px">only u can see this. everything here changes real accounts, so double-check before tapping.</div></header>
+<main>
+  <div class="card" id="gate" hidden></div>
+  <div id="tools" hidden>
+    <div class="card"><div class="stats" id="stats"></div></div>
+    <div class="card warn" id="dupes" hidden></div>
+    <div class="card">
+      <h2>merge duplicate accounts</h2>
+      <p class="muted" style="margin:0 0 10px">moves everything from the first account into the second: groups, friends, plans, free days, and their passkeys (so they can still sign in). the first account is then deleted.</p>
+      <div class="row"><select id="m-from" aria-label="Merge from"></select><span>→ into</span><select id="m-into" aria-label="Merge into"></select><button class="dark" id="m-go">merge</button></div>
+    </div>
+    <div class="card"><h2>people</h2><div class="scroll"><table id="users"></table></div></div>
+    <div class="card"><h2>groups</h2><div class="scroll"><table id="groups"></table></div></div>
+    <div class="card"><h2>plans</h2><div class="scroll"><table id="plans"></table></div></div>
+    <div class="card">
+      <h2>backup</h2>
+      <p class="muted" style="margin:0 0 10px">download everything (people, groups, plans) as a file before big updates. passkeys, sign-ins and codes are left out on purpose.</p>
+      <button class="lime" id="export">download backup</button>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TOKEN='';try{TOKEN=localStorage.getItem('pu-token')||''}catch{}
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)};
+async function api(path,body){const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-pu-token':TOKEN},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'failed'),{status:r.status});return j}
+const when=t=>t?new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}).toLowerCase():'—';
+const confirm2=(b,label,fn)=>{if(!b.dataset.armed){b.dataset.armed=1;b.dataset.was=b.textContent;b.textContent=label;setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.was}},4000);return}delete b.dataset.armed;fn()};
+let D={users:[],groups:[],plans:[]},U={},Gm={};
+const person=id=>U[id]||{id,name:'(deleted)',color:'#999'};
+const dot=p=>`<span class="dot" style="background:${esc(p.color)}">${esc((p.name||'?')[0].toUpperCase())}</span>`;
+
+async function boot(){
+  if(!TOKEN){$('#gate').hidden=false;$('#gate').innerHTML='<h2>sign in first</h2><p>open <a href="/">outthegc</a>, sign in with ur passkey, then come back to this page.</p>';return}
+  let st;try{st=await api('admin/status')}catch(e){$('#gate').hidden=false;$('#gate').innerHTML=`<h2>signed out</h2><p>open <a href="/">outthegc</a> and sign in again, then come back.</p>`;return}
+  if(!st.owner){$('#gate').hidden=false;$('#gate').innerHTML='<h2>claim this site</h2><p>nobody owns outthegc yet. the first person to claim it gets these tools for good, so do it now from ur own account.</p><button class="lime" id="claim">make me the owner</button>';$('#claim').onclick=async()=>{try{await api('admin/claim',{});toast('ur the owner ✦');$('#gate').hidden=true;load()}catch(e){toast(e.message)}};return}
+  if(!st.you){$('#gate').hidden=false;$('#gate').innerHTML='<h2>owner only</h2><p>this page is for the person who runs outthegc.</p>';return}
+  load();
+}
+async function load(){
+  D=await api('admin/all');U=Object.fromEntries(D.users.map(u=>[u.id,u]));Gm=Object.fromEntries(D.groups.map(g=>[g.id,g]));
+  $('#tools').hidden=false;
+  const live=D.plans.filter(p=>!p.cancelled).length;
+  $('#stats').innerHTML=[[D.users.length,'people'],[D.groups.length,'groups'],[live,'active plans'],[D.users.filter(u=>!u.devices).length,'no passkey (locked out)'],[D.users.filter(u=>!u.hasRecovery).length,'no recovery code']].map(([n,l])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  // likely duplicates: same name ignoring case/spaces
+  const byName={};D.users.forEach(u=>{const k=u.name.toLowerCase().replace(/\s+/g,'');(byName[k]=byName[k]||[]).push(u)});
+  const dups=Object.values(byName).filter(a=>a.length>1);
+  $('#dupes').hidden=!dups.length;
+  $('#dupes').innerHTML=`<h2>possible duplicates</h2><p class="muted" style="margin:0 0 8px">same name, different accounts. check groups and dates, then merge the extra into the real one.</p>`+dups.map(a=>`<div class="row" style="margin:6px 0">${a.map(u=>`${dot(u)}<b>${esc(u.name)}</b>${u.handle?' @'+esc(u.handle):''} <code>${esc(u.id)}</code> <span class="muted">· joined ${when(u.created)} · ${u.devices} device${u.devices===1?'':'s'}</span>`).join(' &nbsp;/&nbsp; ')}</div>`).join('');
+  const opts=D.users.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(u=>`<option value="${esc(u.id)}">${esc(u.name)} · ${esc(u.id.slice(0,6))} · ${when(u.created)}</option>`).join('');
+  $('#m-from').innerHTML='<option value="">extra account…</option>'+opts;$('#m-into').innerHTML='<option value="">real account…</option>'+opts;
+  const groupsOf=id=>D.groups.filter(g=>g.members.includes(id));
+  $('#users').innerHTML='<tr><th>name</th><th>joined</th><th>groups</th><th>friends</th><th>devices</th><th>recovery</th><th></th></tr>'+D.users.slice().sort((a,b)=>b.created-a.created).map(u=>`<tr><td class="n">${dot(u)}<b>${esc(u.name)}</b> ${u.handle?'<span class="muted">@'+esc(u.handle)+'</span>':'<span class="tag">no @name</span>'}<br><code>${esc(u.id)}</code></td><td class="n">${when(u.created)}</td><td>${groupsOf(u.id).map(g=>`<span class="tag">${esc((g.emoji||'')+' '+g.name)}</span>`).join(' ')||'<span class="muted">none</span>'}</td><td>${u.friends}</td><td>${u.devices||'<b class="danger">0</b>'}</td><td>${u.hasRecovery?'yes':'<span class="muted">no</span>'}</td><td class="n"><button class="ghost" data-ren="${esc(u.id)}">rename</button><button class="ghost" data-rec="${esc(u.id)}">new recovery code</button><button class="ghost danger" data-del="${esc(u.id)}">delete</button></td></tr>`).join('');
+  $('#groups').innerHTML='<tr><th>group</th><th>made</th><th>members</th><th></th></tr>'+D.groups.map(g=>`<tr><td class="n"><b>${esc((g.emoji||'')+' '+g.name)}</b><br><code>${esc(g.id)}</code></td><td class="n">${when(g.created)}</td><td>${g.members.map(m=>`<span class="tag">${esc(person(m).name)}${g.admins.includes(m)?' ★':''} <button class="ghost danger" style="min-height:auto;padding:0 4px" data-kick="${esc(g.id)}|${esc(m)}" aria-label="remove">✕</button></span>`).join(' ')}</td><td><button class="ghost danger" data-gdel="${esc(g.id)}">delete group</button></td></tr>`).join('');
+  const aud=p=>[...(p.audience?.groups||[]).map(g=>Gm[g]?Gm[g].name:'?'),p.audience?.friends?'friends':'',...(p.audience?.people||[]).map(x=>person(x).name)].filter(Boolean).join(', ')||'just them';
+  $('#plans').innerHTML='<tr><th>plan</th><th>by</th><th>when</th><th>kind</th><th>who sees it</th></tr>'+D.plans.slice().sort((a,b)=>(b.dates[0]||'').localeCompare(a.dates[0]||'')).map(p=>`<tr><td><b>${esc(p.title)}</b>${p.cancelled?' <span class="tag danger">cancelled</span>':''}</td><td class="n">${esc(person(p.owner).name)}</td><td class="n">${esc(p.dates.join(', '))}</td><td>${esc(p.kind)}</td><td>${esc(aud(p))}</td></tr>`).join('');
+  document.querySelectorAll('[data-ren]').forEach(b=>b.onclick=async()=>{const u=U[b.dataset.ren];const n=prompt('new name for '+u.name,u.name);if(!n)return;try{await api('admin/user/'+u.id+'/rename',{name:n});toast('renamed');load()}catch(e){toast(e.message)}});
+  document.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>confirm2(b,'their old code stops. tap again',async()=>{try{const r=await api('admin/user/'+b.dataset.rec+'/recovery',{});prompt('send this to '+U[b.dataset.rec].name+' privately. they type it under "lost ur phone?"',r.recovery);load()}catch(e){toast(e.message)}}));
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirm2(b,'delete forever? tap again',async()=>{try{await api('admin/user/'+b.dataset.del+'/delete',{});toast('deleted');load()}catch(e){toast(e.message)}}));
+  document.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>confirm2(b,'?',async()=>{const[g,m]=b.dataset.kick.split('|');try{await api('admin/group/'+g+'/remove',{uid:m});toast('removed');load()}catch(e){toast(e.message)}}));
+  document.querySelectorAll('[data-gdel]').forEach(b=>b.onclick=()=>confirm2(b,'delete group? tap again',async()=>{try{await api('admin/group/'+b.dataset.gdel+'/delete',{});toast('group deleted');load()}catch(e){toast(e.message)}}));
+}
+$('#m-go').onclick=()=>{const f=$('#m-from').value,i=$('#m-into').value;if(!f||!i||f===i){toast('pick two different accounts');return}
+  confirm2($('#m-go'),`move ${U[f].name} → ${U[i].name}? tap again`,async()=>{try{await api('admin/merge',{from:f,into:i});toast('merged ✦');load()}catch(e){toast(e.message)}})};
+$('#export').onclick=async()=>{try{const r=await fetch('/api/admin/export',{headers:{'x-pu-token':TOKEN}});if(!r.ok)throw new Error('failed');const blob=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wya-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click()}catch(e){toast("couldn't download")}};
+boot();
+}
+</script>
+</body>
+</html>

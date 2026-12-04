@@ -1,0 +1,1297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>outthegc</title>
+<meta name="description" content="plans for the group chat. mark the days ur free, float ideas, lock it in, share ur own plans.">
+<meta property="og:title" content="outthegc · plans for the group chat">
+<meta property="og:description" content="mark the days ur free, float ideas, lock it in. no password.">
+<meta property="og:image" content="/icon-512.png">
+<meta name="theme-color" content="#1c0a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="otgc">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="manifest" id="manifest" href="/api/manifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1&display=swap" rel="stylesheet">
+<script src="/webauthn.js"></script>
+<style>
+/* VOICE everyday app for friend groups: confident, glossy, playful
+   IDEA a social app home (fluz / lex / milla): plum header, glossy wordmark, floating chips and gems
+   PICTURE the month calendar, glowing green where people are free, with plan stickers
+   COLOUR warm white ground, plum-black band, lime pills, kelly green heat, hot pink, pastel gradient cards
+   TYPE Fraunces 900 soft (wordmark) + Archivo condensed (headlines) + Archivo (text)
+   LAYOUT laptop: plum header with group tabs, calendar beside sticky day panel; phone: header, calendar, panel, pinned action bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f6f8,#0f0a0d);--ink:light-dark(#160b12,#f4eef2);--soft:light-dark(#6d6470,#a99fa8);--card:light-dark(#ffffff,#1b1218);--line:light-dark(#e6e0e3,#33262e);
+--plum:#1c0a14;--lime:#c8f25a;--limeInk:#17220a;--green:#1fae4b;--pink:#ff2e9a;--pinkInk:light-dark(#d1006f,#ff7cc4);--maybe:light-dark(#ffd1ea,#6b2a4c);--bad:light-dark(#d4144c,#ff7d98);
+--grad:linear-gradient(140deg,#c7b3ff 0%,#9fd8ef 48%,#ecf59a 100%);--sky:linear-gradient(180deg,#7db4ff 0%,#c9b0ff 38%,#ffb8d9 70%,#ffd58a 100%)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;margin:0;min-height:100vh}
+[hidden]{display:none!important}
+a{color:inherit}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.inner{max-width:1240px;margin:0 auto}
+.mark{font-family:Fraunces,Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;letter-spacing:-.03em;line-height:.9;background:linear-gradient(180deg,#ffe3f2 0%,#ff9ad2 38%,#ff2e9a 52%,#ff7cc4 72%,#ffd3ea 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(120,0,60,.45));text-decoration:none}
+h1,h2,h3{font-family:Archivo,sans-serif;font-stretch:72%;font-weight:800;letter-spacing:-.01em}
+h1{font-size:clamp(38px,6vw,72px);line-height:.95;margin:0;overflow-wrap:anywhere}
+h2{font-size:24px;line-height:1.05;margin:0 0 10px}
+h3{font-size:18px;margin:18px 0 6px}
+.gradtext{background:linear-gradient(100deg,#e9f5a6 0%,#9be7b8 40%,#4fd16f 75%,#c8f25a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+button,.btn{font:700 15px Archivo,sans-serif;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 18px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s}
+button:hover,.btn:hover{transform:translateY(-1px)}
+button:active,.btn:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:default}
+.lime{background:var(--lime);color:var(--limeInk);border-color:var(--lime)}
+.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pinkbtn{background:var(--pink);color:#fff;border-color:var(--pink)}
+.sm{min-height:36px;padding:6px 14px;font-size:14px}
+.ghost{border-color:transparent;background:transparent;padding:8px 10px}
+.ghost:hover{transform:none;text-decoration:underline;text-underline-offset:3px}
+.muted{color:var(--soft);font-size:14px}
+.err{color:var(--bad);font-size:14px;font-weight:700;margin:0}
+.dot{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:700 13px Archivo;flex:none}
+
+/* header */
+.band{background:var(--plum);color:#f6eef3;position:relative;overflow:hidden;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:30px}
+.band .muted{color:#b9a6b2}
+.band .ghost{color:#f6eef3}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;position:relative;z-index:2}
+.topbar .mark{font-size:32px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;background:#2e1a26;color:#fff;font-weight:600;font-size:14px;border:1px solid #4a3040;cursor:pointer;min-height:auto}
+.tabs{display:flex;gap:8px;margin-top:20px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;position:relative;z-index:2}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:#2e1a26;border:1px solid #4a3040;color:#f6eef3;font:600 14px Archivo;text-decoration:none;white-space:nowrap;min-height:40px}
+.tab.on{background:var(--lime);color:var(--limeInk);border-color:var(--lime)}
+.tab .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#432a39;font-size:15px;overflow:hidden}
+.tab.on .ic{background:rgba(0,0,0,.1)}
+.tab .ic img{width:100%;height:100%;object-fit:cover}
+.tab.add{padding-left:14px;border-style:dashed;background:transparent}
+.hero{position:relative;z-index:2;margin-top:22px;display:flex;justify-content:space-between;align-items:end;gap:18px 28px;flex-wrap:wrap}
+.hero p{margin:10px 0 0;max-width:40em;color:#d9cbd4}
+.heroname{display:flex;align-items:center;gap:16px}
+.gphoto{width:clamp(60px,8vw,92px);height:clamp(60px,8vw,92px);border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 3px var(--lime)}
+.crowd{display:flex;align-items:center}.crowd .dot{margin-left:-8px;box-shadow:0 0 0 2px var(--plum);width:30px;height:30px}.crowd .dot:first-child{margin-left:0}
+.heroact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.deco{position:absolute;inset:0;pointer-events:none;z-index:1}
+.gem{position:absolute;width:34px;height:46px;clip-path:polygon(50% 0,100% 28%,100% 72%,50% 100%,0 72%,0 28%);background:linear-gradient(135deg,#efffd0 0%,#9ef06a 35%,#3fae2e 70%,#c8f25a 100%)}
+.gem.p{background:linear-gradient(135deg,#ffe0f3 0%,#ff7cc4 35%,#c4006a 72%,#ffb0dc 100%)}
+.gem.b{background:linear-gradient(135deg,#e6f7ff 0%,#8fd3ff 35%,#2f7fe0 72%,#c8ecff 100%)}
+.star{position:absolute;width:54px;height:54px;background:var(--lime);clip-path:polygon(50% 0,61% 31%,95% 20%,72% 47%,98% 72%,64% 70%,55% 100%,42% 71%,8% 82%,28% 52%,2% 26%,37% 32%)}
+.floatchip{position:absolute;display:inline-flex;align-items:center;gap:6px;background:#2e1a26;border:1px solid #4a3040;color:#fff;border-radius:999px;padding:3px 12px 3px 3px;font:600 13px Archivo;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){.gem,.star,.floatchip{animation:bob 6s ease-in-out infinite}.deco>*:nth-child(2n),.stack>*:nth-child(2n){animation-delay:-3s}}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+
+/* main */
+main.app{padding-block:24px 110px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:32px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:20px}
+.monthbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.monthbar h2{margin:0;font-size:30px}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;padding:3px;background:var(--card);flex-wrap:wrap}
+.seg button{border:0;min-height:36px;padding:6px 14px;border-radius:999px;background:transparent}
+.seg button:hover{transform:none}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.taphint{margin:0 0 12px;font-weight:600;font-size:14px;color:var(--soft)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.dow{font-size:13px;color:var(--soft);font-weight:700;padding:0 6px}
+.day{position:relative;aspect-ratio:1/1.08;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--green) calc(var(--h,0)*100%),var(--card));padding:7px 8px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;cursor:pointer;color:var(--ink);font:inherit;min-height:0;overflow:hidden;transition:transform .12s}
+.day:hover{transform:translateY(-2px)}
+.day.hot{color:#fff}
+.day.out{opacity:.3}
+.day.past{opacity:.35;cursor:default}
+.day.past:hover{transform:none}
+.day.sel{outline:2.5px solid var(--ink);outline-offset:2px}
+.day.mine::after{content:"";position:absolute;top:7px;right:7px;width:14px;height:14px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 2px var(--ink)}
+.day.maybe::after{background:var(--maybe)}
+.dn{font:800 18px Archivo;font-stretch:72%}
+.today .dn{color:var(--pinkInk)}
+.day.hot.today .dn{color:#fff;text-decoration:underline 2px;text-underline-offset:3px}
+.cnt{font-size:12px;font-weight:700;white-space:nowrap}
+.stk{display:grid;gap:3px}
+.ev,.idea,.cx,.mn{display:block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev{background:var(--grad);color:#160b12}
+.idea{background:var(--card);color:var(--pinkInk);border:1.5px dashed var(--pink)}
+.cx{background:var(--card);color:var(--soft);border:1px solid var(--line);text-decoration:line-through}
+.mn{background:var(--card);color:var(--ink);border:1.5px solid var(--pc,#7a4dff)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--soft);font-size:13px;margin-top:16px;align-items:center}
+.sw{display:inline-block;width:14px;height:14px;border-radius:5px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.panel{position:sticky;top:16px;display:grid;gap:20px}
+.who{display:grid;gap:8px;margin:12px 0}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.row .n{display:flex;align-items:center;gap:8px;font-weight:600}
+.tag{font-size:13px;font-weight:700;border-radius:999px;padding:2px 11px;white-space:nowrap}
+.t-free{background:var(--green);color:#fff}.t-maybe{background:var(--maybe);color:var(--ink)}.t-no{color:var(--soft)}
+.mystate{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.mystate button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pc{border-radius:22px;padding:14px 16px;margin-top:14px;position:relative;overflow:hidden}
+.pc>*:not(.fx):not(.stamp){position:relative}
+.pc.locked{background:var(--grad);color:#160b12}
+.pc.floating{background:var(--card);border:1.5px dashed var(--pink)}
+.pc.cancelled{background:var(--card);color:var(--soft);border:1px solid var(--line)}
+.pc.mine{background:color-mix(in srgb,var(--pc,#7a4dff) 9%,var(--card));border:1.5px solid var(--pc,#7a4dff)}
+.pc.mine .kind{color:var(--pc,#7a4dff)}
+.pc b.t{font:800 22px/1.05 Archivo;font-stretch:72%;display:block;overflow-wrap:anywhere;margin-top:2px}
+.pc.cancelled b.t{text-decoration:line-through;text-decoration-thickness:2px}
+.pc .kind{font-size:12px;font-weight:700}
+.pc.floating .kind{color:var(--pinkInk)}
+.pc.cancelled .kind{color:var(--bad)}
+.pc .meta{font-size:14px;opacity:.85}
+.pc .aud{font-size:12px;font-weight:600;opacity:.7;margin-top:4px}
+.pc .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.pc.locked button:not(.dark):not([aria-pressed=true]){background:rgba(255,255,255,.65);border-color:#160b12;color:#160b12}
+.pc.locked .ghost{background:transparent!important;border-color:transparent!important}
+.reacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.reacts button{min-height:34px;padding:4px 12px;font-size:13px;border-width:1px}
+.reacts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pc.locked .reacts button[aria-pressed=true]{background:#160b12;color:#fff}
+.cover{display:block;width:calc(100% + 32px);max-width:none;margin:-14px -16px 12px;aspect-ratio:16/10;object-fit:cover}
+.count{display:inline-flex;align-items:center;background:#160b12;color:var(--lime);font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:3px;white-space:nowrap}
+.fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.fx i{position:absolute;top:-30px;font-style:normal;font-size:18px;opacity:.8;animation:fall 8s linear infinite}
+@keyframes fall{to{transform:translateY(520px) rotate(220deg)}}
+.faces{display:flex;align-items:center;margin-top:10px;flex-wrap:wrap}
+.faces .dot{margin-left:-7px;box-shadow:0 0 0 2px var(--card);width:26px;height:26px;font-size:11px}.faces .dot:first-child{margin-left:0}
+.pc.locked .faces .dot{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.faces .t2{margin-left:8px;font-size:13px;font-weight:600}
+.stamp{position:absolute;top:12px;right:12px;font:800 14px Archivo;font-stretch:72%;color:var(--bad);border:2px solid var(--bad);border-radius:8px;padding:0 8px;transform:rotate(8deg)}
+.best{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.best li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;cursor:pointer;padding:6px 8px;border-radius:12px;font-weight:600}
+.best li:hover{background:color-mix(in srgb,var(--green) 10%,transparent)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#9be7b8,var(--green));border-radius:99px}
+.banner{background:var(--lime);color:var(--limeInk);padding:12px 16px;border-radius:16px;margin-bottom:20px;font-weight:700}
+.empty{background:var(--grad);border:0;color:#160b12;margin-bottom:24px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:center}
+.empty h2{font-size:30px}
+.bottombar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(min-width:601px){.bottombar.sticky{display:none!important}}
+.at{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding-left:12px}.at span{font-weight:700;color:var(--soft)}.at input{border:0;background:transparent;padding-left:4px}.at:focus-within{outline:2.5px solid var(--pink)}
+.hstat{font-size:13px;font-weight:600;min-height:18px}
+.handle{color:var(--soft);font-weight:500;font-size:.9em}
+.linkrow{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:14px;padding:6px 6px 6px 12px}
+.linkrow code{flex:1;font:13px ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.people{display:grid;gap:8px}
+
+/* dialogs + forms */
+dialog{border:0;border-radius:28px;padding:0;background:var(--card);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 30px 80px rgba(28,10,20,.35)}
+dialog::backdrop{background:rgba(28,10,20,.55);backdrop-filter:blur(3px)}
+dialog form,dialog .dbody{padding:24px;display:grid;gap:14px}
+dialog h2{font-size:30px;margin:0}
+label{font-weight:600;font-size:14px;display:grid;gap:5px}
+input,textarea,select{font:16px Archivo,sans-serif;padding:11px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input:focus,textarea:focus,select:focus{outline:2.5px solid var(--pink);outline-offset:1px;border-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{font-weight:400;color:var(--soft);font-size:13px}
+.formacts{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.datelist{display:grid;gap:8px}
+.dateopt{display:flex;gap:8px}.dateopt input{flex:1}
+.vibes{display:flex;gap:6px;flex-wrap:wrap}
+.vibes button{min-height:42px;width:46px;padding:0;font-size:20px;border-width:1px}
+.vibes button[aria-pressed=true]{background:var(--lime);border-color:var(--ink);border-width:2px}
+.preview{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;background:var(--bg);border-radius:16px;padding:8px;font-size:14px}
+.preview img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+.preview.noimg{grid-template-columns:minmax(0,1fr)}
+.audbox{background:var(--bg);border-radius:18px;padding:12px;display:grid;gap:10px}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px 5px 6px;font:600 14px Archivo;cursor:pointer;min-height:36px;color:var(--ink)}
+.pill .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;overflow:hidden;background:var(--bg)}
+.pill .ic img{width:100%;height:100%;object-fit:cover}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill:hover{transform:none}
+.photoedit{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.photoedit img,.photoedit .ph-empty{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.photoedit .ph-empty{background:var(--bg);border:1.5px dashed var(--line);display:grid;place-items:center;font-size:24px}
+.sect{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px}
+.sect:first-of-type{border-top:0;padding-top:0}
+.sect h3{margin:0;font-size:20px}
+.infobox{font-size:14px;background:color-mix(in srgb,var(--lime) 30%,var(--card));border-radius:14px;padding:10px 14px}
+.ios-steps{margin:0;padding-left:20px;font-size:15px;display:grid;gap:4px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--plum);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;z-index:40;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px);text-align:center}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:cf 2.6s cubic-bezier(.25,.6,.4,1) forwards}
+@keyframes cf{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+
+/* signed-out pages: landing */
+.skypage{min-height:100svh;background:#f6f6f8;color:#160b12;position:relative;overflow:hidden}
+.lpnav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:12px;background:color-mix(in srgb,#1c0a14 92%,transparent);backdrop-filter:blur(10px)}
+.lpnav .mark{font-size:34px;white-space:nowrap}
+.lpnav-r{display:flex;align-items:center;gap:6px}
+.lpnav .ghost{color:#f6eef3}
+.lpnav .lime{border-color:var(--lime)}
+.lphero,.lpsec{margin:0}
+.lphero{background:radial-gradient(120% 80% at 85% 10%,#ff9ad2 0%,transparent 55%),radial-gradient(90% 70% at 10% 100%,#c8f25a 0%,transparent 55%),linear-gradient(160deg,#2a0f22 0%,#4a1640 45%,#7a2a6a 100%);color:#fff;padding-block:48px 72px;position:relative}
+.hero-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center}
+.kicker{display:inline-block;margin:0 0 14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.herotitle{font:800 clamp(44px,6.4vw,86px)/.92 Archivo;font-stretch:68%;letter-spacing:-.02em;margin:0;max-width:11em}
+.herotitle .hl{display:block;font-family:Fraunces,Georgia,serif;font-weight:900;font-stretch:normal;font-variation-settings:"SOFT" 100,"WONK" 1;background:linear-gradient(180deg,#ffe3f2 0%,#ff9ad2 40%,#ff2e9a 60%,#ffc6e4 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(80,0,40,.5));letter-spacing:-.035em;padding-bottom:.08em}
+.lede2{font-size:18px;max-width:30em;margin:18px 0 0;color:#f1e3ec}
+.herocta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+button.big,.btn.big{min-height:54px;padding:12px 26px;font-size:17px}
+.btn.white,button.white{background:#fff;color:#160b12;border-color:#fff}
+.tiny{font-size:13px;opacity:.8;margin:10px 0 0}
+.authcard .hint{color:#6d6470}.lpnav-r>*{white-space:nowrap}
+.herotitle .hl{font-size:.92em;line-height:1;margin-top:.12em}
+/* auth: inline on invite links, a sheet on the plain landing */
+.authcard{background:#fff;color:#160b12;border-radius:26px;padding:20px;box-shadow:0 24px 60px rgba(40,10,40,.3);margin-top:22px;display:grid;gap:12px;max-width:520px}
+.authcard input{background:#f4f4f6;color:#160b12}
+.authcard .ghost{color:#160b12}
+.sheethead{display:none;align-items:center;justify-content:space-between}
+.sheethead b{font:800 24px/1 Archivo;font-stretch:72%}
+#out.lp .authwrap{position:fixed;inset:0;z-index:60;background:rgba(28,10,20,.6);backdrop-filter:blur(6px);display:none;place-items:center;padding:16px;overflow:auto}
+#out.lp .authwrap.open{display:grid}
+#out.lp .authcard{margin:0;width:min(520px,100%);animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
+#out.lp .sheethead{display:flex}
+@keyframes pop{from{transform:translateY(16px) scale(.97);opacity:0}}
+#out:not(.lp) .lp-only{display:none!important}
+.invitecard{display:flex;gap:14px;align-items:center;background:#1c0a14;color:#fff;border-radius:22px;padding:14px;margin-bottom:18px;max-width:520px;border:1px solid rgba(255,255,255,.2)}
+.invitecard .gphoto{width:64px;height:64px}
+.invitecard .big{font:800 28px/1 Archivo;font-stretch:72%}
+/* hero art: chat bubbles + phone */
+.heroart{position:relative;min-height:540px;display:grid;place-items:center}
+.phone{width:290px;background:#fff;color:#160b12;border-radius:40px;padding:12px;border:8px solid #12060e;box-shadow:0 40px 90px rgba(10,0,8,.55);transform:rotate(3deg);position:relative;z-index:2}
+.ph-top{background:var(--plum);border-radius:26px 26px 14px 14px;padding:14px 14px 12px;display:flex;align-items:center;justify-content:space-between}
+.ph-top .mark{font-size:15px;white-space:nowrap}
+.ph-tab{background:var(--lime);color:var(--limeInk);font:700 11px Archivo;padding:4px 8px;white-space:nowrap;border-radius:999px}
+.ph-mo{font:800 20px Archivo;font-stretch:72%;margin:10px 4px 6px}
+.ph-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 2px}
+.ph-cal i{aspect-ratio:1;border-radius:8px;background:#eeeef1;display:grid;place-items:center;font:600 10px Archivo;font-style:normal;color:#6d6470}
+.ph-cal i.h1{background:#c9efd3;color:#14532d}.ph-cal i.h2{background:#7fd99a;color:#0d3b1e}.ph-cal i.h3{background:#1fae4b;color:#fff}
+.ph-cal i.top{outline:2.5px solid #ff2e9a;outline-offset:1px}
+.ph-plan{margin-top:10px;border-radius:20px;padding:12px 14px;background:var(--grad);display:grid;gap:2px;font-size:13px}
+.ph-plan b{font:800 22px/1 Archivo;font-stretch:72%}
+.tagline{font-size:12px;font-weight:700}
+.bub{position:absolute;z-index:3;background:#fff;color:#160b12;padding:10px 14px;border-radius:20px 20px 20px 6px;font-weight:600;font-size:15px;box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:220px}
+.bub.me{background:#2f7bff;color:#fff;border-radius:20px 20px 6px 20px;display:grid;gap:2px}
+.bub.me span{font-size:12px;opacity:.85;font-weight:500}
+.b1{left:-2%;top:6%;transform:rotate(-4deg)}.b2{left:6%;top:21%;transform:rotate(2deg)}.b3{right:-2%;bottom:12%;transform:rotate(-3deg)}
+.sticker{position:absolute;z-index:3;font:800 18px/1 Archivo;font-stretch:72%;text-align:center;border-radius:50%;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+.s1{width:92px;height:92px;background:var(--lime);color:var(--limeInk);right:2%;top:24%;transform:rotate(12deg)}
+.s2{padding:10px 16px;border-radius:999px;background:#ff2e9a;color:#fff;left:4%;bottom:22%;transform:rotate(-8deg)}
+@media(prefers-reduced-motion:no-preference){.bub,.sticker{animation:bob 5s ease-in-out infinite}.b2{animation-delay:-1.2s}.b3{animation-delay:-2.4s}.s1{animation-delay:-3s}.s2{animation-delay:-.6s}}
+@keyframes bob{50%{translate:0 -8px}}
+/* sections */
+.lpsec{padding-block:72px}
+.sech{font:800 clamp(34px,4.6vw,58px)/.95 Archivo;font-stretch:68%;letter-spacing:-.02em;margin:0}
+.secsub{font-size:18px;color:#4a3a44;max-width:34em;margin:12px 0 0}
+.how .sech,.how .secsub{text-align:center;margin-inline:auto}
+.steps{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.step{background:#fff;border-radius:28px;padding:18px;box-shadow:0 10px 30px rgba(40,10,40,.08);border:1.5px solid #efe6ea;position:relative}
+.step h3{font:800 26px/1 Archivo;font-stretch:72%;margin:16px 0 6px}
+.step p{margin:0;color:#4a3a44}
+.num{position:absolute;top:-14px;left:18px;width:38px;height:38px;border-radius:50%;background:var(--plum);color:var(--lime);display:grid;place-items:center;font:800 18px Archivo}
+.stepart{height:170px;border-radius:20px;display:grid;place-items:center;padding:16px}
+.step:nth-child(1) .stepart{background:linear-gradient(140deg,#cfe0ff,#e8d9ff)}
+.step:nth-child(2) .stepart{background:linear-gradient(140deg,#e4f8c0,#c9efd3)}
+.step:nth-child(3) .stepart{background:linear-gradient(140deg,#ffd6ea,#ffe9c2)}
+.mini-bub{background:#2f7bff;color:#fff;border-radius:18px 18px 6px 18px;padding:10px 14px;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.15)}
+.mini-bub b{font-size:15px}
+.mini-cal{display:grid;grid-template-columns:repeat(7,26px);gap:5px}
+.mini-cal i{height:26px;border-radius:7px;background:#fff}.mini-cal i.h1{background:#9fe0b2}.mini-cal i.h2{background:#4fc775}.mini-cal i.h3{background:#1fae4b;outline:2.5px solid #ff2e9a;outline-offset:1px}
+.mini-lock{background:var(--plum);color:#fff;border-radius:18px;padding:14px 18px;display:grid;gap:4px;transform:rotate(-3deg);box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.mini-lock span{color:var(--lime);font-weight:700;font-size:13px}.mini-lock b{font:800 24px/1 Archivo;font-stretch:72%}
+.center{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:34px}
+.vibes-sec{background:var(--plum);color:#fff;padding-block:64px 70px;overflow:hidden}
+.vibes-sec .secsub{color:#d9c8d3}
+.marquee{margin-top:30px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq{display:flex;gap:12px;width:max-content}
+@media(prefers-reduced-motion:no-preference){.mq{animation:mq 40s linear infinite}}
+@keyframes mq{to{transform:translateX(-50%)}}
+.mq span{flex:none;padding:14px 22px;border-radius:999px;font:700 20px Archivo;background:#2e1a26;border:1px solid #4a3040;white-space:nowrap}
+.mq span:nth-child(3n+1){background:var(--lime);color:var(--limeInk);border-color:var(--lime)}
+.mq span:nth-child(3n+2){background:#ff2e9a;border-color:#ff2e9a}
+.thread-sec{background:#fff}
+.tsteps{margin-top:40px;display:grid}
+.tstep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center;padding-block:30px;border-top:1.5px solid #ececf0}
+.tstep:last-child{border-bottom:1.5px solid #ececf0}
+.tlabel h3{font:800 clamp(26px,3vw,36px)/1 Archivo;font-stretch:72%;margin:12px 0 8px}
+.tlabel p{margin:0;font-size:17px;color:#4a3a44;max-width:28em}
+.tn{width:40px;height:40px;border-radius:50%;background:var(--plum);color:var(--lime);display:grid;place-items:center;font:800 18px Archivo}
+.tphone{justify-self:center;width:min(360px,100%);background:#12060e;border-radius:44px;padding:10px;box-shadow:0 30px 60px rgba(28,10,20,.22)}
+.tscreen{background:#fff;border-radius:35px;overflow:hidden}
+.tbar{display:grid;justify-items:center;gap:3px;padding:12px 12px 10px;background:#f7f7f9;border-bottom:1px solid #ececf0;position:relative}
+.tbar::before{content:"";width:90px;height:22px;border-radius:999px;background:#12060e;margin-bottom:6px}
+.tbar .gav{width:38px;height:38px;border-radius:50%;background:linear-gradient(140deg,#ff9ad2,#c8f25a);display:grid;place-items:center;font-size:20px}
+.tbar b{font-size:13px;font-weight:600}
+.tbar span{font-size:11px;color:#8a8090}
+.tbar .back{position:absolute;left:14px;top:50px;color:#2f7bff;font-size:22px}
+.thread{display:grid;gap:10px;padding:16px 14px 20px}
+.thread .embed{width:min(250px,100%)}
+.thread .msg{font-size:15px}
+.tday{text-align:center;font-size:13px;font-weight:600;color:#8a8090}
+.thread .row{position:relative;display:flex;gap:10px;align-items:flex-end;justify-content:flex-start;flex-wrap:nowrap}
+.thread .row.me{justify-content:flex-end}
+.thread .col{display:grid;gap:6px;max-width:400px}
+.thread .row.me .col{justify-items:end}
+.av{width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:700 13px Archivo;flex:none}
+.thread .who{display:block;margin:0;font-size:12px;font-weight:600;color:#8a8090;padding-left:12px}.thread .who em{font-style:normal;color:#b3a9b6}
+.msg{background:#ecebef;padding:9px 14px;border-radius:20px 20px 20px 6px;font-size:16px;width:fit-content}
+.row.me .msg{background:#2f7bff;color:#fff;border-radius:20px 20px 6px 20px}
+.embed{border-radius:20px;padding:14px 16px;display:grid;gap:2px;width:280px;border:1.5px solid #160b12;box-shadow:0 5px 0 #160b12}
+.embed b{font:800 26px/1.05 Archivo;font-stretch:72%}
+.embed .sub{font-size:14px}
+.e-idea{background:#e9e2ff}.e-week{background:#fff}.e-lock{background:var(--plum);color:#fff;border-color:var(--plum);box-shadow:0 5px 0 #ff2e9a}
+.e-lock .tagline{color:var(--lime)}
+.thread .reacts,.thread .linkrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;background:none;padding:0;border-radius:0}
+.thread .reacts span{background:#fff;border-radius:999px;padding:4px 10px;font-weight:700;font-size:14px}
+.thread .linkrow span{background:#3a2231;border-radius:999px;padding:5px 11px;font-weight:700;font-size:13px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.wk i{font-style:normal;border-radius:9px;background:#f0eff2;display:grid;place-items:center;padding:5px 0;font:800 15px Archivo;color:#8a8090}
+.wk i em{font:600 9px Archivo;font-style:normal}
+.wk i.f1{background:#c9efd3;color:#14532d}.wk i.f2{background:#7fd99a;color:#0d3b1e}.wk i.f3{background:#1fae4b;color:#fff;outline:2.5px solid #ff2e9a;outline-offset:1px}
+.joined{font-size:14px;background:var(--lime);color:var(--limeInk);border-radius:999px;padding:6px 12px;width:fit-content;font-weight:600}
+.who-sec{background:var(--plum);color:#fff}
+.who-sec .secsub{color:#d9c8d3}
+.views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px}
+.view{background:#2a1521;border:1px solid #4a3040;border-radius:24px;padding:18px;display:grid;gap:10px;align-content:start}
+.vh{font-weight:700;font-size:15px}
+.vday{font:800 30px/1 Archivo;font-stretch:72%;color:#c8b6c1}
+.vplan{background:var(--lime);color:var(--limeInk);border-radius:14px;padding:10px 12px;font-weight:700;display:grid}
+.vplan span{font-weight:500;font-size:13px}
+.vnone{border:1.5px dashed #5a4050;border-radius:14px;padding:10px 12px;color:#a08c99;font-weight:600}
+.outro{background:var(--lime);color:#160b12;padding-block:80px}
+.outro-in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:center}
+.outroh{font:800 clamp(44px,6.4vw,88px)/.9 Archivo;font-stretch:66%;letter-spacing:-.02em;margin:0}
+.osteps{margin:22px 0 0;padding-left:22px;font-size:17px;display:grid;gap:6px;max-width:30em}
+.outro .herocta{margin-top:26px}
+button.outline,.btn.outline{background:transparent;border:2px solid #160b12;color:#160b12}
+.outro .dark{background:#160b12;color:#fff;border-color:#160b12}
+.imsg{background:#fff;border-radius:32px;padding:22px 18px;display:grid;gap:8px;box-shadow:0 30px 60px rgba(40,60,0,.25);transform:rotate(2deg);max-width:360px;justify-self:center;width:100%}
+.imsg-b{justify-self:end;background:#2f7bff;color:#fff;padding:9px 14px;border-radius:20px 20px 6px 20px;font-size:15px}
+.lpv{justify-self:end;width:250px;border-radius:18px;overflow:hidden;background:#ecebef}
+.lpv-img{height:130px;background:var(--plum);display:flex;align-items:center;justify-content:center;gap:10px}
+.lpv-img span:first-child{font-size:44px}.lpv-img .mark{font-size:40px;white-space:nowrap}
+.lpv-t{padding:8px 12px;display:grid;font-size:13px}.lpv-t span{color:#8a8090}
+.imsg-r{background:#ecebef;padding:9px 14px;border-radius:20px 20px 20px 6px;width:fit-content;font-size:15px}
+.lpfoot{background:var(--plum);color:#d9c8d3;padding-top:22px;font-size:14px;overflow:hidden}
+.footrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bigmark{white-space:nowrap;font-size:min(19vw,300px);line-height:.62;text-align:center;margin-bottom:-.1em;margin-top:.15em}
+@media(max-width:860px){.tstep{grid-template-columns:minmax(0,1fr);gap:18px}.hero-in,.outro-in,.views{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.heroart{min-height:500px}.lphero{padding-block:32px 56px}.lpsec{padding-block:56px}}
+@media(max-width:600px){.hide-sm{display:none!important}.lpnav .mark{font-size:23px}.lpnav-r{gap:2px}.lpnav-r button{padding-inline:12px;font-size:14px;min-height:40px}.heroart{min-height:470px;padding-top:70px}.b1,.s2{display:none}.b2{left:0;top:0}.b3{bottom:2%}.herotitle{font-size:clamp(40px,11vw,52px)}.herocta>*{flex:1 1 100%}.phone{width:250px}.bub{font-size:13px;max-width:180px}.s1{width:76px;height:76px;font-size:15px}.embed{width:min(280px,100%)}.outro{padding-block:56px}}
+@media(max-width:860px){.grid,.landing,.empty{grid-template-columns:minmax(0,1fr)}.panel{position:static}.stack{height:360px}.landing{min-height:0}}
+@media(max-width:600px){.cal{gap:4px}.day{border-radius:11px;padding:4px 5px;aspect-ratio:auto;min-height:62px}.ev,.idea,.cx,.mn{font-size:0;height:6px;padding:0}.cnt{font-size:10.5px}.dn{font-size:15px}.two{grid-template-columns:1fr}.day.mine::after{top:4px;right:4px;width:9px;height:9px}.band .deco{display:none}.stack .floatchip{display:none}
+  .bottombar.sticky{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);justify-content:center}}
+@media(prefers-reduced-motion:reduce){.day,button{transition:none}.day:hover{transform:none}.fx,.confetti{display:none}}
+</style>
+</head>
+<body>
+
+<!-- SIGNED OUT -->
+<div class="skypage" id="out" hidden>
+  <nav class="lpnav gut">
+    <a class="mark" href="/" aria-label="outthegc home">outthegc</a>
+    <div class="lpnav-r">
+      <a class="ghost btn lp-only hide-sm" href="#how">how it works</a>
+      <button class="ghost" type="button" data-auth="in">sign in</button>
+      <button class="lime lp-only" type="button" data-auth="new">start planning</button>
+    </div>
+  </nav>
+
+  <section class="lphero gut">
+    <div class="hero-in inner">
+      <div class="herotext">
+        <div id="invitebox" hidden></div>
+        <p class="kicker lp-only">for the group chat ✦</p>
+        <h1 class="herotitle" id="lede">"we should hang out" <span class="hl">→ an actual plan.</span></h1>
+        <p class="lede2" id="lede2">everyone taps the days they're free. ideas float, the best day glows, and the plan gets locked in. no more scrolling 200 messages to find the date.</p>
+        <div class="herocta lp-only">
+          <button class="lime big" type="button" data-auth="new">start planning, it's free</button>
+          <a class="btn white big" href="#app-dl">get the app</a>
+        </div>
+        <p class="tiny lp-only">takes 30 seconds · no password · no app store needed</p>
+        <div class="authwrap" id="authwrap">
+          <div class="authcard" role="dialog" aria-labelledby="authtitle">
+            <div class="sheethead"><b id="authtitle">ur in in 30 seconds ✦</b><button class="ghost sheetx" type="button" aria-label="close">✕</button></div>
+            <div id="auth-new">
+              <form id="signupf" style="display:grid;gap:10px">
+                <label for="su-name">what do ur friends call u?<input id="su-name" maxlength="30" autocomplete="nickname" placeholder="ur name" required></label>
+                <label for="su-handle">pick a username <span class="hint">so friends can tell which sam is u</span><div class="at" style="background:#f4f4f6"><span>@</span><input id="su-handle" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="kyra.h" required style="color:#160b12"></div></label>
+                <div class="hstat" id="su-hstat"></div>
+                <button class="lime" style="border-color:#160b12">continue with passkey</button>
+              </form>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
+                <button class="ghost" id="to-login" type="button" style="font-size:14px;padding-left:0">already on outthegc? sign in</button>
+                <button class="ghost" id="to-code" type="button" style="font-size:14px">have a code from ur other device?</button>
+                <button class="ghost" id="to-rec" type="button" style="font-size:14px;padding-left:0">lost ur phone? use ur recovery code</button>
+              </div>
+            </div>
+            <div id="auth-code" hidden>
+              <form id="codef" style="display:grid;gap:10px">
+                <label for="dv-code">sign-in code <span class="hint">get it on ur other device: tap ur name → sign in on another device</span><input id="dv-code" maxlength="12" autocomplete="off" placeholder="AB12CD34" style="text-transform:uppercase;letter-spacing:.1em" required></label>
+                <button class="lime" style="border-color:#160b12">add this device with a passkey</button>
+              </form>
+              <button class="ghost" id="code-back" type="button" style="font-size:14px;padding-left:0">← back</button>
+            </div>
+            <div id="auth-rec" hidden>
+              <form id="recf" style="display:grid;gap:10px">
+                <label for="rc-code">recovery code <span class="hint">the one u saved when u made ur account, like PEACH-RAVEN-MANGO-4821</span><input id="rc-code" maxlength="60" autocomplete="off" autocapitalize="characters" placeholder="WORD-WORD-WORD-1234" style="text-transform:uppercase;letter-spacing:.04em" required></label>
+                <button class="lime" style="border-color:#160b12">get back in with a new passkey</button>
+              </form>
+              <button class="ghost" id="rec-back" type="button" style="font-size:14px;padding-left:0">← back</button>
+            </div>
+            <p class="err" id="auth-err" hidden></p>
+            <p class="hint" style="margin:0">no password. a passkey uses whatever unlocks ur phone or laptop: face id, fingerprint, or ur passcode. on a computer without those, u can scan a code with ur phone. nothing about it leaves ur device.</p>
+            <p class="infobox" id="inapp" hidden style="margin:0;color:#160b12">looks like this opened inside another app. tap <b>⋯</b> or the share button and choose <b>open in safari</b> (or chrome) so sign-in works.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="heroart" aria-hidden="true">
+        <div class="bub b1">we should hang out soon!!</div>
+        <div class="bub b2">fr when tho 😭</div>
+        <div class="bub me b3">tap ur free days 👇<span>outthegc.vercel.app/g/…</span></div>
+        <div class="phone">
+          <div class="ph-top"><span class="mark">outthegc</span><span class="ph-tab">🍕 pizza rats</span></div>
+          <div class="ph-mo">december</div>
+          <div class="ph-cal" id="phcal"></div>
+          <div class="ph-plan"><span class="tagline">locked in ✦ sat dec 12</span><b>cookie swap 🍪</b><span>3pm · maya's place · 5 going</span></div>
+        </div>
+        <span class="sticker s1">6 of 7<br>free 🔥</span>
+        <span class="sticker s2">i'm down</span>
+        <span class="gem" style="left:4%;top:68%"></span><span class="gem p" style="right:2%;top:6%"></span><span class="star" style="left:46%;top:-2%"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="lp-only">
+    <section class="lpsec how gut" id="how">
+      <div class="inner">
+        <h2 class="sech">one link. the whole chat's in.</h2>
+        <p class="secsub">no app to download, no account drama. drop it in the group chat and go.</p>
+        <ol class="steps">
+          <li class="step"><span class="num">1</span><div class="stepart"><div class="mini-bub">outthegc.vercel.app/g/…<br><b>🍕 pizza rats</b> · tap to join</div></div><h3>drop the link in the gc</h3><p>make a group with the same name and pic as ur chat. everyone taps in with face id.</p></li>
+          <li class="step"><span class="num">2</span><div class="stepart"><div class="mini-cal" data-heat="0,1,2,0,3,1,0,2,3,1,0,2,1,0"></div></div><h3>tap the days ur free</h3><p>green for free, pink for maybe. the days that work for most people glow.</p></li>
+          <li class="step"><span class="num">3</span><div class="stepart"><div class="mini-lock"><span>✦ locked in</span><b>sat · cookie swap</b></div></div><h3>lock it in</h3><p>pick the day, add the time and the event link. confetti, countdown, done.</p></li>
+        </ol>
+        <div class="center"><button class="lime big" type="button" data-auth="new">start a group</button><span class="tiny">takes 30 seconds</span></div>
+      </div>
+    </section>
+
+    <section class="lpsec vibes-sec">
+      <div class="inner gut">
+        <h2 class="sech">every kind of hang</h2>
+        <p class="secsub">big or tiny, planned or "who's up rn".</p>
+      </div>
+      <div class="marquee" aria-hidden="true"><div class="mq">
+        <span>brunch 🥞</span><span>movie night 🍿</span><span>pottery class 🏺</span><span>birthday dinner 🎂</span><span>beach day 🏖️</span><span>game night 🎲</span><span>thrifting 🛍️</span><span>concert 🎤</span><span>book club 📚</span><span>picnic 🧺</span><span>karaoke 🎶</span><span>girls' trip ✈️</span><span>cookie swap 🍪</span><span>hot girl walk 👟</span>
+        <span>brunch 🥞</span><span>movie night 🍿</span><span>pottery class 🏺</span><span>birthday dinner 🎂</span><span>beach day 🏖️</span><span>game night 🎲</span><span>thrifting 🛍️</span><span>concert 🎤</span><span>book club 📚</span><span>picnic 🧺</span><span>karaoke 🎶</span><span>girls' trip ✈️</span><span>cookie swap 🍪</span><span>hot girl walk 👟</span>
+      </div></div>
+    </section>
+
+    <section class="lpsec thread-sec gut">
+      <div class="inner">
+        <h2 class="sech">how it actually goes</h2>
+        <p class="secsub">from "we should hang out" to an actual plan, in 4 steps.</p>
+        <div class="tsteps">
+          <div class="tstep">
+            <div class="tlabel"><span class="tn">1</span><h3>someone floats an idea</h3><p>no date set yet. friends react so u can tell who's actually into it.</p></div>
+<div class="tphone"><div class="tscreen"><div class="tbar"><span class="back">‹</span><span class="gav">🍕</span><b>pizza rats</b><span>7 people</span></div>
+            <div class="thread">
+              <div class="row them"><span class="av" style="--c:#ff2e9a">M</span><div class="col"><span class="who">maya</span><div class="msg">we NEED to do something before break</div></div></div>
+              <div class="row them"><span class="av" style="--c:#7a4dff">J</span><div class="col"><span class="who">jordan</span><div class="embed e-idea"><span class="tagline">💭 idea</span><b>sushi + karaoke</b><span class="sub">fri 12 or sat 13 · evening</span><div class="reacts"><span>🔥 4</span><span>🙋 3</span><span>🤔 1</span></div></div></div></div>
+            </div></div></div>
+          </div>
+          <div class="tstep">
+            <div class="tlabel"><span class="tn">2</span><h3>everyone taps the days they're free</h3><p>the day that works for the most people lights up. no polls, no "wait who said fri?"</p></div>
+<div class="tphone"><div class="tscreen"><div class="tbar"><span class="back">‹</span><span class="gav">🍕</span><b>pizza rats</b><span>7 people</span></div>
+            <div class="thread">
+              <div class="row me"><div class="col"><div class="msg">tap ur free days 👇</div></div></div>
+              <div class="row me"><div class="col"><div class="embed e-week"><div class="wk"><i><em>mon</em>1</i><i><em>tue</em>2</i><i class="f1"><em>wed</em>3</i><i class="f2"><em>thu</em>3</i><i class="f2"><em>fri</em>4</i><i class="f3"><em>sat</em>6</i><i class="f1"><em>sun</em>2</i></div><span class="sub">sat 13 · <b>6 of 7 free</b> 🔥</span></div></div></div>
+            </div></div></div>
+          </div>
+          <div class="tstep">
+            <div class="tlabel"><span class="tn">3</span><h3>lock it in</h3><p>pick the day, add the time. paste an invite link and a tickets link if it costs money.</p></div>
+<div class="tphone"><div class="tscreen"><div class="tbar"><span class="back">‹</span><span class="gav">🍕</span><b>pizza rats</b><span>7 people</span></div>
+            <div class="thread">
+              <div class="row them"><span class="av" style="--c:#1fae4b">S</span><div class="col"><span class="who">sam</span><div class="embed e-lock"><span class="tagline">✦ locked in · in 8 days</span><b>sushi + karaoke 🎤</b><span class="sub">sat dec 13 · 7pm</span><div class="linkrow"><span>🎟️ rsvp</span><span>💳 tickets · $15</span></div></div></div></div>
+            </div></div></div>
+          </div>
+          <div class="tstep">
+            <div class="tlabel"><span class="tn">4</span><h3>other friends can tag along</h3><p>people outside the group only see the plans u share with them, and can tap "i'll come".</p></div>
+<div class="tphone"><div class="tscreen"><div class="tbar"><span class="back">‹</span><span class="gav">🍕</span><b>pizza rats</b><span>7 people</span></div>
+            <div class="thread">
+              <div class="row them"><span class="av" style="--c:#ff8a00">A</span><div class="col"><span class="who">alex <em>· not in the group</em></span><div class="msg">wait can i come 👀</div><div class="joined">🙋 alex tapped <b>i'll come</b></div></div></div>
+            </div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lpsec who-sec gut">
+      <div class="inner">
+        <h2 class="sech">ur plans, ur people</h2>
+        <p class="secsub">one calendar for u. every plan has a "who can see this". here's ur birthday dinner, shared with pizza rats and jordan:</p>
+        <div class="views">
+          <div class="view"><div class="vh">🍕 pizza rats see</div><div class="vday">sat 20</div><div class="vplan">🎂 kyra's bday dinner<span>8pm · i'll come</span></div></div>
+          <div class="view"><div class="vh">👤 jordan sees</div><div class="vday">sat 20</div><div class="vplan">🎂 kyra's bday dinner<span>8pm · i'll come</span></div></div>
+          <div class="view off"><div class="vh">📚 book club sees</div><div class="vday">sat 20</div><div class="vnone">nothing 🤫</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="outro gut" id="app-dl">
+      <div class="inner outro-in">
+        <div>
+          <h2 class="outroh">drop it in the gc tonight.</h2>
+          <ol class="osteps"><li>make a group with ur chat's name + pic</li><li>copy the invite link, paste it in the chat</li><li>on iphone: share → <b>add to home screen</b> so it opens like an app</li></ol>
+          <div class="herocta"><button class="dark big" type="button" data-auth="new">start planning</button><button class="btn big outline" type="button" data-auth="in">sign in</button></div>
+        </div>
+        <div class="imsg" aria-hidden="true">
+          <div class="imsg-b">join 🍕 pizza rats on outthegc 👉</div>
+          <div class="lpv"><div class="lpv-img"><span>🍕</span><span class="mark">outthegc</span></div><div class="lpv-t"><b>🍕 pizza rats · outthegc</b><span>outthegc.vercel.app</span></div></div>
+          <div class="imsg-r">omg finally 😭</div>
+          <div class="imsg-r">i'm in</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lpfoot gut"><div class="inner"><div class="footrow"><span>plans for the group chat</span><span>made with 💗</span></div><div class="bigmark mark">outthegc</div></div></footer>
+  </div>
+</div>
+
+<!-- SIGNED IN -->
+<div id="app" hidden>
+  <header class="band gut">
+    <div class="inner">
+      <div class="topbar">
+        <a href="/" class="mark" aria-label="outthegc · my calendar">outthegc</a>
+        <button class="chip" id="mechip"></button>
+      </div>
+      <nav class="tabs" id="tabs" aria-label="Calendars"></nav>
+      <div class="hero">
+        <div>
+          <div class="heroname">
+            <img id="hphoto" class="gphoto" alt="" hidden>
+            <h1><span id="hemoji" style="margin-right:.18em"></span><span class="gradtext" id="htitle"></span></h1>
+          </div>
+          <p id="hsub"></p>
+        </div>
+        <div class="heroact" id="heroact"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app gut">
+    <div class="inner">
+      <div id="notice" hidden class="banner"></div>
+      <div class="card" id="needhandle" hidden style="margin-bottom:20px;display:grid;gap:8px;max-width:620px"><b style="font-size:18px">pick ur @username</b><span class="muted">so friends can tell u apart from anyone else with ur name.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="at" style="flex:1 1 200px"><span>@</span><input id="nh-handle" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="kyra.h"></div><button class="dark" id="nh-save">save</button></div><div class="hstat" id="nh-stat"></div></div>
+      <div id="emptycard"></div>
+      <div class="grid">
+        <section>
+          <div class="monthbar">
+            <div style="display:flex;align-items:center;gap:2px">
+              <button class="ghost" id="prev" aria-label="Previous month" style="font-size:24px">‹</button>
+              <h2 id="mtitle">month</h2>
+              <button class="ghost" id="next" aria-label="Next month" style="font-size:24px">›</button>
+            </div>
+            <div class="seg" role="group" aria-label="Tap mode">
+              <button id="m-mark" aria-pressed="true">mark my days</button>
+              <button id="m-look" aria-pressed="false">just looking</button>
+            </div>
+          </div>
+          <p class="taphint" id="taphint"></p>
+          <div class="cal" id="dows"></div>
+          <div class="cal" id="cal" style="margin-top:6px"></div>
+          <div class="legend" id="legend"></div>
+        </section>
+        <aside class="panel">
+          <div class="card" id="daycard"></div>
+          <div class="card">
+            <div class="row"><h2 style="margin:0" id="planshead">the plans</h2><button class="pinkbtn sm" id="newplan">+ add</button></div>
+            <div id="planlist"></div>
+          </div>
+          <div class="card" id="bestcard">
+            <h2>top days fr</h2>
+            <ul class="best" id="best"></ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <div class="bottombar sticky" id="mobilebar">
+    <button class="pinkbtn" id="m-idea">+ float an idea</button>
+    <button class="lime" id="m-mine" style="border-color:var(--ink)">+ my plans</button>
+  </div>
+</div>
+
+<!-- plan form -->
+<dialog id="pdlg">
+  <form id="pform">
+    <h2 id="p-head">float an idea</h2>
+    <div class="seg" role="group" aria-label="What kind of plan" style="justify-self:start">
+      <button type="button" data-kind="idea" aria-pressed="true">just an idea</button>
+      <button type="button" data-kind="locked" aria-pressed="false">locked in</button>
+      <button type="button" data-kind="mine" aria-pressed="false">my own plans</button>
+    </div>
+    <p class="hint" id="k-hint" style="margin:-6px 0 0"></p>
+    <label for="p-title">what's the move
+      <input id="p-title" required maxlength="80" placeholder="karaoke, thrifting, movie night…">
+    </label>
+    <div>
+      <label id="p-dates-label">which day(s)?</label>
+      <div class="datelist" id="p-dates" style="margin-top:5px"></div>
+      <button type="button" class="ghost" id="p-adddate" style="font-size:14px;padding-left:0">+ another option</button>
+    </div>
+    <div class="two">
+      <label for="p-slot">roughly when
+        <select id="p-slot"><option value="">whenever</option><option value="morning">morning</option><option value="afternoon">afternoon</option><option value="evening">evening</option><option value="late">late night</option></select>
+      </label>
+      <label for="p-time">exact time <span class="hint">if u know</span><input id="p-time" type="time"></label>
+    </div>
+    <div id="p-audwrap">
+      <div style="font-weight:600;font-size:14px;margin-bottom:6px">who can see this</div>
+      <div class="audbox">
+        <div class="pills" id="aud-groups"></div>
+        <div class="pills"><button type="button" class="pill" id="aud-friends" aria-pressed="false"><span class="ic">🫶</span>all my friends</button><button type="button" class="pill" id="aud-pickppl" aria-pressed="false"><span class="ic">👤</span>specific people</button></div>
+        <div class="pills" id="aud-people" hidden></div>
+        <div class="hint" id="aud-summary"></div>
+      </div>
+    </div>
+    <label for="p-link">invite or event link <span class="hint">partiful, eventbrite, luma, dice… paste it and we'll fill in what we can</span>
+      <input id="p-link" type="url" inputmode="url" placeholder="https://…">
+    </label>
+    <div id="p-preview" class="preview" hidden aria-live="polite"></div>
+    <label for="p-tickets">tickets <span class="hint">if it needs tickets, where to buy them</span>
+      <input id="p-tickets" type="url" inputmode="url" placeholder="https://… (optional)">
+    </label>
+    <div><div style="font-weight:600;font-size:14px;margin-bottom:6px">the vibe <span class="hint">shows on the card</span></div><div class="vibes" id="p-vibes" role="group" aria-label="Pick a vibe"></div></div>
+    <label for="p-note">the tea <span class="hint">optional</span>
+      <textarea id="p-note" rows="2" maxlength="300" placeholder="splitting a booth, bring $20"></textarea>
+    </label>
+    <p class="err" id="p-err" hidden></p>
+    <div class="formacts">
+      <button type="button" id="p-cancel">nvm</button>
+      <button type="submit" class="dark" id="p-save">float it</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- new group -->
+<dialog id="ngdlg">
+  <form id="ngform">
+    <h2>new group</h2>
+    <p class="muted" style="margin:-6px 0 0">match ur group chat so everyone knows which squad it is.</p>
+    <div style="display:flex;gap:10px">
+      <label for="ng-emoji" style="flex:0 0 76px">emoji<input id="ng-emoji" maxlength="16" placeholder="🍕" style="text-align:center;font-size:22px;padding-inline:6px"></label>
+      <label for="ng-name" style="flex:1">group chat name<input id="ng-name" maxlength="60" required placeholder="pizza rats"></label>
+    </div>
+    <p class="err" id="ng-err" hidden></p>
+    <div class="formacts"><button type="button" id="ng-cancel">nvm</button><button class="dark" type="submit">make it</button></div>
+  </form>
+</dialog>
+
+<!-- group settings -->
+<dialog id="gsdlg">
+  <form id="gsform">
+    <div class="row"><h2>group</h2><button type="button" class="ghost" id="gs-x" aria-label="Close">✕</button></div>
+    <div class="sect">
+      <h3>invite people</h3>
+      <p class="muted" style="margin:0">drop this in the group chat. anyone with it can join after signing in.</p>
+      <div class="linkrow"><code id="gs-link">…</code><button type="button" class="dark sm" id="gs-copy">copy</button></div>
+      <button type="button" class="ghost" id="gs-reset" style="font-size:14px;justify-self:start;padding-left:0" hidden>make a new link (turns the old one off)</button>
+    </div>
+    <div class="sect" id="gs-savedsect" hidden>
+      <h3>save @names for friends</h3>
+      <p class="muted" style="margin:0">type the usernames ur friends should get. each one gets a personal link: they open it, use their passkey, and they're in this group as that @name. nobody else can take it.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="gs-save-in" placeholder="@sofia @alex @jenny" autocapitalize="none" spellcheck="false" style="flex:1 1 220px"><button type="button" class="dark sm" id="gs-save-go">save names</button></div>
+      <div class="people" id="gs-saved"></div>
+    </div>
+    <div class="sect">
+      <h3>name + photo</h3>
+      <div style="display:flex;gap:10px">
+        <label for="gs-emoji" style="flex:0 0 76px">emoji<input id="gs-emoji" maxlength="16" placeholder="🍕" style="text-align:center;font-size:22px;padding-inline:6px"></label>
+        <label for="gs-name" style="flex:1">group chat name<input id="gs-name" maxlength="60" required></label>
+      </div>
+      <div class="photoedit"><span id="gs-photo-prev"></span>
+        <label class="btn sm" for="gs-photo" style="display:inline-flex;font-weight:700">choose photo</label>
+        <input id="gs-photo" type="file" accept="image/*" hidden>
+        <button type="button" class="ghost" id="gs-photo-rm" style="font-size:14px">remove</button>
+      </div>
+      <button type="submit" class="dark" style="justify-self:start">save</button>
+    </div>
+    <div class="sect">
+      <h3>who's in</h3>
+      <div class="people" id="gs-members"></div>
+      <button type="button" class="ghost" id="gs-leave" style="font-size:14px;justify-self:start;padding-left:0;color:var(--bad)">leave this group</button>
+    </div>
+    <p class="err" id="gs-err" hidden></p>
+  </form>
+</dialog>
+
+<!-- me: my plans link, friends, devices, sign out -->
+<dialog id="medlg">
+  <div class="dbody">
+    <div class="row"><h2 id="me-head">u</h2><button class="ghost" id="me-x" aria-label="Close">✕</button></div>
+    <div class="sect">
+      <h3>ur "my plans" link</h3>
+      <p class="muted" style="margin:0">for friends outside ur groups. when they open it and sign in, ur connected. they only see plans u share with "all my friends" or with them directly. nothing from ur groups.</p>
+      <div class="linkrow"><code id="me-link">tap to make ur link</code><button class="dark sm" id="me-copy">copy</button></div>
+      <button class="ghost" id="me-newlink" style="font-size:14px;justify-self:start;padding-left:0">make a new link (old one stops working)</button>
+    </div>
+    <div class="sect">
+      <h3>ur friends</h3>
+      <div class="people" id="me-friends"></div>
+    </div>
+    <div class="sect">
+      <h3>ur name</h3>
+      <div class="join" style="display:flex;gap:8px"><input id="me-name" maxlength="30" aria-label="Your name"><button class="dark sm" id="me-savename">save</button></div>
+    </div>
+    <div class="sect">
+      <h3>sign in on another device</h3>
+      <p class="muted" style="margin:0">phones on the same apple or google account usually just work. for anything else, make a code here and type it on the other device.</p>
+      <button class="sm" id="me-devcode" style="justify-self:start">make a sign-in code</button>
+      <div id="me-devout" class="infobox" hidden></div>
+    </div>
+    <div class="sect">
+      <h3>recovery code</h3>
+      <p class="muted" style="margin:0">lost ur saved one? make a new one. the old one stops working.</p>
+      <button class="sm" id="me-newrec" style="justify-self:start">make a new recovery code</button>
+    </div>
+    <div class="sect" id="me-owner" hidden><a class="btn lime sm" href="/admin" style="justify-self:start;border-color:var(--ink)">🔧 owner tools</a><span class="hint">only u see this</span></div>
+    <div class="sect"><button class="ghost" id="me-out" style="justify-self:start;padding-left:0;color:var(--bad)">sign out on this device</button></div>
+  </div>
+</dialog>
+
+<!-- recovery code -->
+<dialog id="rcdlg">
+  <div class="dbody">
+    <h2>save ur recovery code</h2>
+    <p style="margin:0">if u ever lose ur phone (or switch iphone ↔ android), this gets u back into ur account. screenshot it or put it in ur notes.</p>
+    <div style="background:var(--grad);color:#160b12;border-radius:18px;padding:18px;text-align:center;font:800 clamp(22px,6vw,30px)/1.1 Archivo;font-stretch:72%;letter-spacing:.03em;overflow-wrap:anywhere" id="rc-show"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dark" id="rc-copy">copy it</button><button class="lime" id="rc-done" style="border-color:var(--ink)">i saved it</button></div>
+    <p class="hint" style="margin:0">it works once. after u use it, outthegc gives u a new one. anyone with this code can get into ur account, so keep it private.</p>
+  </div>
+</dialog>
+
+<!-- get the app -->
+<dialog id="appdlg">
+  <div class="dbody">
+    <div class="row"><h2>get the app</h2><button class="ghost" id="app-x" aria-label="Close">✕</button></div>
+    <div class="sect">
+      <h3>1. put it on ur home screen</h3>
+      <div id="inst-done" hidden class="infobox">ur using the app version ✦ nice.</div>
+      <ol class="ios-steps" id="inst-ios" hidden><li>tap the <b>share</b> button in safari (the square with the arrow)</li><li>scroll down, tap <b>add to home screen</b></li><li>open outthegc from ur home screen</li></ol>
+      <div id="inst-android" hidden><button class="lime" id="inst-btn" style="border-color:var(--ink)">add to home screen</button></div>
+      <div id="inst-other" hidden class="muted">in ur browser menu, look for <b>install app</b> or <b>add to home screen</b>. on iphone, use safari.</div>
+    </div>
+    <div class="sect">
+      <h3>2. notifications</h3>
+      <p class="muted" style="margin:0">get pinged when someone floats an idea, locks in plans, shares their plans, or cancels.</p>
+      <div id="push-ios-first" hidden class="infobox">on iphone, add outthegc to ur home screen first (step 1), then open it from there to turn these on.</div>
+      <div id="push-unsupported" hidden class="infobox">this browser can't do notifications. try safari on iphone or chrome on android.</div>
+      <div id="push-ui" style="display:grid;gap:10px">
+        <label for="push-level">ping me about
+          <select id="push-level"><option value="all">everything</option><option value="locked">only locked-in plans + cancellations</option></select>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="dark" id="push-on">turn on notifications</button><button class="ghost" id="push-off" hidden>turn off</button><span class="muted" id="push-state"></span></div>
+      </div>
+    </div>
+    <div class="sect">
+      <h3>3. add plans to ur phone's calendar</h3>
+      <p class="muted" style="margin:0">locked-in plans and ur own plans, from every group, show up in ur calendar app (and its widget) and update on their own.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn dark" id="cal-apple" href="#">apple calendar</a>
+        <a class="btn" id="cal-google" href="#" target="_blank" rel="noopener">google calendar</a>
+        <button id="cal-copy">copy link</button>
+      </div>
+      <p class="hint" style="margin:0">this link is ur personal key to ur plans, so don't post it publicly.</p>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const today=new Date();today.setHours(0,0,0,0);const tkey=key(today);
+const fmtDay=k=>parse(k).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toLowerCase();
+const fmtShort=k=>parse(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}).toLowerCase();
+const fmtTime=t=>{if(!t)return'';const[h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}).toLowerCase()};
+const SLOT={morning:'morning-ish',afternoon:'afternoon-ish',evening:'evening-ish',late:'late night'};
+const VIBES=['','🎉','✨','🪩','❄️','💖','🍕','🎤','🌿','🎬','☕','🫧'];
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>(b%36).toString(36)).join('');
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2800)}
+function notice(msg){const n=$('#notice');if(!msg){n.hidden=true;return}n.textContent=msg;n.hidden=false}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('div');c.className='confetti';c.setAttribute('aria-hidden','true');const cols=['#ff2e9a','#c8f25a','#1fae4b','#c7b3ff','#9fd8ef','#ffd58a','#fff'];
+  c.innerHTML=Array.from({length:90},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};--dx:${(Math.random()*160-80).toFixed(0)}px;--r:${(Math.random()*900-450).toFixed(0)}deg;animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),3400)}
+
+let TOKEN=store.get('pu-token')||'';
+async function api(path,opts={}){
+  const headers={};if(opts.body)headers['content-type']='application/json';if(TOKEN)headers['x-pu-token']=TOKEN;
+  const r=await fetch('/api/'+path,{method:opts.method||'GET',headers,body:opts.body?JSON.stringify(opts.body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error(j.error||'request failed'),{status:r.status});
+  return j;
+}
+
+/* ---------------- routing ---------------- */
+const path=location.pathname,qs=new URLSearchParams(location.search);
+const gMatch=path.match(/^\/g\/([a-f0-9]{20})\/?$/),uMatch=path.match(/^\/u\/([a-f0-9]{12})\/?$/),cMatch=path.match(/^\/c\/([a-z0-9._]{2,20})\/?$/);
+let claimGid='';
+const devMatch=location.hash.match(/device=([A-Z0-9]{6,12})/i);
+let ctx=gMatch?gMatch[1]:'home';
+const inviteCode=qs.get('i')||'';
+
+/* ---------------- signed out: face id ---------------- */
+const authErr=m=>{const e=$('#auth-err');if(!m){e.hidden=true;return}e.textContent=m;e.hidden=false};
+const hasPasskeys=!!window.PublicKeyCredential&&!!window.SimpleWebAuthnBrowser;
+let pendingRecovery='';
+// small grey detail under errors so a screenshot tells us exactly what the device said
+const techDetail=e=>{const d=[e.code,e.name,(e.cause&&e.cause.message)||e.message].filter(Boolean).join(' · ').slice(0,220);console.error(e);return d?`\n(${d} · ${navigator.userAgent.match(/(iPhone|iPad|Android|Mac OS X|Windows)[^;)]*/)?.[0]||'device'})`:''};
+$('#auth-err').style.whiteSpace='pre-line';
+async function doRegister(name,code,recovery,handle,claim){
+  if(!hasPasskeys){authErr("this browser can't do passkeys. open the link in safari (iphone) or chrome.");return false}
+  const o=await api('auth/register/options',{method:'POST',body:recovery?{recovery}:code?{code}:{name,handle,claim}});
+  let resp;try{resp=await SimpleWebAuthnBrowser.startRegistration({optionsJSON:o.options})}catch(e){authErr((e.name==='NotAllowedError'?"the passkey popup was closed or timed out. tap again and finish it (face id, fingerprint or passcode).":"couldn't set up a passkey on this device. if it has no screen lock, turn one on first.")+techDetail(e));return false}
+  const r=await api('auth/register/verify',{method:'POST',body:{chId:o.chId,response:resp}});TOKEN=r.token;store.set('pu-token',TOKEN);pendingRecovery=r.recovery||'';return true}
+async function doLogin(){
+  if(!hasPasskeys){authErr("this browser can't do passkeys. open the link in safari (iphone) or chrome.");return false}
+  const o=await api('auth/login/options',{method:'POST',body:{}});
+  let resp;try{resp=await SimpleWebAuthnBrowser.startAuthentication({optionsJSON:o.options})}catch(e){authErr((e.name==='NotAllowedError'?"sign-in was closed or timed out, or this device has no outthegc passkey yet. new here? use \"continue with passkey\" instead.":"couldn't sign in on this device.")+techDetail(e));return false}
+  const r=await api('auth/login/verify',{method:'POST',body:{chId:o.chId,response:resp}});TOKEN=r.token;store.set('pu-token',TOKEN);return true}
+async function afterAuth(){
+  store.set('pu-had','1');
+  // finish whatever link brought them here
+  try{
+    if(gMatch&&inviteCode){await api('g/'+gMatch[1]+'/join',{method:'POST',body:{code:inviteCode}});history.replaceState(null,'','/g/'+gMatch[1]);toast("ur in ✦")}
+    if(uMatch&&inviteCode){await api('u/'+uMatch[1]+'/connect',{method:'POST',body:{code:inviteCode}});history.replaceState(null,'','/');ctx='home';toast("connected ✦ u'll see what they share with u")}
+    if(cMatch&&claimGid){ctx=claimGid;history.replaceState(null,'','/g/'+claimGid);toast('ur in ✦')}
+  }catch(e){toast(e.message)}
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+  startApp();
+}
+$('#signupf').onsubmit=async e=>{e.preventDefault();authErr('');const b=e.target.querySelector('button');b.disabled=true;
+  try{if(await doRegister($('#su-name').value.trim(),'','',normH($('#su-handle').value),cMatch?inviteCode:undefined))await afterAuth()}catch(err){authErr(err.message)}finally{b.disabled=false}};
+const normH=v=>String(v||'').trim().toLowerCase().replace(/^@+/,'').replace(/[^a-z0-9._]/g,'');
+const slug=v=>normH(String(v||'').toLowerCase().replace(/\s+/g,'.')).replace(/\.{2,}/g,'.').replace(/^\.|\.$/g,'').slice(0,20);
+let hT=null;
+async function checkHandle(inp,out){const h=normH(inp.value);if(inp.value!==h&&document.activeElement===inp){const c=inp.selectionStart;inp.value=h;try{inp.setSelectionRange(c,c)}catch{}}
+  clearTimeout(hT);if(!h){out.textContent='';return}if(!/^[a-z0-9](?:[a-z0-9._]{0,18}[a-z0-9])?$/.test(h)){out.textContent='2-20 letters, numbers, dots or underscores';out.style.color='var(--bad)';return}
+  hT=setTimeout(async()=>{try{const r=await api('handle/'+encodeURIComponent(h));if(normH(inp.value)!==h)return;
+    out.textContent=r.status==='free'?`@${h} is free ✦`:r.status==='saved'?`@${h} is saved for someone`:`@${h} is taken`;out.style.color=r.status==='free'?'var(--green)':'var(--bad)'}catch{}},300)}
+$('#su-handle').addEventListener('input',e=>{e.target.dataset.touched='1';checkHandle(e.target,$('#su-hstat'))});
+$('#su-name').addEventListener('input',e=>{const h=$('#su-handle');if(h.dataset.touched||h.readOnly)return;h.value=slug(e.target.value);checkHandle(h,$('#su-hstat'))});
+$('#to-login').onclick=async()=>{authErr('');try{if(await doLogin())await afterAuth()}catch(err){authErr(err.message)}};
+$('#to-code').onclick=()=>{$('#auth-new').hidden=true;$('#auth-code').hidden=false;$('#dv-code').focus()};
+$('#code-back').onclick=()=>{$('#auth-new').hidden=false;$('#auth-code').hidden=true};
+$('#to-rec').onclick=()=>{$('#auth-new').hidden=true;$('#auth-rec').hidden=false;$('#rc-code').focus()};
+$('#rec-back').onclick=()=>{$('#auth-new').hidden=false;$('#auth-rec').hidden=true};
+$('#recf').onsubmit=async e=>{e.preventDefault();authErr('');const b=e.target.querySelector('button');b.disabled=true;
+  try{if(await doRegister('','',$('#rc-code').value.trim()))await afterAuth()}catch(err){authErr(err.message)}finally{b.disabled=false}};
+function showRecovery(code){$('#rc-show').textContent=code;$('#rcdlg').showModal()}
+$('#rc-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#rc-show').textContent);toast('copied. paste it in ur notes')}catch{toast('select it and copy, or screenshot')}};
+$('#rc-done').onclick=()=>$('#rcdlg').close();
+$('#codef').onsubmit=async e=>{e.preventDefault();authErr('');const b=e.target.querySelector('button');b.disabled=true;
+  try{if(await doRegister('',$('#dv-code').value.trim().toUpperCase()))await afterAuth()}catch(err){authErr(err.message)}finally{b.disabled=false}};
+
+async function showOut(){
+  $('#out').hidden=false;$('#app').hidden=true;
+  // plain front page: the sign-up card is a pop-up sheet. invite / device links: it sits right in the hero.
+  const isLanding=!(gMatch||uMatch||cMatch||devMatch);
+  $('#out').classList.toggle('lp',isLanding);
+  const aw=$('#authwrap');
+  const openAuth=mode=>{if(!isLanding)return;aw.classList.add('open');document.body.style.overflow='hidden';
+    if(mode==='in'){$('#to-login').click()}else{setTimeout(()=>{const n=$('#su-name');if(n&&!$('#signupf').hidden)n.focus()},60)}};
+  const closeAuth=()=>{aw.classList.remove('open');document.body.style.overflow=''};
+  document.querySelectorAll('#out [data-auth]').forEach(b=>b.onclick=()=>{if(isLanding)openAuth(b.dataset.auth);else if(b.dataset.auth==='in')$('#to-login').click();else $('#su-name').focus()});
+  $('#out .sheetx').onclick=closeAuth;
+  aw.onclick=e=>{if(e.target===aw)closeAuth()};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aw.classList.contains('open'))closeAuth()});
+  // tiny calendar in the hero phone + step 2 card
+  const pc=$('#phcal');if(pc&&!pc.children.length){const heat=[0,1,0,2,1,0,1,2,3,1,0,1,3,2,0,1,2,1,0,2,1,1,0,2,3,2,1,0];pc.innerHTML=heat.map((h,i)=>`<i class="${h?'h'+h:''}${i===12?' top':''}">${i+1}</i>`).join('')}
+  document.querySelectorAll('.mini-cal').forEach(m=>{if(m.children.length)return;m.innerHTML=m.dataset.heat.split(',').map(h=>`<i class="${+h?'h'+h:''}"></i>`).join('')});
+  // this device has had an account before: lead with "sign in" so nobody makes a second account by accident
+  if(store.get('pu-had')==='1'&&!devMatch&&!$('#welcomeback')){
+    const wb=document.createElement('div');wb.id='welcomeback';wb.style.cssText='display:grid;gap:8px;margin-bottom:6px';
+    wb.innerHTML=`<b style="font-size:18px">welcome back 👋</b><button class="lime" type="button" id="wb-in" style="border-color:#160b12">sign in with ur passkey</button><button class="ghost" type="button" id="wb-new" style="font-size:14px;justify-self:start;padding-left:0">someone new on this device? make an account</button>`;
+    $('#auth-new').prepend(wb);$('#signupf').hidden=true;$('#to-login').hidden=true;
+    $('#wb-in').onclick=()=>$('#to-login').click();
+    $('#wb-new').onclick=()=>{wb.hidden=true;$('#signupf').hidden=false;$('#to-login').hidden=false;$('#su-name').focus()};
+  }
+  // instagram / tiktok / facebook / snapchat / line in-app browsers usually block passkeys
+  $('#inapp').hidden=!/Instagram|FBAN|FBAV|TikTok|musical_ly|Snapchat|Line\/|LinkedInApp|Twitter/i.test(navigator.userAgent);
+  if(devMatch){$('#auth-new').hidden=true;$('#auth-code').hidden=false;$('#dv-code').value=devMatch[1].toUpperCase();$('#lede').textContent='add this device to ur account.';$('#lede2').textContent='tap the button and use ur passkey. u stay signed in on ur other device too.'}
+  const ib=$('#invitebox');
+  try{
+    if(gMatch&&inviteCode){const g=await api('g/'+gMatch[1]+'/preview?i='+encodeURIComponent(inviteCode));
+      ib.innerHTML=`<div class="invitecard">${g.photoV?`<img class="gphoto" src="/api/g/${esc(g.id)}/photo?v=${esc(g.photoV)}" alt="">`:''}<div><div class="muted" style="color:#c9b8c3">ur invited to</div><div class="big">${esc((g.emoji?g.emoji+' ':'')+g.name)}</div><div class="muted" style="color:#c9b8c3">${esc(g.count)} ${g.count===1?'person':'people'} in it</div></div></div>`;ib.hidden=false;
+      $('#lede').textContent='join the group on outthegc.';$('#lede2').textContent="type ur name and use ur passkey (face id, fingerprint or passcode). no password.";document.title=(g.emoji?g.emoji+' ':'')+g.name+' · outthegc'}
+    if(cMatch&&inviteCode){const c=await api('c/'+cMatch[1]+'/preview?i='+encodeURIComponent(inviteCode));claimGid=c.group?.id||'';
+      const g=c.group;ib.innerHTML=`<div class="invitecard">${g&&g.photoV?`<img class="gphoto" src="/api/g/${esc(g.id)}/photo?v=${esc(g.photoV)}" alt="">`:''}<div><div class="muted" style="color:#c9b8c3">${esc(c.by)} saved a spot for u</div><div class="big">@${esc(c.handle)}</div>${g?`<div class="muted" style="color:#c9b8c3">in ${esc((g.emoji?g.emoji+' ':'')+g.name)} · ${esc(g.count)} in it</div>`:''}</div></div>`;ib.hidden=false;
+      const h=$('#su-handle');h.value=c.handle;h.readOnly=true;$('#su-hstat').textContent='this @name is saved just for u ✦';$('#su-hstat').style.color='var(--green)';
+      $('#lede').textContent='ur spot is saved.';$('#lede2').textContent="type what ur friends call u and use ur passkey. that's it.";
+      if(store.get('pu-had')!=='1'||true){const wb=$('#welcomeback');if(wb){wb.remove();$('#signupf').hidden=false;$('#to-login').hidden=false}}}
+    if(uMatch&&inviteCode){const u=await api('u/'+uMatch[1]+'/preview?i='+encodeURIComponent(inviteCode));
+      ib.innerHTML=`<div class="invitecard"><span class="dot" style="background:${esc(u.color)};width:56px;height:56px;font-size:22px">${esc(u.name[0].toUpperCase())}</span><div><div class="big">${esc(u.name)}</div><div class="muted" style="color:#c9b8c3">wants to share their plans with u</div></div></div>`;ib.hidden=false;
+      $('#lede').textContent=`see what ${u.name}'s up to.`;$('#lede2').textContent='sign in with a passkey and u\'ll see the plans they share with u, and can say "i\'ll come".'}
+  }catch(e){ib.innerHTML=`<div class="invitecard"><div>${esc(e.message)}</div></div>`;ib.hidden=false}
+}
+
+/* ---------------- signed in ---------------- */
+let S={me:null,groups:[],friends:[],people:[],plans:[]},P={},G={},loaded=false;
+let view=new Date(today.getFullYear(),today.getMonth(),1),sel=tkey,mode='mark',dirty=false,saveT=null,saving=false;
+const me=()=>S.me;
+const person=id=>P[id]||(S.me&&id===S.me.id?S.me:null)||{id,name:'someone',color:'#999',days:{},reactions:{}};
+const hnd=p=>p&&p.handle?` <span class="handle">@${esc(p.handle)}</span>`:'';
+const dotHTML=p=>`<span class="dot" title="${esc(p.name)}" style="background:${esc(p.color)}">${esc((p.name||'?')[0].toUpperCase())}</span>`;
+const gIcon=g=>g.photoV?`<img src="/api/g/${esc(g.id)}/photo?v=${esc(g.photoV)}" alt="">`:esc(g.emoji||'👥');
+const myGids=()=>new Set(S.groups.map(g=>g.id));
+const curGroup=()=>ctx==='home'?null:G[ctx]||null;
+const ctxPeople=()=>{const g=curGroup();return g?g.members.map(person):[person(S.me.id)]};
+const st=(p,k)=>(p.days||{})[k]||'';
+function tally(k){let f=0,mb=0;for(const p of ctxPeople()){const s=st(p,k);if(s==='free')f++;else if(s==='maybe')mb++}return{f,m:mb}}
+const rank=p=>p.cancelled?3:p.kind==='locked'?0:p.kind==='idea'?1:2;
+const ctxPlans=()=>{const g=curGroup();return S.plans.filter(p=>g?(p.audience?.groups||[]).includes(g.id):true)};
+const plansOn=k=>ctxPlans().filter(p=>p.dates.includes(k)).sort((a,b)=>rank(a)-rank(b));
+function reactsFor(id){const r={down:[],maybe:[],pass:[]};const all=[...S.people.filter(p=>p.id!==S.me.id),{...S.me}];for(const p of all){const v=(p.reactions||{})[id];if(r[v])r[v].push(p)}return r}
+const bestDate=pl=>pl.dates.slice().sort((a,b)=>tally(b).f-tally(a).f||a.localeCompare(b))[0];
+const isUpcoming=pl=>pl.dates.some(d=>d>=tkey);
+const canEdit=pl=>pl.owner===S.me.id||(pl.kind!=='mine'&&(pl.audience?.groups||[]).some(g=>myGids().has(g)));
+function audLabel(pl){const a=pl.audience||{},bits=[...(a.groups||[]).map(g=>G[g]?(G[g].emoji?G[g].emoji+' ':'')+G[g].name:null).filter(Boolean)];if(a.friends)bits.push(pl.owner===S.me.id?'ur friends':person(pl.owner).name+"'s friends");const ppl=(a.people||[]).map(u=>u===S.me.id?'u':person(u).name);if(ppl.length)bits.push(ppl.join(', '));return bits.length?bits.join(' · '):'just '+(pl.owner===S.me.id?'u':person(pl.owner).name)}
+
+async function sync(){
+  try{
+    const snap=await api('sync');
+    const mine=dirty?S.me:null;
+    S=snap;if(mine){S.me.days=mine.days;S.me.reactions=mine.reactions}
+    P=Object.fromEntries(S.people.map(p=>[p.id,p]));if(P[S.me.id]){P[S.me.id].days=S.me.days;P[S.me.id].reactions=S.me.reactions}
+    G=Object.fromEntries(S.groups.map(g=>[g.id,g]));
+    if(ctx!=='home'&&!G[ctx]){ctx='home';history.replaceState(null,'','/');toast("ur not in that group (or it's gone)")}
+    loaded=true;notice('');renderAll();
+    $('#needhandle').hidden=!!S.me.handle;
+  }catch(e){
+    if(e.status===401){TOKEN='';store.set('pu-token',null);started=false;showOut();return}
+    if(!loaded)notice("having trouble loading. check ur wifi, it'll retry.");
+  }
+}
+
+function renderTabs(){
+  $('#mechip').innerHTML=`${dotHTML(S.me)}${esc(S.me.name)}`;
+  $('#tabs').innerHTML=`<a class="tab ${ctx==='home'?'on':''}" href="/" data-go="home"><span class="ic">${dotHTML(S.me).replace('class="dot"','class="dot" style="width:28px;height:28px"')}</span>my calendar</a>`+
+    S.groups.slice().sort((a,b)=>a.created-b.created).map(g=>`<a class="tab ${ctx===g.id?'on':''}" href="/g/${esc(g.id)}" data-go="${esc(g.id)}"><span class="ic">${gIcon(g)}</span>${esc(g.name)}</a>`).join('')+
+    `<button class="tab add" id="tab-new">+ new group</button>`;
+  $('#tabs').querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go)});
+  $('#tab-new').onclick=()=>{$('#ngform').reset();$('#ng-err').hidden=true;$('#ngdlg').showModal()};
+}
+function go(c){ctx=c;history.pushState(null,'',c==='home'?'/':'/g/'+c);sel=tkey;$('#manifest').href='/api/manifest'+(c==='home'?'':'/'+c);renderAll();scrollTo({top:0})}
+addEventListener('popstate',()=>{const m=location.pathname.match(/^\/g\/([a-f0-9]{20})/);ctx=m?m[1]:'home';renderAll()});
+
+function renderHero(){
+  const g=curGroup();
+  if(g){
+    $('#hemoji').textContent=g.emoji||'';$('#hemoji').hidden=!g.emoji;$('#htitle').textContent=g.name;
+    const hp=$('#hphoto');if(g.photoV){hp.src='/api/g/'+g.id+'/photo?v='+g.photoV;hp.hidden=false}else hp.hidden=true;
+    $('#hsub').textContent='tap the days ur free. the greener the day, the more of the group can pull up.';
+    $('#heroact').innerHTML=`<span class="crowd">${g.members.slice(0,7).map(m=>dotHTML(person(m))).join('')}</span><span class="muted">${g.members.length} in</span><button class="lime" id="h-invite">invite</button><button class="ghost" id="h-settings">group settings</button><button class="ghost" id="h-app">get the app</button>`;
+    $('#h-invite').onclick=()=>openGroupSettings(true);$('#h-settings').onclick=()=>openGroupSettings(false);
+    document.title=(g.emoji?g.emoji+' ':'')+g.name+' · outthegc';
+  }else{
+    $('#hemoji').hidden=true;$('#hphoto').hidden=true;$('#htitle').textContent=S.me.name+"'s calendar";
+    $('#hsub').textContent='everything ur part of, every group, plus ur own plans. u decide who sees each one.';
+    $('#heroact').innerHTML=`<button class="lime" id="h-mylink">share my plans</button><button class="ghost" id="h-app">get the app</button>`;
+    $('#h-mylink').onclick=()=>openMe(true);
+    document.title='outthegc';
+  }
+  $('#h-app').onclick=openApp;
+  $('#planshead').textContent='the plans';
+  $('#bestcard').hidden=!g;
+  $('#emptycard').innerHTML=!g&&!S.groups.length?`<div class="card empty"><div><h2>start with ur group chat</h2><p style="margin:0">make a group, copy its invite link, drop it in the chat. friends tap it, type their name, use their passkey, done.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dark" id="e-new">+ new group</button><button id="e-link">share my plans instead</button></div></div>`:'';
+  const en=$('#e-new');if(en){en.onclick=()=>$('#tab-new').click();$('#e-link').onclick=()=>openMe(true)}
+  $('#legend').innerHTML=(g?`<span><i class="sw" style="background:color-mix(in srgb,var(--green) 25%,var(--card))"></i>a few free</span><span><i class="sw" style="background:var(--green)"></i>everyone free</span>`:'')+`<span><i class="sw" style="background:var(--lime);border-radius:50%"></i>ur free</span><span><i class="sw" style="background:var(--maybe);border-radius:50%"></i>ur a maybe</span><span><i class="sw" style="border:1.5px dashed var(--pink)"></i>floating idea</span><span><i class="sw" style="background:var(--grad)"></i>locked in</span><span><i class="sw" style="border:1.5px solid #7a4dff"></i>someone's own plans</span><span><i class="sw"></i><s>cancelled</s></span>`;
+  $('#taphint').textContent=mode==='mark'?'tap a day: once = free · twice = maybe · again = clear. it shows in all ur groups.':'just looking: tap a day to see what\'s on';
+}
+
+function renderCal(){
+  $('#mtitle').textContent=view.toLocaleDateString(undefined,{month:'long',year:'numeric'}).toLowerCase();
+  const start=new Date(view);start.setDate(1-view.getDay());
+  const end=new Date(view.getFullYear(),view.getMonth()+1,0);const rows=Math.ceil((view.getDay()+end.getDate())/7);
+  const grp=!!curGroup(),cp=ctxPeople(),n=Math.max(cp.length,1);let h='';
+  for(let i=0;i<rows*7;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const k=key(d);
+    const{f,m:mb}=tally(k),ratio=grp?(f+mb*.4)/n:0,ps=plansOn(k),ms=st(S.me,k);
+    const cls=['day',d.getMonth()!==view.getMonth()?'out':'',k<tkey?'past':'',k===tkey?'today':'',k===sel?'sel':'',ratio>.5?'hot':'',ms==='free'?'mine':'',ms==='maybe'?'mine maybe':''].join(' ');
+    const stickers=ps.slice(0,2).map(p=>`<span class="${p.cancelled?'cx':p.kind==='locked'?'ev':p.kind==='mine'?'mn':'idea'}"${p.kind==='mine'?` style="--pc:${esc(person(p.owner).color)}"`:''}>${p.vibe&&!p.cancelled?esc(p.vibe)+' ':''}${esc(p.title)}${p.kind==='idea'&&!p.cancelled?'?':''}</span>`).join('');
+    h+=`<button class="${cls}" style="--h:${ratio.toFixed(2)}" data-k="${k}" aria-label="${esc(fmtDay(k))}${grp?`: ${f} free`:''}${ps.length?', '+ps.length+' plan'+(ps.length>1?'s':''):''}"><span class="dn">${d.getDate()}</span><span class="stk">${stickers}${grp&&(f||mb)?`<span class="cnt">${f}/${cp.length}${mb?' +'+mb+'?':''}</span>`:''}</span></button>`;
+  }
+  $('#cal').innerHTML=h;
+}
+
+function planHTML(pl){
+  const owner=person(pl.owner),r=reactsFor(pl.id),mine=(S.me.reactions||{})[pl.id]||'',isOwner=pl.owner===S.me.id,ed=canEdit(pl);
+  const locked=pl.kind==='locked',link=/^https:\/\//.test(pl.link||'')?pl.link:'';
+  const when=pl.kind==='idea'?pl.dates.map(fmtShort).join(' or '):fmtShort(pl.dates[0]);
+  const timeTxt=pl.time?fmtTime(pl.time):SLOT[pl.slot]||'';
+  const best=pl.kind==='idea'&&pl.dates.length>1&&curGroup()?` · best day: ${fmtShort(bestDate(pl)).split(',')[0]}`:'';
+  const cover=pl.image&&/^https:\/\//.test(pl.image)?`<img class="cover" src="${esc(pl.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
+  const days=Math.round((parse(pl.dates[0])-today)/864e5);
+  const cd=locked&&!pl.cancelled?(days===0?'today!':days===1?'tomorrow':days>1&&days<14?`in ${days} days`:''):'';
+  const where=pl.location?' · 📍 '+pl.location:'';
+  const ext='';
+  const tix=/^https:\/\//.test(pl.tickets||'')?`<a class="btn lime sm" href="${esc(pl.tickets)}" target="_blank" rel="noopener" style="border-color:#160b12">🎟 get tickets ↗</a>`:'';
+  const linkLabel=/partiful\.co/i.test(link)?'rsvp on partiful ↗':'event page ↗';
+  const aud=`<div class="aud">👀 ${esc(audLabel(pl))}</div>`;
+  const delBtn=isOwner?`<button type="button" class="ghost" data-del="${esc(pl.id)}" style="font-size:14px">delete</button>`:'';
+  if(pl.cancelled)return`<div class="pc cancelled">${cover}<span class="stamp">cancelled</span><span class="kind">cancelled ✕</span><b class="t">${esc(pl.title)}</b><div class="meta">${esc(when)}${timeTxt?' · '+esc(timeTxt):''} · was ${esc(isOwner?'ur':owner.name+"'s")} plan</div>${aud}<div class="acts">${ed?`<button type="button" class="sm" data-uncx="${esc(pl.id)}">it's back on</button>`:''}${delBtn}</div></div>`;
+  if(pl.kind==='mine'){const coming=r.down.filter(p=>p.id!==pl.owner);
+    return`<div class="pc mine" style="--pc:${esc(owner.color)}">${cover}<span class="kind">${pl.vibe?esc(pl.vibe)+' ':''}${isOwner?'ur own plans':esc(owner.name)+"'s plans"} · open invite</span><b class="t">${esc(pl.title)}</b><div class="meta">${esc(when)}${timeTxt?' · '+esc(timeTxt):''}${esc(where)}</div>${pl.note?`<div style="margin-top:4px">${esc(pl.note)}</div>`:''}${aud}${coming.length?`<div class="faces">${coming.slice(0,6).map(dotHTML).join('')}<span class="t2">${esc(coming.map(p=>p.name).join(', '))} wanna come</span></div>`:''}<div class="acts">${!isOwner?`<button type="button" class="dark sm" data-join="${esc(pl.id)}">🙋 i'll come</button>`:''}${tix}${link?`<a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">${esc(linkLabel)}</a>`:''}${isOwner?`<button type="button" class="ghost" data-edit="${esc(pl.id)}" style="font-size:14px">edit</button><button type="button" class="ghost" data-cx="${esc(pl.id)}" style="font-size:14px">cancel it</button>`:''}${delBtn}</div></div>`}
+  const labels=locked?{down:"🙋 going",maybe:'🤔 maybe',pass:"😢 can't"}:{down:"🔥 down",maybe:'🤔 maybe',pass:'🙅 pass'};
+  const reacts=`<div class="reacts">${['down','maybe','pass'].map(v=>`<button type="button" data-react="${esc(pl.id)}" data-v="${v}" aria-pressed="${mine===v}">${labels[v]}${r[v].length?' · '+r[v].length:''}</button>`).join('')}</div>`;
+  const ppl=[...r.down,...r.maybe];
+  const names=ppl.length?`<div class="faces">${ppl.slice(0,6).map(dotHTML).join('')}<span class="t2">${esc(r.down.slice(0,2).map(p=>p.id===S.me.id?'u':p.name).join(', '))}${r.down.length>2?` +${r.down.length-2}`:''}${r.down.length?(locked?' going':' down'):''}${r.maybe.length?`${r.down.length?' · ':''}${r.maybe.length} maybe`:''}</span></div>`:'';
+  const fx=locked&&pl.vibe?`<div class="fx" aria-hidden="true">${[8,24,41,57,72,88].map((x,i)=>`<i style="left:${x}%;animation-delay:${-i*1.3}s;animation-duration:${7+i%3}s">${esc(pl.vibe)}</i>`).join('')}</div>`:'';
+  return`<div class="pc ${locked?'locked':'floating'}">${fx}${cover}<span class="kind">${pl.vibe?esc(pl.vibe)+' ':''}${locked?'locked in ✦':'floating idea'}${cd?`<span class="count">${cd}</span>`:''}</span><b class="t">${esc(pl.title)}${locked?'':'?'}</b><div class="meta">${esc(when)}${timeTxt?' · '+esc(timeTxt):''}${esc(where)} · ${esc(isOwner?'u':owner.name)}${locked?' made it':' floated it'}${esc(best)}${esc(ext)}</div>${pl.note?`<div style="margin-top:4px">${esc(pl.note)}</div>`:''}${aud}${reacts}${names}<div class="acts">${tix}${link?`<a class="btn dark sm" href="${esc(link)}" target="_blank" rel="noopener">${esc(linkLabel)}</a>`:''}${!locked&&ed?`<button type="button" class="lime sm" data-lock="${esc(pl.id)}">lock it in</button>`:''}${ed?`<button type="button" class="ghost" data-edit="${esc(pl.id)}" style="font-size:14px">edit</button><button type="button" class="ghost" data-cx="${esc(pl.id)}" style="font-size:14px">cancel it</button>`:''}${delBtn}</div></div>`;
+}
+function bindPlans(root){
+  root.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>react(b.dataset.react,b.dataset.v));
+  root.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>joinPlan(b.dataset.join));
+  root.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>openPlan(S.plans.find(p=>p.id===b.dataset.lock),'locked'));
+  root.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='cancel for everyone? tap again';return}setCancelled(b.dataset.cx,true)});
+  root.querySelectorAll('[data-uncx]').forEach(b=>b.onclick=()=>setCancelled(b.dataset.uncx,false));
+  root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const p=S.plans.find(x=>x.id===b.dataset.edit);openPlan(p,p.kind)});
+  root.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='fr? tap again';return}
+    const id=b.dataset.del;S.plans=S.plans.filter(p=>p.id!==id);renderAll();try{await api('plans/'+id,{method:'DELETE'});toast('deleted')}catch(e){toast(e.message);sync()}});
+}
+async function savePlan(pl,extra){return api('plans',{method:'POST',body:{...pl,...extra}})}
+async function joinPlan(id){const pl=S.plans.find(p=>p.id===id);if(!pl)return;
+  S.me.reactions={...(S.me.reactions||{}),[id]:'down'};queueSave();const prev=pl.kind;pl.kind='locked';renderAll();
+  try{const saved=await savePlan(pl,{kind:'locked'});S.plans=S.plans.filter(p=>p.id!==id).concat(saved);renderAll();toast("ur in! it's a group plan now ✦");confetti()}
+  catch(e){pl.kind=prev;renderAll();toast(e.message)}}
+async function setCancelled(id,v){const pl=S.plans.find(p=>p.id===id);if(!pl)return;const prev=pl.cancelled;pl.cancelled=v;renderAll();
+  try{const saved=await savePlan(pl,{cancelled:v});S.plans=S.plans.filter(p=>p.id!==id).concat(saved);renderAll();toast(v?'marked cancelled':"it's back on ✦")}
+  catch(e){pl.cancelled=prev;renderAll();toast(e.message)}}
+
+function renderDay(){
+  const k=sel,g=curGroup(),{f,m:mb}=tally(k),past=k<tkey,order={free:0,maybe:1,'':2};
+  const mineBtns=!past?`<div class="muted" style="margin-top:8px;font-weight:700">u free?</div><div class="mystate">${['free','maybe',''].map(s=>`<button data-set="${s}" aria-pressed="${st(S.me,k)===s}">${s==='free'?"i'm free":s==='maybe'?'maybe ngl':"can't"}</button>`).join('')}</div>`:'';
+  let who='';
+  if(g){const rows=g.members.map(person).sort((a,b)=>order[st(a,k)]-order[st(b,k)]||a.name.localeCompare(b.name)).map(p=>{const s=st(p,k);
+    return`<div class="row"><span class="n">${dotHTML(p)}${esc(p.name)}${hnd(p)}${p.id===S.me.id?' <span class="muted">(u)</span>':''}</span><span class="tag ${s==='free'?'t-free':s==='maybe'?'t-maybe':'t-no'}">${s==='free'?'free':s==='maybe'?'maybe':'—'}</span></div>`}).join('');who=`<div class="who">${rows}</div>`}
+  else{const freeFolks=S.people.filter(p=>p.id!==S.me.id&&st(p,k)==='free');if(freeFolks.length)who=`<div class="faces" style="margin:12px 0">${freeFolks.slice(0,8).map(dotHTML).join('')}<span class="t2">${esc(freeFolks.slice(0,3).map(p=>p.name).join(', '))}${freeFolks.length>3?` +${freeFolks.length-3}`:''} free too</span></div>`}
+  const summary=g?(f===g.members.length&&f>1?'EVERYONE is free. this is a sign.':`${f} of ${g.members.length} free${mb?`, ${mb} maybe`:''}`):(st(S.me,k)==='free'?"ur free":st(S.me,k)==='maybe'?"ur a maybe":"");
+  $('#daycard').innerHTML=`<h2>${esc(fmtDay(k))}</h2>${summary?`<div class="muted" style="font-weight:600">${esc(summary)}</div>`:''}${mineBtns}${who}${plansOn(k).map(planHTML).join('')}${!past?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">${g?`<button class="pinkbtn sm" data-new="idea">float an idea</button><button class="lime sm" data-new="locked" style="border-color:var(--ink)">lock in plans</button>`:''}<button class="sm" data-new="mine">+ my plans</button></div>`:''}`;
+  $('#daycard').querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>setMine(k,b.dataset.set));
+  $('#daycard').querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>openPlan(null,b.dataset.new,k));
+  bindPlans($('#daycard'));
+}
+
+function renderSide(){
+  const g=curGroup();
+  if(g){const n=g.members.length,list=[];
+    for(let i=0;i<60;i++){const d=new Date(today);d.setDate(d.getDate()+i);const k=key(d),{f,m:mb}=tally(k);if(f)list.push({k,f,mb})}
+    list.sort((a,b)=>b.f-a.f||b.mb-a.mb||a.k.localeCompare(b.k));
+    $('#best').innerHTML=list.slice(0,5).map(x=>`<li data-k="${x.k}"><span style="white-space:nowrap">${esc(fmtShort(x.k))}</span><span class="bar"><i style="width:${(x.f/n*100).toFixed(0)}%"></i></span><span class="cnt">${x.f}/${n}</span></li>`).join('')||'<li class="muted" style="cursor:default">once ppl mark days the best ones show up here.</li>';
+    $('#best').querySelectorAll('[data-k]').forEach(li=>li.onclick=()=>pick(li.dataset.k,true))}
+  const up=ctxPlans().filter(isUpcoming),live=up.filter(p=>!p.cancelled),cxd=up.filter(p=>p.cancelled).sort((a,b)=>a.dates[0].localeCompare(b.dates[0]));
+  const locked=live.filter(p=>p.kind==='locked').sort((a,b)=>(a.dates[0]+(a.time||'')).localeCompare(b.dates[0]+(b.time||'')));
+  const ideas=live.filter(p=>p.kind==='idea').sort((a,b)=>reactsFor(b.id).down.length-reactsFor(a.id).down.length||a.dates[0].localeCompare(b.dates[0]));
+  const solo=live.filter(p=>p.kind==='mine').sort((a,b)=>a.dates[0].localeCompare(b.dates[0]));
+  $('#planlist').innerHTML=(locked.length?`<h3>locked in</h3>${locked.map(planHTML).join('')}`:'')+(ideas.length?`<h3 style="margin-top:22px">still floating</h3>${ideas.map(planHTML).join('')}`:'')+(solo.length?`<h3 style="margin-top:22px">what everyone's up to</h3><p class="muted" style="margin:0">tap "i'll come" and it becomes a group plan.</p>${solo.map(planHTML).join('')}`:'')+(cxd.length?`<h3 style="margin-top:22px">cancelled</h3>${cxd.map(planHTML).join('')}`:'')||`<p class="muted" style="margin:10px 0 0">${g?"no plans yet. float a loose idea from the group chat, even if nobody's committed.":"nothing yet. add ur own plans, or open a group to float ideas."}</p>`;
+  bindPlans($('#planlist'));
+  $('#m-idea').hidden=!g;
+}
+function renderAll(){if(!S.me)return;renderTabs();renderHero();renderCal();renderDay();renderSide()}
+function pick(k,jump){sel=k;if(jump){const d=parse(k);view=new Date(d.getFullYear(),d.getMonth(),1)}renderCal();renderDay()}
+
+/* my own doc: free days + reactions */
+function queueSave(){dirty=true;clearTimeout(saveT);saveT=setTimeout(saveMe,500)}
+async function saveMe(){if(saving){queueSave();return}saving=true;const snap=JSON.stringify([S.me.days,S.me.reactions]);
+  try{await api('me',{method:'POST',body:{days:S.me.days,reactions:S.me.reactions}});if(JSON.stringify([S.me.days,S.me.reactions])===snap)dirty=false}catch{toast("didn't save, retrying…");setTimeout(queueSave,3000)}finally{saving=false}}
+function setMine(k,s){if(k<tkey)return;S.me.days={...(S.me.days||{})};if(s)S.me.days[k]=s;else delete S.me.days[k];if(P[S.me.id])P[S.me.id].days=S.me.days;queueSave();renderCal();renderDay();renderSide()}
+function react(id,v){S.me.reactions={...(S.me.reactions||{})};if(S.me.reactions[id]===v)delete S.me.reactions[id];else S.me.reactions[id]=v;queueSave();renderDay();renderSide()}
+$('#cal').onclick=e=>{const b=e.target.closest('.day');if(!b)return;const k=b.dataset.k;
+  if(mode==='mark'&&k>=tkey){const cur=st(S.me,k);sel=k;setMine(k,cur===''?'free':cur==='free'?'maybe':'')}else pick(k,false)};
+$('#prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);renderCal()};
+$('#next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);renderCal()};
+const setMode=v=>{mode=v;$('#m-mark').setAttribute('aria-pressed',v==='mark');$('#m-look').setAttribute('aria-pressed',v==='look');renderHero()};
+$('#m-mark').onclick=()=>setMode('mark');$('#m-look').onclick=()=>setMode('look');
+$('#dows').innerHTML=['sun','mon','tue','wed','thu','fri','sat'].map(d=>`<div class="dow">${d}</div>`).join('');
+
+/* ---------------- plan form ---------------- */
+const pd=$('#pdlg');let editing=null,kind='idea',vibe='',unf={image:'',location:''},unfT=null,lastUnf='',aud={groups:[],people:[],friends:false},pickPpl=false;
+const KHINT={idea:"not decided yet. add a few possible days and let people react.",locked:"it's happening. pick the day.",mine:"stuff ur doing anyway. whoever can see it can tap \"i'll come\", and then it turns into a group plan."};
+function setKind(v){kind=v;pd.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===v));$('#k-hint').textContent=KHINT[v];
+  $('#p-head').textContent=v==='mine'?(editing?'edit ur plans':'add ur own plans'):editing?(v==='locked'?'lock it in':'edit the idea'):(v==='locked'?'lock in plans':'float an idea');
+  $('#p-save').textContent=v==='locked'?"it's happening":v==='mine'?'share it':'float it';
+  $('#p-dates-label').innerHTML=v==='idea'?'which day(s)? <span class="hint">add a few options if it\'s not decided</span>':'which day';
+  const inputs=[...$('#p-dates').querySelectorAll('input')];if(v!=='idea'&&inputs.length>1)setDates([inputs[0].value]);
+  $('#p-adddate').hidden=v!=='idea'}
+pd.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>setKind(b.dataset.kind));
+function setDates(ds){$('#p-dates').innerHTML=ds.map((d,i)=>`<div class="dateopt"><input type="date" required min="${tkey}" value="${esc(d)}" aria-label="Day option ${i+1}">${ds.length>1?`<button type="button" class="ghost" data-rm="${i}" aria-label="Remove this day">✕</button>`:''}</div>`).join('');
+  $('#p-dates').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const v=[...$('#p-dates').querySelectorAll('input')].map(i=>i.value);v.splice(+b.dataset.rm,1);setDates(v)})}
+$('#p-adddate').onclick=()=>{const v=[...$('#p-dates').querySelectorAll('input')].map(i=>i.value);if(v.length<7){const last=v[v.length-1]?parse(v[v.length-1]):new Date(today);last.setDate(last.getDate()+1);v.push(key(last));setDates(v)}};
+function renderVibes(){$('#p-vibes').innerHTML=VIBES.map(v=>`<button type="button" data-vibe="${v}" aria-pressed="${vibe===v}" aria-label="${v?'vibe '+v:'no vibe'}">${v||'∅'}</button>`).join('');$('#p-vibes').querySelectorAll('[data-vibe]').forEach(b=>b.onclick=()=>{vibe=b.dataset.vibe;renderVibes()})}
+// who can see it
+const knownPeople=()=>{const ids=new Set(S.friends);S.groups.forEach(g=>g.members.forEach(m=>ids.add(m)));ids.delete(S.me.id);return [...ids].map(person).sort((a,b)=>a.name.localeCompare(b.name))};
+function renderAud(){
+  $('#aud-groups').innerHTML=S.groups.map(g=>`<button type="button" class="pill" data-ag="${esc(g.id)}" aria-pressed="${aud.groups.includes(g.id)}"><span class="ic">${gIcon(g)}</span>${esc(g.name)}</button>`).join('');
+  $('#aud-groups').querySelectorAll('[data-ag]').forEach(b=>b.onclick=()=>{const id=b.dataset.ag;aud.groups=aud.groups.includes(id)?aud.groups.filter(x=>x!==id):[...aud.groups,id];renderAud()});
+  $('#aud-friends').setAttribute('aria-pressed',aud.friends);$('#aud-friends').hidden=!S.friends.length&&!aud.friends;
+  $('#aud-pickppl').setAttribute('aria-pressed',pickPpl||aud.people.length>0);
+  const kp=knownPeople();$('#aud-pickppl').hidden=!kp.length;
+  $('#aud-people').hidden=!(pickPpl||aud.people.length);
+  $('#aud-people').innerHTML=kp.map(p=>`<button type="button" class="pill" data-ap="${esc(p.id)}" aria-pressed="${aud.people.includes(p.id)}"><span class="ic">${dotHTML(p).replace('class="dot"','class="dot" style="width:24px;height:24px;font-size:11px"')}</span>${esc(p.name)}${p.handle?' <span class="handle">@'+esc(p.handle)+'</span>':''}</button>`).join('');
+  $('#aud-people').querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{const id=b.dataset.ap;aud.people=aud.people.includes(id)?aud.people.filter(x=>x!==id):[...aud.people,id];renderAud()});
+  const bits=[...aud.groups.map(g=>G[g]?.name).filter(Boolean)];if(aud.friends)bits.push(`ur ${S.friends.length} friend${S.friends.length===1?'':'s'}`);aud.people.forEach(u=>bits.push(person(u).name));
+  $('#aud-summary').textContent=bits.length?'visible to: '+bits.join(', '):'only u can see this right now. pick who to share it with.';
+}
+$('#aud-friends').onclick=()=>{aud.friends=!aud.friends;renderAud()};
+$('#aud-pickppl').onclick=()=>{pickPpl=!pickPpl;renderAud()};
+function showPreview(d,msg){const pv=$('#p-preview');if(!d&&!msg){pv.hidden=true;return}pv.hidden=false;if(msg){pv.className='preview noimg';pv.textContent=msg;return}
+  pv.className='preview'+(d.image?'':' noimg');pv.innerHTML=`${d.image?`<img src="${esc(d.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>${esc(d.title)}</b><br>${esc([d.date?fmtShort(d.date):'',d.time?fmtTime(d.time):'',d.location].filter(Boolean).join(' · '))}${d.cancelled?'<br><b style="color:var(--bad)">this event says it\'s cancelled</b>':''}<br><span class="muted">filled in from ${esc(d.site)} ✦ check it looks right</span></div>`}
+function isoParts(iso){if(!iso)return{};if(/^\d{4}-\d{2}-\d{2}$/.test(iso))return{date:iso};const t=new Date(iso);if(isNaN(+t))return{};return{date:key(t),time:pad(t.getHours())+':'+pad(t.getMinutes())}}
+async function tryUnfurl(){const url=$('#p-link').value.trim();if(!/^https:\/\/[^\s]+\.[^\s]+/i.test(url)||url===lastUnf)return;lastUnf=url;showPreview(null,'reading the page…');
+  try{const d=await api('unfurl',{method:'POST',body:{url}});if($('#p-link').value.trim()!==url)return;
+    Object.assign(d,isoParts(d.start));
+    if(d.title&&(!$('#p-title').value.trim()||$('#p-title').dataset.auto==='1')){$('#p-title').value=d.title;$('#p-title').dataset.auto='1'}
+    if(kind==='idea')setKind('locked');
+    if(d.date){if(d.date<tkey)toast('heads up: that date already passed');else setDates([d.date])}
+    if(d.time)$('#p-time').value=d.time;
+    if(d.tickets&&!$('#p-tickets').value.trim())$('#p-tickets').value=url;
+    unf={image:d.image||'',location:d.location||''};showPreview(d);
+  }catch(err){showPreview(null,err.message||"couldn't read that link, fill it in by hand")}}
+$('#p-link').addEventListener('input',()=>{clearTimeout(unfT);unfT=setTimeout(tryUnfurl,450)});
+$('#p-link').addEventListener('paste',()=>{clearTimeout(unfT);unfT=setTimeout(tryUnfurl,50)});
+$('#p-title').addEventListener('input',e=>{e.target.dataset.auto='0'});
+function openPlan(pl,k,day){
+  editing=pl||null;$('#pform').reset();$('#p-err').hidden=true;
+  const d=day||(sel>=tkey?sel:tkey);
+  setDates(pl?(pl.dates.filter(x=>x>=tkey).length?pl.dates.filter(x=>x>=tkey):[tkey]):[d]);
+  $('#p-title').value=pl?pl.title:'';$('#p-title').dataset.auto='0';$('#p-slot').value=pl?pl.slot:'';$('#p-time').value=pl?pl.time:'';$('#p-link').value=pl?pl.link:'';$('#p-note').value=pl?pl.note:'';
+  vibe=pl?.vibe||'';renderVibes();unf={image:pl?.image||'',location:pl?.location||''};$('#p-tickets').value=pl?.tickets||'';lastUnf=pl?.link||'';showPreview(null);
+  const g=curGroup();
+  aud=pl?{groups:[...(pl.audience?.groups||[])],people:[...(pl.audience?.people||[])],friends:!!pl.audience?.friends}:g?{groups:[g.id],people:[],friends:false}:{groups:S.groups.map(x=>x.id),people:[],friends:S.friends.length>0};
+  pickPpl=false;$('#p-audwrap').hidden=!!(pl&&pl.owner!==S.me.id);renderAud();
+  setKind(k||'idea');pd.showModal();$('#p-title').focus();
+}
+$('#newplan').onclick=()=>openPlan(null,curGroup()?'idea':'mine');
+$('#m-idea').onclick=()=>openPlan(null,'idea');$('#m-mine').onclick=()=>openPlan(null,'mine');
+$('#p-cancel').onclick=()=>pd.close();
+$('#pform').onsubmit=async e=>{e.preventDefault();const er=$('#p-err');er.hidden=true;
+  const dates=[...new Set([...$('#p-dates').querySelectorAll('input')].map(i=>i.value).filter(Boolean))].sort();const link=$('#p-link').value.trim();
+  if(!dates.length){er.textContent='pick a day';er.hidden=false;return}
+  if(link&&!/^https:\/\//i.test(link)){er.textContent='links have to start with https:// (copy them straight from the site)';er.hidden=false;return}
+  const tickets=$('#p-tickets').value.trim();if(tickets&&!/^https:\/\//i.test(tickets)){er.textContent='ticket link has to start with https://';er.hidden=false;return}
+  const isOwner=!editing||editing.owner===S.me.id;
+  if(isOwner&&!aud.groups.length&&!aud.people.length&&!aud.friends&&kind!=='mine'){er.textContent='pick who this is for: a group, ur friends, or specific people';er.hidden=false;return}
+  const plan={...(editing||{}),id:editing?editing.id:rid(),kind,title:$('#p-title').value.trim(),dates:kind==='idea'?dates:dates.slice(0,1),slot:$('#p-slot').value,time:$('#p-time').value,link,note:$('#p-note').value.trim(),vibe,image:link?unf.image:'',location:unf.location,tickets,audience:aud,cancelled:editing?editing.cancelled:false};
+  const nowLocked=kind==='locked'&&(!editing||editing.kind!=='locked');
+  const btn=$('#p-save');btn.disabled=true;
+  try{const saved=await savePlan(plan);S.plans=S.plans.filter(p=>p.id!==saved.id).concat(saved);
+    if(!editing){S.me.reactions={...(S.me.reactions||{}),[saved.id]:'down'};queueSave()}
+    pd.close();pick(saved.dates[0],true);renderSide();toast(kind==='locked'?'locked in ✦':kind==='mine'?(saved.audience.groups.length||saved.audience.people.length||saved.audience.friends?'shared ✦':'saved, only u can see it'):'idea floated');if(nowLocked)confetti()}
+  catch(err){er.textContent=err.message;er.hidden=false}finally{btn.disabled=false}};
+
+/* ---------------- groups ---------------- */
+$('#ng-cancel').onclick=()=>$('#ngdlg').close();
+$('#ngform').onsubmit=async e=>{e.preventDefault();try{const r=await api('groups',{method:'POST',body:{name:$('#ng-name').value.trim(),emoji:$('#ng-emoji').value.trim()}});$('#ngdlg').close();await sync();go(r.id);toast('group made ✦ now invite the chat');openGroupSettings(true)}catch(err){$('#ng-err').textContent=err.message;$('#ng-err').hidden=false}};
+const gs=$('#gsdlg');let newPhoto=null,dropPhoto=false;
+async function toJpeg(file){const bmp=await createImageBitmap(file);const s=Math.min(bmp.width,bmp.height),c=document.createElement('canvas');c.width=c.height=512;c.getContext('2d').drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,512,512);let q=.86,out=c.toDataURL('image/jpeg',q);while(out.length>500000&&q>.4){q-=.12;out=c.toDataURL('image/jpeg',q)}return out}
+function photoPrev(){const g=curGroup();const src=newPhoto||(dropPhoto||!g?.photoV?'':'/api/g/'+g.id+'/photo?v='+g.photoV);$('#gs-photo-prev').innerHTML=src?`<img src="${esc(src)}" alt="group photo">`:'<span class="ph-empty">📷</span>';$('#gs-photo-rm').hidden=!src}
+$('#gs-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{newPhoto=await toJpeg(f);dropPhoto=false;photoPrev()}catch{toast("couldn't read that photo, try another")}e.target.value=''};
+$('#gs-photo-rm').onclick=()=>{newPhoto=null;dropPhoto=true;photoPrev()};
+async function openGroupSettings(focusInvite){const g=curGroup();if(!g)return;$('#gs-err').hidden=true;newPhoto=null;dropPhoto=false;
+  $('#gs-name').value=g.name;$('#gs-emoji').value=g.emoji||'';photoPrev();
+  const admin=g.admins.includes(S.me.id);$('#gs-reset').hidden=!admin;$('#gs-savedsect').hidden=!admin;if(admin)loadSaved();
+  $('#gs-members').innerHTML=g.members.map(m=>{const p=person(m);return`<div class="row"><span class="n">${dotHTML(p)}${esc(p.name)}${hnd(p)}${m===S.me.id?' <span class="muted">(u)</span>':''}${g.admins.includes(m)?' <span class="muted">· made the group</span>':''}</span>${admin&&m!==S.me.id?`<button type="button" class="ghost" data-kick="${esc(m)}" style="font-size:13px">remove</button>`:''}</div>`}).join('');
+  $('#gs-members').querySelectorAll('[data-kick]').forEach(b=>b.onclick=async()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='sure? tap again';return}try{await api('g/'+g.id+'/leave',{method:'POST',body:{uid:b.dataset.kick}});await sync();openGroupSettings()}catch(e){toast(e.message)}});
+  $('#gs-link').textContent='…';gs.showModal();
+  try{const r=await api('g/'+g.id+'/invite',{method:'POST',body:{}});$('#gs-link').textContent=r.url}catch{$('#gs-link').textContent="couldn't load the link"}
+  if(focusInvite)$('#gs-copy').focus()}
+$('#gs-x').onclick=()=>gs.close();
+async function loadSaved(){const g=curGroup();if(!g)return;const box=$('#gs-saved');
+  try{const r=await api('g/'+g.id+'/reserved');
+    box.innerHTML=r.saved.length?r.saved.map(x=>x.claimed?`<div class="row"><span class="n">✅ <b>@${esc(x.handle)}</b> <span class="muted">joined as ${esc(person(x.uid).name)}</span></span></div>`:
+      `<div class="row"><span class="n">⏳ <b>@${esc(x.handle)}</b> <span class="muted">waiting</span></span><span style="display:flex;gap:4px"><button type="button" class="sm" data-sv-copy="${esc(x.url)}" data-sv-h="${esc(x.handle)}">copy their link</button><button type="button" class="ghost" data-sv-rm="${esc(x.handle)}" aria-label="Remove saved name" style="font-size:13px">✕</button></span></div>`).join(''):'<p class="muted" style="margin:0">no saved names yet.</p>';
+    box.querySelectorAll('[data-sv-copy]').forEach(b=>b.onclick=()=>copyText(`hey! i saved @${b.dataset.svH} for u on outthegc, our group's calendar 👉 ${b.dataset.svCopy}`,'link copied. text it to them'));
+    box.querySelectorAll('[data-sv-rm]').forEach(b=>b.onclick=async()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='sure?';return}await api('g/'+g.id+'/unreserve/'+encodeURIComponent(b.dataset.svRm),{method:'POST',body:{}});loadSaved()});
+  }catch(e){box.innerHTML=`<p class="err">${esc(e.message)}</p>`}}
+$('#gs-save-go').onclick=async()=>{const g=curGroup(),v=$('#gs-save-in').value;if(!v.trim())return;
+  try{const r=await api('g/'+g.id+'/reserve',{method:'POST',body:{handles:v}});const bad=r.results.filter(x=>x.error);
+    $('#gs-save-in').value=bad.map(x=>'@'+x.handle).join(' ');toast(bad.length?bad.map(x=>`@${x.handle}: ${x.error}`).join(' · '):`saved ${r.results.length} name${r.results.length===1?'':'s'} ✦ copy each link and text it to them`);loadSaved()}catch(e){toast(e.message)}};
+async function copyText(t,msg){if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(t);toast(msg)}catch{prompt('copy this:',t)}}
+$('#gs-copy').onclick=()=>{const g=curGroup();copyText(`join ${(g.emoji?g.emoji+' ':'')+g.name} on outthegc 👉 ${$('#gs-link').textContent}`,'invite copied, drop it in the gc')};
+$('#gs-reset').onclick=async()=>{const b=$('#gs-reset');if(!b.dataset.armed){b.dataset.armed=1;b.textContent='old link stops working. tap again';return}delete b.dataset.armed;b.textContent='make a new link (turns the old one off)';try{const r=await api('g/'+curGroup().id+'/invite',{method:'POST',body:{reset:true}});$('#gs-link').textContent=r.url;toast('new link made')}catch(e){toast(e.message)}};
+$('#gsform').onsubmit=async e=>{e.preventDefault();const g=curGroup();try{
+  if(newPhoto)await api('g/'+g.id+'/photo',{method:'POST',body:{data:newPhoto}});else if(dropPhoto&&g.photoV)await api('g/'+g.id+'/photo',{method:'POST',body:{remove:true}});
+  await api('g/'+g.id+'/meta',{method:'POST',body:{name:$('#gs-name').value.trim(),emoji:$('#gs-emoji').value.trim()}});gs.close();await sync();toast('saved')}catch(err){$('#gs-err').textContent=err.message;$('#gs-err').hidden=false}};
+$('#gs-leave').onclick=async()=>{const b=$('#gs-leave');if(!b.dataset.armed){b.dataset.armed=1;b.textContent='leave for real? tap again';return}try{await api('g/'+curGroup().id+'/leave',{method:'POST',body:{}});gs.close();go('home');await sync();toast('u left the group')}catch(e){toast(e.message)}};
+
+$('#nh-handle').addEventListener('input',e=>checkHandle(e.target,$('#nh-stat')));
+$('#nh-save').onclick=async()=>{const h=normH($('#nh-handle').value);if(!h)return;try{const r=await api('me/handle',{method:'POST',body:{handle:h}});S.me.handle=r.handle;$('#needhandle').hidden=true;toast('ur @'+r.handle+' ✦')}catch(e){$('#nh-stat').textContent=e.message;$('#nh-stat').style.color='var(--bad)'}};
+/* ---------------- me ---------------- */
+const md=$('#medlg');
+async function openMe(focusLink){api('admin/status').then(r=>{$('#me-owner').hidden=!r.you}).catch(()=>{});$('#me-head').textContent=S.me.name+(S.me.handle?'  @'+S.me.handle:'');$('#me-name').value=S.me.name;$('#me-devout').hidden=true;
+  $('#me-friends').innerHTML=S.friends.length?S.friends.map(f=>{const p=person(f);return`<div class="row"><span class="n">${dotHTML(p)}${esc(p.name)}${hnd(p)}</span><button class="ghost" data-unf="${esc(f)}" style="font-size:13px">remove</button></div>`}).join(''):'<p class="muted" style="margin:0">no friends connected yet. send someone ur link.</p>';
+  $('#me-friends').querySelectorAll('[data-unf]').forEach(b=>b.onclick=async()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='sure? tap again';return}await api('friends/'+b.dataset.unf+'/remove',{method:'POST',body:{}});await sync();openMe()});
+  const cached=store.get('pu-mylink');$('#me-link').textContent=cached||'tap copy to make ur link';md.showModal();
+  if(focusLink&&!cached)await makeLink(false)}
+async function makeLink(fresh){const r=await api('me/link',{method:'POST',body:{}});store.set('pu-mylink',r.url);$('#me-link').textContent=r.url;if(fresh)toast('new link made. the old one stopped working.')}
+$('#mechip').onclick=()=>openMe(false);$('#me-x').onclick=()=>md.close();
+$('#me-copy').onclick=async()=>{if(!store.get('pu-mylink'))await makeLink(false);copyText(`see what i'm up to on outthegc 👉 ${store.get('pu-mylink')}`,'link copied')};
+$('#me-newlink').onclick=()=>makeLink(true);
+$('#me-savename').onclick=async()=>{const n=$('#me-name').value.trim();if(!n)return;await api('me',{method:'POST',body:{name:n}});await sync();toast('saved')};
+$('#me-devcode').onclick=async()=>{try{const r=await api('auth/device-code',{method:'POST',body:{}});const o=$('#me-devout');o.hidden=false;o.innerHTML=`on ur other device, open <b>${esc(location.host)}</b>, tap <b>have a code from ur other device?</b> and type <b style="font-size:20px;letter-spacing:.1em">${esc(r.code)}</b><br><span class="hint">works for 10 minutes.</span>`}catch(e){toast(e.message)}};
+$('#me-newrec').onclick=async()=>{const b=$('#me-newrec');if(!b.dataset.armed){b.dataset.armed=1;b.textContent='old one stops working. tap again';return}delete b.dataset.armed;b.textContent='make a new recovery code';try{const r=await api('me/recovery',{method:'POST',body:{}});md.close();showRecovery(r.recovery)}catch(e){toast(e.message)}};
+$('#me-out').onclick=async()=>{try{await api('auth/logout',{method:'POST',body:{}})}catch{}TOKEN='';store.set('pu-token',null);store.set('pu-mylink',null);location.href='/'};
+
+/* ---------------- get the app ---------------- */
+const ad=$('#appdlg');let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+function pushState(){const sup='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,iosNeeds=isIOS&&!isStandalone();
+  $('#push-ios-first').hidden=!iosNeeds;$('#push-unsupported').hidden=sup||iosNeeds;$('#push-ui').hidden=!sup||iosNeeds;
+  const on=store.get('pu-push')==='1';$('#push-level').value=S.me.push==='locked'?'locked':'all';$('#push-on').textContent=on?'update':'turn on notifications';$('#push-off').hidden=!on;
+  $('#push-state').textContent=on?'on ✦':(sup&&Notification.permission==='denied'?'blocked in ur settings':'')}
+async function openApp(){const sa=isStandalone();$('#inst-done').hidden=!sa;$('#inst-ios').hidden=sa||!isIOS;$('#inst-android').hidden=sa||isIOS||!deferredInstall;$('#inst-other').hidden=sa||isIOS||!!deferredInstall;
+  pushState();ad.showModal();
+  try{let u=store.get('pu-feed');if(!u){u=(await api('me/feed',{method:'POST',body:{}})).url;store.set('pu-feed',u)}const wc=u.replace(/^https?:/,'webcal:');$('#cal-apple').href=wc;$('#cal-google').href='https://calendar.google.com/calendar/r?cid='+encodeURIComponent(wc);$('#cal-copy').dataset.url=u}catch{}}
+$('#app-x').onclick=()=>ad.close();
+$('#inst-btn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();const r=await deferredInstall.userChoice;deferredInstall=null;$('#inst-android').hidden=true;if(r.outcome==='accepted')toast('outthegc is on ur home screen ✦')};
+$('#cal-copy').onclick=()=>{const u=$('#cal-copy').dataset.url;if(u)copyText(u,'calendar link copied')};
+$('#push-on').onclick=async()=>{const btn=$('#push-on');btn.disabled=true;
+  try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast(perm==='denied'?'notifications are blocked in ur settings':'no worries, maybe later');pushState();return}
+    const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+    if(!sub){const {key:k}=await api('pushkey');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k)})}
+    await api('push/sub',{method:'POST',body:{sub:sub.toJSON()}});const level=$('#push-level').value;await api('me',{method:'POST',body:{push:level}});S.me.push=level;
+    store.set('pu-push','1');toast('notifications on ✦');pushState()}catch(e){toast("couldn't turn on notifications")}finally{btn.disabled=false}};
+$('#push-off').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await api('push/unsub',{method:'POST',body:{endpoint:sub.endpoint}})}catch{}store.set('pu-push',null);toast('notifications off');pushState()};
+
+/* ---------------- start ---------------- */
+let started=false,timer=null;
+async function startApp(){
+  if(started)return;started=true;$('#out').hidden=true;$('#app').hidden=false;
+  if(ctx!=='home')$('#manifest').href='/api/manifest/'+ctx;
+  await sync();
+  if(pendingRecovery){showRecovery(pendingRecovery);pendingRecovery=''}
+  if(!timer){timer=setInterval(()=>{if(started&&!document.hidden&&!document.querySelector('dialog[open]'))sync()},12000);
+    document.addEventListener('visibilitychange',()=>{if(started&&!document.hidden)sync()})}
+}
+(async()=>{
+  if(TOKEN){
+    // already signed in: finish a join link if that's what brought them here
+    try{if(gMatch&&inviteCode){await api('g/'+gMatch[1]+'/join',{method:'POST',body:{code:inviteCode}});history.replaceState(null,'','/g/'+gMatch[1]);toast("ur in ✦")}
+        if(uMatch&&inviteCode){await api('u/'+uMatch[1]+'/connect',{method:'POST',body:{code:inviteCode}});history.replaceState(null,'','/');ctx='home';toast("connected ✦")}
+        if(cMatch&&inviteCode){const r=await api('c/'+cMatch[1]+'/claim',{method:'POST',body:{code:inviteCode}});ctx=r.gid||'home';history.replaceState(null,'',r.gid?'/g/'+r.gid:'/');toast(r.handle===cMatch[1]?'ur @'+r.handle+' now ✦':"ur in ✦ (u kept ur @"+r.handle+')')}}
+    catch(e){if(e.status===401){TOKEN='';store.set('pu-token',null);showOut();return}toast(e.message)}
+    if((uMatch||cMatch)&&!inviteCode)ctx='home';
+    store.set('pu-had','1');
+    startApp();
+  }else showOut();
+})();
+}
+</script>
+</body>
+</html>
