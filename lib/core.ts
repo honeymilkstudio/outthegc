@@ -359,7 +359,8 @@ async function deleteUser(uid: string) {
 
 
 /* ---------------- other ways in: google + email codes ---------------- */
-const GOOGLE_ID = () => process.env.GOOGLE_CLIENT_ID || "";
+// public by design (google shows it in every sign-in button); env can override
+const GOOGLE_ID = () => process.env.GOOGLE_CLIENT_ID || "724987703181-kb8da0moqtese3b166ijif4sbqjmt1m5.apps.googleusercontent.com";
 // email codes go out through resend (needs ur own domain) or a gmail account with an app password
 const GMAIL_USER = () => (process.env.GMAIL_USER || "").trim();
 const GMAIL_PASS = () => (process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");

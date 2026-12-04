@@ -2,13 +2,44 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "/api/index?__p=:path*" },
-    { "source": "/g/:p*", "destination": "/index.html" },
-    { "source": "/u/:p*", "destination": "/index.html" },
-    { "source": "/c/:p*", "destination": "/index.html" },
-    { "source": "/admin", "destination": "/admin.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index?__p=:path*"
+    },
+    {
+      "source": "/g/:p*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/u/:p*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/c/:p*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    }
   ],
   "headers": [
-    { "source": "/sw.js", "headers": [{ "key": "cache-control", "value": "no-cache" }] }
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "cache-control",
+          "value": "no-cache"
+        }
+      ]
+    }
   ]
 }
