@@ -461,6 +461,46 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
 @media(max-width:600px){.cal{gap:4px}.day{border-radius:11px;padding:4px 5px;aspect-ratio:auto;min-height:62px}.ev,.idea,.cx,.mn{font-size:0;height:6px;padding:0}.cnt{font-size:10.5px}.dn{font-size:15px}.two{grid-template-columns:1fr}.day.mine::after{top:4px;right:4px;width:9px;height:9px}.band .deco{display:none}.stack .floatchip{display:none}
   .bottombar.sticky{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);justify-content:center}}
 @media(prefers-reduced-motion:reduce){.day,button{transition:none}.day:hover{transform:none}.fx,.confetti{display:none}}
+
+/* ===== redesign test: dark plum + side nav ===== */
+body:has(#app:not([hidden])){color-scheme:dark;--bg:#140f1c;--ink:#f3eef8;--soft:#a99bbd;--card:#1d1627;--line:#2e2440;--plum:#0e0a14;--lime:#d4ff5a;--limeInk:#140f1c;--purple:#b77cff;--maybe:#3a2440}
+body:has(#app:not([hidden])) .band{background:radial-gradient(60% 140% at 85% 0%,rgba(150,80,220,.5),transparent 70%),radial-gradient(40% 110% at 5% 0%,rgba(212,255,90,.10),transparent 70%),var(--bg)}
+body:has(#app:not([hidden])) .tab:not(.on){background:#221a2e;border-color:#2e2440}
+body:has(#app:not([hidden])) .tab .ic{background:#2e2440}
+.rail{display:none}
+.rico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#9c8fb2;background:transparent;border:0;padding:0;min-height:0;position:relative;text-decoration:none;font-size:20px;flex:none;cursor:pointer}
+.rico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rico:hover{background:#221a2e;color:#f3eef8;transform:none}
+.rico.on{background:#2a2038;color:var(--lime);box-shadow:inset 3px 0 0 var(--lime)}
+.rico.grp{overflow:hidden;border-radius:16px;background:#221a2e}
+.rico.grp img{width:100%;height:100%;object-fit:cover}
+.rico.grp.on{box-shadow:0 0 0 2px var(--lime)}
+.rico.add{background:var(--purple);color:#140f1c}
+.rico.add:hover{background:#c79bff;color:#140f1c}
+.rico.newg{border:1.5px dashed #3a2e4c;font-size:18px}
+.rico .tip{position:absolute;left:58px;top:50%;transform:translateY(-50%);background:#f3eef8;color:#140f1c;font:700 12px Archivo;padding:5px 9px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;z-index:30}
+.rico:hover .tip,.rico:focus-visible .tip{opacity:1}
+.rmark{width:46px;height:46px;border-radius:14px;background:var(--lime);color:#140f1c;font:900 15px Fraunces,Georgia,serif;letter-spacing:-.03em;display:grid;place-items:center;text-decoration:none;margin-bottom:14px;flex:none}
+.rsep{width:30px;height:1px;background:#2e2440;margin:6px 0;flex:none}
+.rgroups{display:flex;flex-direction:column;align-items:center;gap:8px;overflow-y:auto;scrollbar-width:none;padding:3px 0}
+.rgroups::-webkit-scrollbar{display:none}
+.rsp{flex:1}
+.rme{width:40px;height:40px;border-radius:50%;border:0;padding:0;min-height:0;background:transparent;cursor:pointer}
+.rme .dot{width:40px!important;height:40px!important;font-size:16px}
+.tabbar{display:none}
+@media(min-width:861px){
+  .rail{display:flex;flex-direction:column;align-items:center;gap:8px;position:fixed;left:0;top:0;bottom:0;width:78px;padding:calc(18px + env(safe-area-inset-top,0px)) 0 calc(18px + env(safe-area-inset-bottom,0px));background:#0e0a14;border-right:1px solid #241c30;z-index:20}
+  #app{padding-left:78px}
+  #app .topbar,#app .tabs{display:none}
+  #app .hero{margin-top:8px}
+}
+@media(max-width:600px){
+  #mobilebar{display:none!important}
+  .tabbar{display:flex;justify-content:space-around;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(14,10,20,.94);backdrop-filter:blur(10px);border-top:1px solid #241c30;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+  .tabbar .rico.on{box-shadow:none}
+  #app main{padding-bottom:96px}
+  #app .topbar .chip{display:none}
+}
 </style>
 </head>
 <body>
@@ -707,6 +747,24 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
 
 <!-- SIGNED IN -->
 <div id="app" hidden>
+  <nav class="rail" aria-label="Main">
+    <a href="/" class="rmark" id="r-logo" aria-label="outthegc home">otgc</a>
+    <a href="/" class="rico" id="r-home" aria-label="my calendar"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span class="tip">my calendar</span></a>
+    <div class="rsep"></div>
+    <div class="rgroups" id="r-groups"></div>
+    <div class="rsep"></div>
+    <button class="rico add" id="r-plan" aria-label="new plan"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tip">new plan</span></button>
+    <div class="rsp"></div>
+    <button class="rico" id="r-bell" aria-label="notifications"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z M10 21h4"/></svg><span class="tip">notifications</span></button>
+    <button class="rme" id="r-me" aria-label="you"></button>
+  </nav>
+  <nav class="tabbar" aria-label="Main">
+    <a href="/" class="rico" id="t-home" aria-label="my calendar"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></a>
+    <button class="rico" id="t-groups" aria-label="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 15c3 0 6 1.5 6 5"/></svg></button>
+    <button class="rico add" id="t-plan" aria-label="new plan"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="rico" id="t-cal" aria-label="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+    <button class="rme" id="t-me" aria-label="you"></button>
+  </nav>
   <header class="band gut">
     <div class="inner">
       <div class="topbar">
@@ -1217,6 +1275,11 @@ function renderTabs(){
     `<button class="tab add" id="tab-new">+ new group</button>`;
   $('#tabs').querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go)});
   $('#tab-new').onclick=()=>{$('#ngform').reset();$('#ng-err').hidden=true;$('#ngdlg').showModal()};
+  const me=dotHTML(S.me);$('#r-me').innerHTML=me;$('#t-me').innerHTML=me;
+  $('#r-home').classList.toggle('on',ctx==='home');$('#t-home').classList.toggle('on',ctx==='home');$('#t-groups').classList.toggle('on',ctx!=='home');
+  $('#r-groups').innerHTML=S.groups.slice().sort((a,b)=>a.created-b.created).map(g=>`<a class="rico grp ${ctx===g.id?'on':''}" href="/g/${esc(g.id)}" data-go="${esc(g.id)}" aria-label="${esc(g.name)}">${gIcon(g)}<span class="tip">${esc(g.name)}</span></a>`).join('')+`<button class="rico newg" id="r-newg" aria-label="new group">+<span class="tip">new group</span></button>`;
+  $('#r-groups').querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go)});
+  $('#r-newg').onclick=()=>$('#tab-new').click();
 }
 function go(c){ctx=c;history.pushState(null,'',c==='home'?'/':'/g/'+c);sel=tkey;$('#manifest').href='/api/manifest'+(c==='home'?'':'/'+c);renderAll();scrollTo({top:0})}
 addEventListener('popstate',()=>{const m=location.pathname.match(/^\/g\/([a-f0-9]{20})/);ctx=m?m[1]:'home';renderAll()});
@@ -1508,6 +1571,12 @@ $('#me-ef').onsubmit=async e=>{e.preventDefault();const b=$('#me-e-go');b.disabl
   try{if(!meEStage){await api('me/email/start',{method:'POST',body:{email}});meEStage=1;$('#me-e-addr').readOnly=true;$('#me-e-code').hidden=false;$('#me-e-code').focus();b.textContent='confirm'}
     else{await api('me/email/verify',{method:'POST',body:{email,code:$('#me-e-code').value.trim()}});$('#me-ef').hidden=true;$('#me-e-status').textContent=email;$('#me-e-add').textContent='change';toast('email added ✦')}}
   catch(err){toast(err.message)}finally{b.disabled=false}};
+$('#r-me').onclick=$('#t-me').onclick=()=>openMe(false);
+$('#r-bell').onclick=()=>{openMe(false);setTimeout(()=>{const b=$('#push-on');b&&b.scrollIntoView({block:'center'})},150)};
+[$('#r-home'),$('#t-home'),$('#r-logo')].forEach(a=>a.onclick=e=>{e.preventDefault();go('home')});
+$('#r-plan').onclick=$('#t-plan').onclick=()=>openPlan(null,curGroup()?'idea':'mine');
+$('#t-groups').onclick=()=>{scrollTo({top:0,behavior:'smooth'});const t=$('#tabs');t&&t.animate([{transform:'scale(1.03)'},{transform:'none'}],{duration:300})};
+$('#t-cal').onclick=()=>$('#cal').scrollIntoView({behavior:'smooth',block:'start'});
 $('#mechip').onclick=()=>openMe(false);$('#me-x').onclick=()=>md.close();
 $('#me-copy').onclick=async()=>{if(!store.get('pu-mylink'))await makeLink(false);copyText(`see what i'm up to on outthegc 👉 ${store.get('pu-mylink')}`,'link copied')};
 $('#me-newlink').onclick=()=>makeLink(true);
