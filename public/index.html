@@ -464,20 +464,21 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
 
 /* ===== redesign test: dark + side nav ===== */
 /* fluz-ish touches + accessibility */
-body:has(#app:not([hidden])) .pinkbtn{color:#1a0408}
-body:has(#app:not([hidden])) #htitle{background:linear-gradient(100deg,#d9c8ff 0%,#a6e6d8 45%,#c8f25a 100%);-webkit-background-clip:text;background-clip:text}
+body.newlook:has(#app:not([hidden])) .pinkbtn{color:#1a0408}
+body.newlook:has(#app:not([hidden])) #htitle{background:linear-gradient(100deg,#d9c8ff 0%,#a6e6d8 45%,#c8f25a 100%);-webkit-background-clip:text;background-clip:text}
 .heart{position:absolute;width:64px;height:58px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
 .appdeco .gem{opacity:.95}
 :focus-visible{outline:3px solid #d4ff5a!important;outline-offset:3px!important}
 .rico:focus-visible,.rme:focus-visible{outline-offset:2px!important}
 .skip{position:fixed;left:12px;top:-60px;z-index:50;background:#d4ff5a;color:#140f1c;font-weight:800;padding:10px 16px;border-radius:999px;text-decoration:none}
 .skip:focus{top:12px}
-@media(max-width:860px){.appdeco{display:none}}
+.appdeco{display:none}.newlook .appdeco{display:block}
+@media(max-width:860px){.newlook .appdeco{display:none}}
 
-body:has(#app:not([hidden])){color-scheme:dark;--bg:#170609;--ink:#fbf2f4;--soft:#c9b2bb;--card:#24111a;--line:#3d2330;--plum:#0f0306;--lime:#d4ff5a;--limeInk:#140f1c;--purple:#b77cff;--maybe:#3a2440}
-body:has(#app:not([hidden])) .band{background:radial-gradient(55% 140% at 88% 0%,rgba(170,120,255,.38),transparent 70%),radial-gradient(35% 120% at 2% 0%,rgba(110,220,160,.14),transparent 70%),var(--bg)}
-body:has(#app:not([hidden])) .tab:not(.on){background:#2a1520;border-color:#3d2330}
-body:has(#app:not([hidden])) .tab .ic{background:#3d2330}
+body.newlook:has(#app:not([hidden])){color-scheme:dark;--bg:#170609;--ink:#fbf2f4;--soft:#c9b2bb;--card:#24111a;--line:#3d2330;--plum:#0f0306;--lime:#d4ff5a;--limeInk:#140f1c;--purple:#b77cff;--maybe:#3a2440}
+body.newlook:has(#app:not([hidden])) .band{background:radial-gradient(55% 140% at 88% 0%,rgba(170,120,255,.38),transparent 70%),radial-gradient(35% 120% at 2% 0%,rgba(110,220,160,.14),transparent 70%),var(--bg)}
+body.newlook:has(#app:not([hidden])) .tab:not(.on){background:#2a1520;border-color:#3d2330}
+body.newlook:has(#app:not([hidden])) .tab .ic{background:#3d2330}
 .rail{display:none}
 .rico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#c2a9b5;background:transparent;border:0;padding:0;min-height:0;position:relative;text-decoration:none;font-size:20px;flex:none;cursor:pointer}
 .rico svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -500,17 +501,17 @@ body:has(#app:not([hidden])) .tab .ic{background:#3d2330}
 .rme .dot{width:40px!important;height:40px!important;font-size:16px}
 .tabbar{display:none}
 @media(min-width:861px){
-  .rail{display:flex;flex-direction:column;align-items:center;gap:8px;position:fixed;left:0;top:0;bottom:0;width:78px;padding:calc(18px + env(safe-area-inset-top,0px)) 0 calc(18px + env(safe-area-inset-bottom,0px));background:#0f0306;border-right:1px solid #2c1620;z-index:20}
-  #app{padding-left:78px}
-  #app .topbar,#app .tabs{display:none}
-  #app .hero{margin-top:8px}
+  .newlook .rail{display:flex;flex-direction:column;align-items:center;gap:8px;position:fixed;left:0;top:0;bottom:0;width:78px;padding:calc(18px + env(safe-area-inset-top,0px)) 0 calc(18px + env(safe-area-inset-bottom,0px));background:#0f0306;border-right:1px solid #2c1620;z-index:20}
+  .newlook #app{padding-left:78px}
+  .newlook #app .topbar,.newlook #app .tabs{display:none}
+  .newlook #app .hero{margin-top:8px}
 }
 @media(max-width:600px){
-  #mobilebar{display:none!important}
-  .tabbar{display:flex;justify-content:space-around;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(15,3,6,.95);backdrop-filter:blur(10px);border-top:1px solid #2c1620;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
-  .tabbar .rico.on{box-shadow:none}
-  #app main{padding-bottom:96px}
-  #app .topbar .chip{display:none}
+  .newlook #mobilebar{display:none!important}
+  .newlook .tabbar{display:flex;justify-content:space-around;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(15,3,6,.95);backdrop-filter:blur(10px);border-top:1px solid #2c1620;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+  .newlook .tabbar .rico.on{box-shadow:none}
+  .newlook #app main{padding-bottom:96px}
+  .newlook #app .topbar .chip{display:none}
 }
 </style>
 </head>
@@ -756,6 +757,7 @@ body:has(#app:not([hidden])) .tab .ic{background:#3d2330}
   </div>
 </div>
 
+<script>try{const q=new URLSearchParams(location.search).get('look');if(q==='new')localStorage.setItem('otgc-look','new');if(q==='old')localStorage.removeItem('otgc-look');if(localStorage.getItem('otgc-look')==='new')document.body.classList.add('newlook')}catch(e){}</script>
 <!-- SIGNED IN -->
 <div id="app" hidden>
   <a href="#cal" class="skip">skip to the calendar</a>
