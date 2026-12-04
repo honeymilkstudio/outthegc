@@ -1010,7 +1010,7 @@ async function doRegister(name,code,recovery,handle,claim){
   if(!hasPasskeys){authErr("this browser can't do passkeys. open the link in safari (iphone) or chrome.");return false}
   const o=await api('auth/register/options',{method:'POST',body:recovery?{recovery}:code?{code}:{name,handle,claim}});
   let resp;try{resp=await SimpleWebAuthnBrowser.startRegistration({optionsJSON:o.options})}catch(e){authErr((e.name==='NotAllowedError'?"the passkey popup was closed or timed out. tap again and finish it (face id, fingerprint or passcode).":"couldn't set up a passkey on this device. if it has no screen lock, turn one on first.")+techDetail(e));return false}
-  const r=await api('auth/register/verify',{method:'POST',body:{chId:o.chId,response:resp}});TOKEN=r.token;store.set('pu-token',TOKEN);pendingRecovery=r.recovery||'';return true}
+  const r=await api('auth/register/verify',{method:'POST',body:{chId:o.chId,response:resp}});TOKEN=r.token;store.set('pu-token',TOKEN);pendingRecovery=r.recovery||'';justCreated=!code&&!recovery;return true}
 async function doLogin(){
   if(!hasPasskeys){authErr("this browser can't do passkeys. open the link in safari (iphone) or chrome.");return false}
   const o=await api('auth/login/options',{method:'POST',body:{}});
@@ -1024,7 +1024,8 @@ async function afterAuth(){
   try{
     if(gMatch&&inviteCode){await api('g/'+gMatch[1]+'/join',{method:'POST',body:{code:inviteCode}});history.replaceState(null,'','/g/'+gMatch[1]);toast("ur in ✦")}
     if(uMatch&&inviteCode){await api('u/'+uMatch[1]+'/connect',{method:'POST',body:{code:inviteCode}});history.replaceState(null,'','/');ctx='home';toast("connected ✦ u'll see what they share with u")}
-    if(cMatch&&claimGid){ctx=claimGid;history.replaceState(null,'','/g/'+claimGid);toast('ur in ✦')}
+    if(cMatch&&inviteCode&&!justCreated){const r=await api('c/'+cMatch[1]+'/claim',{method:'POST',body:{code:inviteCode}});ctx=r.gid||'home';history.replaceState(null,'',r.gid?'/g/'+r.gid:'/');toast(r.handle===cMatch[1]?'ur @'+r.handle+' now ✦':"ur in ✦ (u kept ur @"+r.handle+')')}
+    else if(cMatch&&claimGid){ctx=claimGid;history.replaceState(null,'','/g/'+claimGid);toast('ur in ✦')}
   }catch(e){toast(e.message)}
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
   startApp();
@@ -1040,7 +1041,7 @@ $('#pk-new').onclick=()=>{pendingAlt=null;showProfile('<b>new here ✦</b> pick 
 $('#prof-back').onclick=()=>{pendingAlt=null;aview('auth-new')};
 
 /* ---------------- other ways in: google + email codes ---------------- */
-let AUTHCFG={google:'',email:false},pendingAlt=null,gisP=null;
+let AUTHCFG={google:'',email:false},pendingAlt=null,gisP=null,justCreated=false;
 function loadGis(){return gisP||=new Promise((ok,no)=>{if(window.google?.accounts?.id)return ok();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>ok();sc.onerror=no;document.head.append(sc)})}
 function gisButton(el,onCred){if(!AUTHCFG.google||!el)return;loadGis().then(()=>{
   google.accounts.id.initialize({client_id:AUTHCFG.google,callback:r=>onCred(r.credential),ux_mode:'popup',auto_select:false,itp_support:true});
@@ -1052,7 +1053,7 @@ async function altResult(r,again){
     if(r.suggest&&!$('#su-name').value){$('#su-name').value=r.suggest;$('#su-name').dispatchEvent(new Event('input'))}
     showProfile('<b>new here ✦</b> pick what ur friends call u + a username.','finish signing up ✦');
     if(r.problem)authErr(r.problem);return}
-  TOKEN=r.token;store.set('pu-token',TOKEN);pendingRecovery=r.recovery||'';pendingAlt=null;await afterAuth()}
+  TOKEN=r.token;store.set('pu-token',TOKEN);pendingRecovery=r.recovery||'';pendingAlt=null;justCreated=!!r.created;await afterAuth()}
 async function onGoogleCred(credential){authErr('');try{const r=await api('auth/google',{method:'POST',body:{credential,...profileBody()}});await altResult(r,{kind:'google',credential})}catch(e){authErr(e.message)}}
 async function loadAuthCfg(){try{AUTHCFG=await api('auth/config')}catch{}
   $('#em-quick').hidden=!AUTHCFG.email;
