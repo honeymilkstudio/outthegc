@@ -385,6 +385,13 @@ export default async function handle(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const parts = url.pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean);
   const method = req.method;
+  // quick status check: is the database connected? (says yes/no only, never the connection details)
+  if (parts[0] === "health") {
+    const hasDb = !!(process.env.DATABASE_URL || process.env.POSTGRES_URL);
+    let dbOk = false, why = "";
+    if (hasDb) { try { await store().get("_health", { type: "json" }); dbOk = true; } catch (e: any) { why = String(e?.code || e?.name || "error"); } }
+    return new Response(JSON.stringify({ app: "ok", database_connected: hasDb, database_working: dbOk, problem: why || undefined }), { headers: { "content-type": "application/json" } });
+  }
   let body: any = {};
   if (method === "POST") {
     try { body = await req.json(); } catch { return bad("bad json"); }
