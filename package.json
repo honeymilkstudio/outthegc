@@ -8,6 +8,7 @@
   "dependencies": {
     "@simplewebauthn/server": "^13.3.3",
     "@vercel/functions": "^2.2.13",
+    "jose": "^5.10.0",
     "pg": "^8.13.1",
     "web-push": "^3.6.7"
   },

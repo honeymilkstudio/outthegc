@@ -234,7 +234,15 @@ input:focus,textarea:focus,select:focus{outline:2.5px solid var(--pink);outline-
 button.big,.btn.big{min-height:54px;padding:12px 26px;font-size:17px}
 .btn.white,button.white{background:#fff;color:#160b12;border-color:#fff}
 .tiny{font-size:13px;opacity:.8;margin:10px 0 0}
-.authcard .hint{color:#6d6470}.lpnav-r>*{white-space:nowrap}
+.authcard .hint{color:#6d6470}
+.alt{display:grid;gap:10px;margin-top:4px}
+.or{display:flex;align-items:center;gap:10px;color:#8a8090;font-size:13px}.or::before,.or::after{content:"";flex:1;border-top:1px solid #e4e2e8}
+.gbtn{min-height:44px;display:flex;justify-content:center}
+.altbtn{background:#fff;color:#160b12;border:1.5px solid #dadce0;border-radius:999px;min-height:44px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.altbtn:hover{background:#f6f6f8}
+.wayrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wayrow span{width:52px;color:var(--soft);font-size:14px}.wayrow b{flex:1;min-width:0;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.note-ok{background:#eafbe7;color:#14532d;border-radius:12px;padding:10px 12px;font-size:14px}
+.lpnav-r>*{white-space:nowrap}
 .herotitle .hl{font-size:.92em;line-height:1;margin-top:.12em}
 /* auth: inline on invite links, a sheet on the plain landing */
 .authcard{background:#fff;color:#160b12;border-radius:26px;padding:20px;box-shadow:0 24px 60px rgba(40,10,40,.3);margin-top:22px;display:grid;gap:12px;max-width:520px}
@@ -447,11 +455,24 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
                 <div class="hstat" id="su-hstat"></div>
                 <button class="lime" style="border-color:#160b12">continue with passkey</button>
               </form>
+              <div class="alt" id="alt-ways" hidden>
+                <div class="or"><span>or</span></div>
+                <div id="g-btn" class="gbtn" hidden></div>
+                <button class="altbtn" id="to-email" type="button" hidden><span aria-hidden="true">✉️</span> continue with email</button>
+              </div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
                 <button class="ghost" id="to-login" type="button" style="font-size:14px;padding-left:0">already on outthegc? sign in</button>
                 <button class="ghost" id="to-code" type="button" style="font-size:14px">have a code from ur other device?</button>
                 <button class="ghost" id="to-rec" type="button" style="font-size:14px;padding-left:0">lost ur phone? use ur recovery code</button>
               </div>
+            </div>
+            <div id="auth-email" hidden>
+              <form id="emailf" style="display:grid;gap:10px">
+                <label for="em-addr">ur email<input id="em-addr" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="u@email.com" required></label>
+                <label for="em-code" id="em-codewrap" hidden>6-digit code <span class="hint" id="em-sent">we just emailed it to u. check spam if it's not there.</span><input id="em-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456"></label>
+                <button class="lime" style="border-color:#160b12" id="em-go">email me a code</button>
+              </form>
+              <div style="display:flex;gap:4px;flex-wrap:wrap"><button class="ghost" id="em-back" type="button" style="font-size:14px;padding-left:0">← back</button><button class="ghost" id="em-resend" type="button" style="font-size:14px" hidden>send a new code</button></div>
             </div>
             <div id="auth-code" hidden>
               <form id="codef" style="display:grid;gap:10px">
@@ -808,6 +829,17 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
       <button class="sm" id="me-devcode" style="justify-self:start">make a sign-in code</button>
       <div id="me-devout" class="infobox" hidden></div>
     </div>
+    <div class="sect" id="me-ways" hidden>
+      <h3>backup ways to sign in</h3>
+      <p class="muted" style="margin:0">if ur passkey ever acts up, or u get a new phone, these get u back in.</p>
+      <div class="wayrow" id="me-g-row" hidden><span>google</span><b id="me-g-status">not connected</b><div id="me-g-btn"></div></div>
+      <div class="wayrow" id="me-e-row" hidden><span>email</span><b id="me-e-status">not added</b><button class="sm" id="me-e-add" type="button">add email</button></div>
+      <form id="me-ef" class="join" hidden style="display:grid;gap:8px">
+        <input id="me-e-addr" type="email" autocomplete="email" placeholder="u@email.com" aria-label="Your email">
+        <input id="me-e-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="6-digit code" aria-label="Code from the email" hidden>
+        <button class="dark sm" id="me-e-go" style="justify-self:start">email me a code</button>
+      </form>
+    </div>
     <div class="sect">
       <h3>recovery code</h3>
       <p class="muted" style="margin:0">lost ur saved one? make a new one. the old one stops working.</p>
@@ -935,7 +967,43 @@ async function afterAuth(){
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
   startApp();
 }
+
+/* ---------------- other ways in: google + email codes ---------------- */
+let AUTHCFG={google:'',email:false},pendingAlt=null,gisP=null;
+function loadGis(){return gisP||=new Promise((ok,no)=>{if(window.google?.accounts?.id)return ok();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>ok();sc.onerror=no;document.head.append(sc)})}
+function gisButton(el,onCred){if(!AUTHCFG.google||!el)return;loadGis().then(()=>{
+  google.accounts.id.initialize({client_id:AUTHCFG.google,callback:r=>onCred(r.credential),ux_mode:'popup',auto_select:false,itp_support:true});
+  el.innerHTML='';google.accounts.id.renderButton(el,{theme:'outline',size:'large',shape:'pill',text:'continue_with',logo_alignment:'center',width:Math.min(400,Math.max(220,el.clientWidth||320))});el.hidden=false}).catch(()=>{el.hidden=true})}
+function profileBody(){return{name:$('#su-name').value.trim(),handle:normH($('#su-handle').value),claim:cMatch?inviteCode:undefined}}
+async function altResult(r,again){
+  if(r.needProfile){
+    pendingAlt=again;$('#auth-email').hidden=true;$('#auth-new').hidden=false;
+    if(r.suggest&&!$('#su-name').value){$('#su-name').value=r.suggest;$('#su-name').dispatchEvent(new Event('input'))}
+    $('#signupf button').textContent='finish signing up ✦';
+    authErr(r.problem||"new here ✦ pick ur name + a username, then tap finish signing up.");$('#su-name').focus();return}
+  TOKEN=r.token;store.set('pu-token',TOKEN);pendingRecovery=r.recovery||'';pendingAlt=null;await afterAuth()}
+async function onGoogleCred(credential){authErr('');try{const r=await api('auth/google',{method:'POST',body:{credential,...profileBody()}});await altResult(r,{kind:'google',credential})}catch(e){authErr(e.message)}}
+async function loadAuthCfg(){try{AUTHCFG=await api('auth/config')}catch{}
+  const any=!!(AUTHCFG.google||AUTHCFG.email);$('#alt-ways').hidden=!any;$('#to-email').hidden=!AUTHCFG.email;
+  if(AUTHCFG.google)gisButton($('#g-btn'),onGoogleCred)}
+let emStage=0;
+function emailReset(){emStage=0;$('#em-codewrap').hidden=true;$('#em-code').value='';$('#em-go').textContent='email me a code';$('#em-resend').hidden=true;$('#em-addr').readOnly=false}
+$('#to-email').onclick=()=>{authErr('');$('#auth-new').hidden=true;$('#auth-email').hidden=false;emailReset();$('#em-addr').focus()};
+$('#em-back').onclick=()=>{authErr('');$('#auth-email').hidden=true;$('#auth-new').hidden=false};
+async function emailSend(){const email=$('#em-addr').value.trim();await api('auth/email/start',{method:'POST',body:{email}});
+  emStage=1;$('#em-addr').readOnly=true;$('#em-codewrap').hidden=false;$('#em-go').textContent='sign in';$('#em-resend').hidden=false;$('#em-code').focus()}
+$('#em-resend').onclick=async()=>{authErr('');try{await emailSend();toast('sent a new code')}catch(e){authErr(e.message)}};
+$('#emailf').onsubmit=async e=>{e.preventDefault();authErr('');const b=$('#em-go');b.disabled=true;
+  try{if(!emStage)await emailSend();else{const email=$('#em-addr').value.trim(),code=$('#em-code').value.trim();
+    const r=await api('auth/email/verify',{method:'POST',body:{email,code,...profileBody()}});await altResult(r,{kind:'email',email,code})}}
+  catch(err){authErr(err.message)}finally{b.disabled=false}};
+// the sign-up button finishes a google/email sign-up when one is waiting for a name + username
+async function finishAlt(){const pb=profileBody();
+  const r=pendingAlt.kind==='google'?await api('auth/google',{method:'POST',body:{credential:pendingAlt.credential,...pb}})
+    :await api('auth/email/verify',{method:'POST',body:{email:pendingAlt.email,code:pendingAlt.code,...pb}});
+  await altResult(r,pendingAlt)}
 $('#signupf').onsubmit=async e=>{e.preventDefault();authErr('');const b=e.target.querySelector('button');b.disabled=true;
+  if(pendingAlt){try{await finishAlt()}catch(err){authErr(err.message)}finally{b.disabled=false}return}
   try{if(await doRegister($('#su-name').value.trim(),'','',normH($('#su-handle').value),cMatch?inviteCode:undefined))await afterAuth()}catch(err){authErr(err.message)}finally{b.disabled=false}};
 const normH=v=>String(v||'').trim().toLowerCase().replace(/^@+/,'').replace(/[^a-z0-9._]/g,'');
 const slug=v=>normH(String(v||'').toLowerCase().replace(/\s+/g,'.')).replace(/\.{2,}/g,'.').replace(/^\.|\.$/g,'').slice(0,20);
@@ -962,10 +1030,11 @@ $('#codef').onsubmit=async e=>{e.preventDefault();authErr('');const b=e.target.q
 async function showOut(){
   $('#out').hidden=false;$('#app').hidden=true;
   // plain front page: the sign-up card is a pop-up sheet. invite / device links: it sits right in the hero.
+  loadAuthCfg();
   const isLanding=!(gMatch||uMatch||cMatch||devMatch);
   $('#out').classList.toggle('lp',isLanding);
   const aw=$('#authwrap');
-  const openAuth=mode=>{if(!isLanding)return;aw.classList.add('open');document.body.style.overflow='hidden';
+  const openAuth=mode=>{if(!isLanding)return;aw.classList.add('open');document.body.style.overflow='hidden';if(AUTHCFG.google)gisButton($('#g-btn'),onGoogleCred);
     if(mode==='in'){$('#to-login').click()}else{setTimeout(()=>{const n=$('#su-name');if(n&&!$('#signupf').hidden)n.focus()},60)}};
   const closeAuth=()=>{aw.classList.remove('open');document.body.style.overflow=''};
   document.querySelectorAll('#out [data-auth]').forEach(b=>b.onclick=()=>{if(isLanding)openAuth(b.dataset.auth);else if(b.dataset.auth==='in')$('#to-login').click();else $('#su-name').focus()});
@@ -1310,12 +1379,23 @@ $('#nh-handle').addEventListener('input',e=>checkHandle(e.target,$('#nh-stat')))
 $('#nh-save').onclick=async()=>{const h=normH($('#nh-handle').value);if(!h)return;try{const r=await api('me/handle',{method:'POST',body:{handle:h}});S.me.handle=r.handle;$('#needhandle').hidden=true;toast('ur @'+r.handle+' ✦')}catch(e){$('#nh-stat').textContent=e.message;$('#nh-stat').style.color='var(--bad)'}};
 /* ---------------- me ---------------- */
 const md=$('#medlg');
-async function openMe(focusLink){api('admin/status').then(r=>{$('#me-owner').hidden=!r.you}).catch(()=>{});$('#me-head').textContent=S.me.name+(S.me.handle?'  @'+S.me.handle:'');$('#me-name').value=S.me.name;$('#me-devout').hidden=true;
+async function openMe(focusLink){loadWays();api('admin/status').then(r=>{$('#me-owner').hidden=!r.you}).catch(()=>{});$('#me-head').textContent=S.me.name+(S.me.handle?'  @'+S.me.handle:'');$('#me-name').value=S.me.name;$('#me-devout').hidden=true;
   $('#me-friends').innerHTML=S.friends.length?S.friends.map(f=>{const p=person(f);return`<div class="row"><span class="n">${dotHTML(p)}${esc(p.name)}${hnd(p)}</span><button class="ghost" data-unf="${esc(f)}" style="font-size:13px">remove</button></div>`}).join(''):'<p class="muted" style="margin:0">no friends connected yet. send someone ur link.</p>';
   $('#me-friends').querySelectorAll('[data-unf]').forEach(b=>b.onclick=async()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='sure? tap again';return}await api('friends/'+b.dataset.unf+'/remove',{method:'POST',body:{}});await sync();openMe()});
   const cached=store.get('pu-mylink');$('#me-link').textContent=cached||'tap copy to make ur link';md.showModal();
   if(focusLink&&!cached)await makeLink(false)}
 async function makeLink(fresh){const r=await api('me/link',{method:'POST',body:{}});store.set('pu-mylink',r.url);$('#me-link').textContent=r.url;if(fresh)toast('new link made. the old one stopped working.')}
+
+async function loadWays(){try{const w=await api('me/signins');const any=w.config.google||w.config.email;$('#me-ways').hidden=!any;
+  $('#me-g-row').hidden=!w.config.google;$('#me-g-status').textContent=w.google||'not connected';
+  if(w.config.google){AUTHCFG.google=w.config.google;if(!w.google)gisButton($('#me-g-btn'),async cred=>{try{const r=await api('me/google',{method:'POST',body:{credential:cred}});$('#me-g-status').textContent=r.google||'connected';$('#me-g-btn').innerHTML='';toast('google connected ✦')}catch(e){toast(e.message)}});else $('#me-g-btn').innerHTML=''}
+  $('#me-e-row').hidden=!w.config.email;$('#me-e-status').textContent=w.email||'not added';$('#me-e-add').textContent=w.email?'change':'add email'}catch{}}
+let meEStage=0;
+$('#me-e-add').onclick=()=>{meEStage=0;$('#me-ef').hidden=false;$('#me-e-code').hidden=true;$('#me-e-go').textContent='email me a code';$('#me-e-addr').readOnly=false;$('#me-e-addr').focus()};
+$('#me-ef').onsubmit=async e=>{e.preventDefault();const b=$('#me-e-go');b.disabled=true;const email=$('#me-e-addr').value.trim();
+  try{if(!meEStage){await api('me/email/start',{method:'POST',body:{email}});meEStage=1;$('#me-e-addr').readOnly=true;$('#me-e-code').hidden=false;$('#me-e-code').focus();b.textContent='confirm'}
+    else{await api('me/email/verify',{method:'POST',body:{email,code:$('#me-e-code').value.trim()}});$('#me-ef').hidden=true;$('#me-e-status').textContent=email;$('#me-e-add').textContent='change';toast('email added ✦')}}
+  catch(err){toast(err.message)}finally{b.disabled=false}};
 $('#mechip').onclick=()=>openMe(false);$('#me-x').onclick=()=>md.close();
 $('#me-copy').onclick=async()=>{if(!store.get('pu-mylink'))await makeLink(false);copyText(`see what i'm up to on outthegc 👉 ${store.get('pu-mylink')}`,'link copied')};
 $('#me-newlink').onclick=()=>makeLink(true);

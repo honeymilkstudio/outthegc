@@ -1,5 +1,6 @@
 import { getStore } from "./store.js";
 import { waitUntil as vercelWaitUntil } from "@vercel/functions";
+import { createRemoteJWKSet, jwtVerify } from "jose";
 // keep sending push notifications after the response goes out (Vercel), or just let them run (local)
 const context = { waitUntil(p: Promise<unknown>) { try { vercelWaitUntil(p); } catch { p.catch(() => {}); } } };
 import webpush from "web-push";
@@ -326,6 +327,8 @@ async function mergeUsers(from: string, into: string) {
     await s.setJSON(`x/${pid}`, next); await reindex(p, next);
   }
   if (A.handle) { if (!B.handle) { B.handle = A.handle; await s.setJSON(`h/${A.handle}`, { uid: into, t: Date.now() }); } else await s.delete(`h/${A.handle}`); }
+  if (A.email) { if (!B.email) { B.email = A.email; await s.setJSON(`em/${await sha(A.email)}`, { uid: into, t: Date.now() }); } else await s.delete(`em/${await sha(A.email)}`); }
+  if (A.googleSub) { if (!B.googleSub) { B.googleSub = A.googleSub; B.googleEmail = A.googleEmail; await s.setJSON(`gs/${A.googleSub}`, { uid: into, t: Date.now() }); } else await s.delete(`gs/${A.googleSub}`); }
   B.days = { ...(A.days || {}), ...(B.days || {}) };
   B.reactions = { ...(A.reactions || {}), ...(B.reactions || {}) };
   await s.setJSON(`u/${into}`, B);
@@ -349,7 +352,94 @@ async function deleteUser(uid: string) {
   for (const k of await keysUnder("sess/")) { const c: any = await getJ(`sess/${k}`); if (c?.uid === uid) await s.delete(`sess/${k}`); }
   for (const k of await keysUnder(`s/${uid}/`)) await s.delete(`s/${uid}/${k}`);
   const u: any = await getJ(`u/${uid}`); if (u?.rcHash) await s.delete(`rc/${u.rcHash}`); if (u?.handle) await s.delete(`h/${u.handle}`);
+  if (u?.email) await s.delete(`em/${await sha(u.email)}`); if (u?.googleSub) await s.delete(`gs/${u.googleSub}`);
   await s.delete(`fl/${uid}`); await s.delete(`u/${uid}`);
+}
+
+
+/* ---------------- other ways in: google + email codes ---------------- */
+const GOOGLE_ID = () => process.env.GOOGLE_CLIENT_ID || "";
+const MAIL_KEY = () => process.env.RESEND_API_KEY || "";
+const MAIL_FROM = () => process.env.EMAIL_FROM || "";
+const EMAIL_RE = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/i;
+const normEmail = (e: unknown) => String(e || "").trim().toLowerCase().slice(0, 120);
+let gJwks: ReturnType<typeof createRemoteJWKSet> | null = null;
+async function verifyGoogle(credential: unknown) {
+  if (!GOOGLE_ID()) throw new Error("google sign-in isn't set up yet");
+  gJwks ||= createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
+  const { payload } = await jwtVerify(String(credential || ""), gJwks, { issuer: ["https://accounts.google.com", "accounts.google.com"], audience: GOOGLE_ID() });
+  if (!payload.sub) throw new Error("bad google token");
+  return { sub: String(payload.sub), email: payload.email_verified ? normEmail(payload.email) : "", name: String((payload as any).given_name || (payload as any).name || "").slice(0, 30) };
+}
+// check a new person's name + username (same rules as passkey sign-up). returns an error string or the profile
+async function checkNewProfile(body: any): Promise<string | { name: string; handle: string; claim: any }> {
+  const name = String(body.name || "").trim().slice(0, 30);
+  if (!name) return "type ur name first";
+  const handle = normHandle(body.handle);
+  if (!HANDLE.test(handle)) return "usernames are 2-20 letters, numbers, dots or underscores";
+  const st = await handleStatus(handle);
+  let claim: any = null;
+  if (st === "saved") {
+    const rec: any = await getJ(`h/${handle}`);
+    if (!body.claim || String(body.claim).slice(0, 64) !== rec.code) return `@${handle} is saved for someone. pick another one, or use the link they sent u.`;
+    claim = { gid: rec.gid, by: rec.by };
+  } else if (st !== "free") return `@${handle} is taken. try another one.`;
+  return { name, handle, claim };
+}
+async function createPerson(p: { name: string; handle: string; claim: any }, extra: Record<string, unknown> = {}) {
+  const uid = rid(6);
+  const color = COLORS[parseInt((await sha(uid)).slice(0, 6), 16) % COLORS.length];
+  await store().setJSON(`u/${uid}`, { id: uid, name: p.name, color, days: {}, reactions: {}, push: "all", created: Date.now(), ...extra });
+  await setHandle(uid, p.handle);
+  if (p.claim?.gid) await joinGroupDirect(p.claim.gid, uid, p.claim.by);
+  return uid;
+}
+async function linkEmail(uid: string, email: string) {
+  const s = store(); const k = `em/${await sha(email)}`;
+  const cur: any = await getJ(k); if (cur && cur.uid !== uid) return false;
+  const u: any = await getJ(`u/${uid}`); if (!u) return false;
+  if (u.email && u.email !== email) await s.delete(`em/${await sha(u.email)}`);
+  await s.setJSON(k, { uid, t: Date.now() }); u.email = email; await s.setJSON(`u/${uid}`, u); return true;
+}
+async function linkGoogle(uid: string, g: { sub: string; email: string }) {
+  const s = store(); const cur: any = await getJ(`gs/${g.sub}`); if (cur && cur.uid !== uid) return false;
+  const u: any = await getJ(`u/${uid}`); if (!u) return false;
+  if (u.googleSub && u.googleSub !== g.sub) await s.delete(`gs/${u.googleSub}`);
+  await s.setJSON(`gs/${g.sub}`, { uid, t: Date.now() }); u.googleSub = g.sub; u.googleEmail = g.email; await s.setJSON(`u/${uid}`, u);
+  if (g.email && !u.email) await linkEmail(uid, g.email);
+  return true;
+}
+// a short-lived, few-tries code; limits so nobody can spam someone's inbox
+async function startEmailCode(email: string, ip: string, purpose: string) {
+  if (!MAIL_KEY() || !MAIL_FROM()) throw new Error("email sign-in isn't set up yet");
+  if (!EMAIL_RE.test(email)) throw new Error("that email doesn't look right");
+  const s = store(); const eh = await sha(email); const now = Date.now();
+  for (const [k, max] of [[`er/${eh}`, 5], [`eri/${await sha(ip || "?")}`, 25]] as const) {
+    const r: any = (await getJ(k)) || { n: 0, t: now };
+    if (now - r.t > 3600_000) { r.n = 0; r.t = now; }
+    if (r.n >= max) throw new Error("too many codes. wait a bit and try again.");
+    r.n++; await s.setJSON(k, r);
+  }
+  const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, "0");
+  await s.setJSON(`ec/${eh}`, { h: await sha(code + eh + purpose), exp: now + 10 * 60_000, tries: 0 });
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST", headers: { authorization: `Bearer ${MAIL_KEY()}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      from: MAIL_FROM(), to: [email], subject: `${code} is ur outthegc code`,
+      text: `ur outthegc code is ${code}\n\nit works for 10 minutes. if u didn't ask for this, ignore it.`,
+      html: `<div style="font-family:system-ui,sans-serif;max-width:420px;margin:auto;padding:24px;color:#160b12"><p style="font-size:15px;margin:0 0 12px">ur outthegc code:</p><p style="font-size:40px;font-weight:800;letter-spacing:.18em;margin:0 0 16px;color:#1c0a14">${code}</p><p style="font-size:13px;color:#6d6470;margin:0">it works for 10 minutes. if u didn't ask for this, just ignore it.</p></div>`,
+    }),
+  });
+  if (!r.ok) { console.error("resend", r.status, await r.text().catch(() => "")); throw new Error("couldn't send the email. try again in a sec."); }
+}
+async function checkEmailCode(email: string, code: string, purpose: string, consume: boolean) {
+  const s = store(); const eh = await sha(email); const k = `ec/${eh}`;
+  const ec: any = await getJ(k);
+  if (!ec || Date.now() > ec.exp) return "that code expired. send a new one.";
+  if (ec.tries >= 5) { await s.delete(k); return "too many tries. send a new code."; }
+  if (ec.h !== await sha(String(code || "").replace(/\D/g, "") + eh + purpose)) { ec.tries++; await s.setJSON(k, ec); return "that code didn't match. check the email again."; }
+  if (consume) await s.delete(k);
+  return "";
 }
 
 /* ---------------- everything one person can see ---------------- */
@@ -451,6 +541,40 @@ export default async function handle(req: Request): Promise<Response> {
   /* ---------- passkeys ---------- */
   if (a === "auth") {
     const { rpID, origin } = rp(url);
+    // which sign-in options are switched on (the google client id is public by design)
+    if (b === "config" && method === "GET") return json({ google: GOOGLE_ID(), email: !!(MAIL_KEY() && MAIL_FROM()) });
+    // sign in / sign up with google or an emailed code. no account yet + no name/username -> needProfile
+    const finishAlt = async (found: string | null, make: (p: { name: string; handle: string; claim: any }) => Promise<string>) => {
+      if (found) return json({ token: await newSession(found) });
+      if (body.mode === "signin") return json({ needProfile: true, suggest: "" });
+      const p = await checkNewProfile(body);
+      if (typeof p === "string") return json({ needProfile: true, problem: body.name || body.handle ? p : "" });
+      const uid = await make(p);
+      return json({ token: await newSession(uid), recovery: await issueRecovery(uid), created: true });
+    };
+    if (b === "google" && method === "POST") {
+      let g; try { g = await verifyGoogle(body.credential); } catch (e: any) { return bad(String(e?.message || "").includes("set up") ? e.message : "google sign-in didn't go through. try again."); }
+      let found: any = await getJ(`gs/${g.sub}`);
+      if (!found && g.email) { const byEmail: any = await getJ(`em/${await sha(g.email)}`); if (byEmail) { await linkGoogle(byEmail.uid, g); found = byEmail; } }
+      const res = await finishAlt(found?.uid || null, async (p) => { const uid = await createPerson(p); await linkGoogle(uid, g); return uid; });
+      if (!found && body.mode !== "signin") { const j: any = await res.clone().json(); if (j.needProfile) return json({ ...j, suggest: g.name }); }
+      return res;
+    }
+    if (b === "email" && c === "start" && method === "POST") {
+      try { await startEmailCode(normEmail(body.email), req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "", "in"); return json({ ok: true }); }
+      catch (e: any) { return bad(e.message); }
+    }
+    if (b === "email" && c === "verify" && method === "POST") {
+      const email = normEmail(body.email);
+      const found: any = await getJ(`em/${await sha(email)}`);
+      // keep the code alive until we know whether they still need to pick a name
+      const problem = await checkEmailCode(email, body.code, "in", false);
+      if (problem) return bad(problem);
+      const res = await finishAlt(found?.uid || null, async (p) => { const uid = await createPerson(p); await linkEmail(uid, email); return uid; });
+      const j: any = await res.clone().json();
+      if (!j.needProfile) await store().delete(`ec/${await sha(email)}`);
+      return res;
+    }
     // 1a. start making an account (or adding this device to one, with a code from your other device)
     if (b === "register" && c === "options" && method === "POST") {
       let uid = "", name = str(body.name, 30), recoveryHash = "";
@@ -547,6 +671,27 @@ export default async function handle(req: Request): Promise<Response> {
   }
 
   if (a === "sync" && method === "GET") return json(await snapshot(uid));
+  // backup ways in for an existing account
+  if (a === "me" && b === "email" && c === "start" && method === "POST") {
+    const email = normEmail(body.email);
+    const other: any = await getJ(`em/${await sha(email)}`); if (other && other.uid !== uid) return bad("that email is already on another outthegc account");
+    try { await startEmailCode(email, req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "", "link"); return json({ ok: true }); } catch (e: any) { return bad(e.message); }
+  }
+  if (a === "me" && b === "email" && c === "verify" && method === "POST") {
+    const email = normEmail(body.email);
+    const problem = await checkEmailCode(email, body.code, "link", true); if (problem) return bad(problem);
+    if (!(await linkEmail(uid, email))) return bad("that email is already on another outthegc account");
+    return json({ ok: true, email });
+  }
+  if (a === "me" && b === "google" && method === "POST") {
+    let g; try { g = await verifyGoogle(body.credential); } catch { return bad("google didn't go through. try again."); }
+    if (!(await linkGoogle(uid, g))) return bad("that google account is already on another outthegc account");
+    return json({ ok: true, google: g.email });
+  }
+  if (a === "me" && b === "signins" && method === "GET") {
+    const u: any = await getJ(`u/${uid}`);
+    return json({ email: u?.email || "", google: u?.googleSub ? (u.googleEmail || "connected") : "", config: { google: GOOGLE_ID(), email: !!(MAIL_KEY() && MAIL_FROM()) } });
+  }
 
   /* me: name, free days, reactions, notification level (only ever my own doc) */
   if (a === "me" && !b && method === "POST") {
