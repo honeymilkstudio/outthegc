@@ -235,6 +235,31 @@ button.big,.btn.big{min-height:54px;padding:12px 26px;font-size:17px}
 .btn.white,button.white{background:#fff;color:#160b12;border-color:#fff}
 .tiny{font-size:13px;opacity:.8;margin:10px 0 0}
 .authcard .hint{color:#6d6470}
+
+/* sign-in card: solid, clean, centered */
+.authbody{display:grid;gap:14px;min-width:0}
+#out.lp .authwrap{background:rgba(28,10,20,.72);backdrop-filter:blur(10px)}
+#out.lp .authwrap .authcard{position:relative;width:min(420px,100%);margin:0;padding:30px 26px 24px;border-radius:24px;background:#fff;border:1px solid #ececf0;box-shadow:0 30px 80px rgba(10,0,8,.45);max-height:calc(100svh - 32px);overflow:auto}
+#out.lp .authcard .sheethead{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;width:100%;justify-self:stretch}
+.alogo{width:52px;height:52px;border-radius:14px;display:none}
+#out.lp .alogo{display:block}
+.sheethead b{font:800 30px/1.02 Archivo;font-stretch:70%;letter-spacing:-.01em}
+.asub{margin:-6px 0 2px;text-align:center;color:#6d6470;font-size:15px}
+.wb{margin:-6px 0 2px;text-align:center;font-weight:700}
+.sheetx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;padding:0;color:#6d6470!important;display:none}
+#out.lp .sheetx{display:grid;place-items:center}
+.lbl{font-weight:600;font-size:14px;margin-bottom:-4px}
+#emailq input{height:46px;border-radius:12px;border:1px solid #dadce0;background:#fff;padding:0 14px;font-size:16px}
+#emailq input:focus{outline:2px solid #ff2e9a;outline-offset:0;border-color:transparent}
+#emailq .dark,#auth-email .lime{min-height:46px;border-radius:12px}
+.authcard .dark{background:#160b12;color:#fff;border-color:#160b12}
+.ways{gap:10px}
+.ways .gbtn{min-height:40px;display:flex;justify-content:center}
+.ways .gbtn>div{width:100%;display:flex;justify-content:center}
+.altbtn{min-height:40px!important;height:40px;font-size:14px!important;font-weight:500!important;letter-spacing:.01em;border-width:1px!important;border-color:#dadce0!important;border-radius:999px;color:#1f1f1f!important}
+.altbtn .wi{font-size:15px}
+.minor{justify-content:center;margin-top:0;flex-direction:column;align-items:center;gap:0}.minor .ghost{min-height:0;padding:3px 0}
+@media(max-width:600px){#out.lp .authwrap .authcard{padding:26px 20px 20px}}
 .aview{display:grid;gap:12px}
 .ways{display:grid;gap:10px}
 .wi{width:22px;text-align:center}
@@ -454,15 +479,24 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
         <p class="tiny lp-only">takes 30 seconds · no password · no app store needed</p>
         <div class="authwrap" id="authwrap">
           <div class="authcard" role="dialog" aria-labelledby="authtitle">
-            <div class="sheethead"><b id="authtitle">ur in in 30 seconds ✦</b><button class="ghost sheetx" type="button" aria-label="close">✕</button></div>
+            <button class="ghost sheetx" type="button" aria-label="close">✕</button>
+            <div class="authbody">
+            <div class="sheethead"><img class="alogo" src="/icon-192.png" alt=""><b id="authtitle">ur in in 30 seconds ✦</b></div>
             <div id="auth-new" class="aview">
-              <p class="wb" id="wb-line" hidden>welcome back 👋 sign in the same way u did last time.</p>
+              <p class="asub" id="wb-line-sub">pick whatever's easiest. no passwords, ever.</p>
+              <p class="wb" id="wb-line" hidden>welcome back 👋</p>
               <div class="ways">
                 <div id="g-btn" class="gbtn" hidden></div>
-                <button class="altbtn" id="to-email" type="button" hidden><span class="wi" aria-hidden="true">✉️</span>continue with email</button>
                 <button class="altbtn" id="to-pk" type="button"><span class="wi" aria-hidden="true">🔑</span>continue with passkey</button>
               </div>
-              <p class="hint" style="margin:0">passkey = face id, fingerprint or ur phone's passcode. no passwords anywhere.</p>
+              <div id="em-quick" hidden>
+                <div class="or"><span>or</span></div>
+                <form id="emailq" style="display:grid;gap:10px">
+                  <label for="eq-addr" class="lbl">email</label>
+                  <input id="eq-addr" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="u@email.com" required>
+                  <button class="dark" id="eq-go" style="width:100%">continue with email</button>
+                </form>
+              </div>
               <div class="minor"><button class="ghost" id="to-code" type="button">have a code from ur other device?</button><button class="ghost" id="to-rec" type="button">lost ur phone? use ur recovery code</button></div>
             </div>
             <div id="auth-pk" class="aview" hidden>
@@ -505,6 +539,7 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
             </div>
             <p class="err" id="auth-err" hidden></p>
             <p class="infobox" id="inapp" hidden style="margin:0;color:#160b12">looks like this opened inside another app. tap <b>⋯</b> or the share button and choose <b>open in safari</b> (or chrome) so sign-in works.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -972,6 +1007,8 @@ async function doLogin(){
   const r=await api('auth/login/verify',{method:'POST',body:{chId:o.chId,response:resp}});TOKEN=r.token;store.set('pu-token',TOKEN);return true}
 async function afterAuth(){
   store.set('pu-had','1');
+  // the sign-in pop-up locks page scrolling while it's open; unlock it now that we're in
+  document.body.style.overflow='';const aw=$('#authwrap');if(aw)aw.classList.remove('open');
   // finish whatever link brought them here
   try{
     if(gMatch&&inviteCode){await api('g/'+gMatch[1]+'/join',{method:'POST',body:{code:inviteCode}});history.replaceState(null,'','/g/'+gMatch[1]);toast("ur in ✦")}
@@ -995,7 +1032,7 @@ let AUTHCFG={google:'',email:false},pendingAlt=null,gisP=null;
 function loadGis(){return gisP||=new Promise((ok,no)=>{if(window.google?.accounts?.id)return ok();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>ok();sc.onerror=no;document.head.append(sc)})}
 function gisButton(el,onCred){if(!AUTHCFG.google||!el)return;loadGis().then(()=>{
   google.accounts.id.initialize({client_id:AUTHCFG.google,callback:r=>onCred(r.credential),ux_mode:'popup',auto_select:false,itp_support:true});
-  el.innerHTML='';google.accounts.id.renderButton(el,{theme:'outline',size:'large',shape:'pill',text:'continue_with',logo_alignment:'center',width:Math.min(400,Math.max(220,el.clientWidth||320))});el.hidden=false}).catch(()=>{el.hidden=true})}
+  el.innerHTML='';google.accounts.id.renderButton(el,{theme:'outline',size:'large',shape:'pill',text:'continue_with',logo_alignment:'center',width:Math.min(400,Math.max(220,(el.parentElement&&el.parentElement.clientWidth)||el.clientWidth||320))});el.hidden=false}).catch(()=>{el.hidden=true})}
 function profileBody(){return{name:$('#su-name').value.trim(),handle:normH($('#su-handle').value),claim:cMatch?inviteCode:undefined}}
 async function altResult(r,again){
   if(r.needProfile){
@@ -1006,11 +1043,11 @@ async function altResult(r,again){
   TOKEN=r.token;store.set('pu-token',TOKEN);pendingRecovery=r.recovery||'';pendingAlt=null;await afterAuth()}
 async function onGoogleCred(credential){authErr('');try{const r=await api('auth/google',{method:'POST',body:{credential,...profileBody()}});await altResult(r,{kind:'google',credential})}catch(e){authErr(e.message)}}
 async function loadAuthCfg(){try{AUTHCFG=await api('auth/config')}catch{}
-  $('#to-email').hidden=!AUTHCFG.email;
+  $('#em-quick').hidden=!AUTHCFG.email;
   if(AUTHCFG.google)gisButton($('#g-btn'),onGoogleCred)}
 let emStage=0;
 function emailReset(){emStage=0;$('#em-codewrap').hidden=true;$('#em-code').value='';$('#em-go').textContent='email me a code';$('#em-resend').hidden=true;$('#em-addr').readOnly=false}
-$('#to-email').onclick=()=>{aview('auth-email');emailReset();$('#em-addr').focus()};
+$('#emailq').onsubmit=async e=>{e.preventDefault();authErr('');const b=$('#eq-go');b.disabled=true;try{emailReset();$('#em-addr').value=$('#eq-addr').value.trim();await emailSend();aview('auth-email');$('#em-code').focus()}catch(err){authErr(err.message)}finally{b.disabled=false}};
 $('#em-back').onclick=()=>aview('auth-new');
 async function emailSend(){const email=$('#em-addr').value.trim();await api('auth/email/start',{method:'POST',body:{email}});
   emStage=1;$('#em-addr').readOnly=true;$('#em-codewrap').hidden=false;$('#em-go').textContent='sign in';$('#em-resend').hidden=false;$('#em-code').focus()}
@@ -1057,7 +1094,7 @@ async function showOut(){
   $('#out').classList.toggle('lp',isLanding);
   const aw=$('#authwrap');
   const openAuth=mode=>{if(!isLanding)return;aw.classList.add('open');document.body.style.overflow='hidden';if(AUTHCFG.google)gisButton($('#g-btn'),onGoogleCred);
-    aview('auth-new');$('#wb-line').hidden=mode!=='in'&&store.get('pu-had')!=='1';};
+    aview('auth-new');{const wbk=mode==='in'||store.get('pu-had')==='1';$('#wb-line').hidden=!wbk;$('#wb-line-sub').textContent=wbk?'sign in the same way u did last time.':"pick whatever's easiest. no passwords, ever.";$('#authtitle').textContent=wbk?'welcome back 👋':'ur in in 30 seconds ✦';$('#wb-line').hidden=true}};
   const closeAuth=()=>{aw.classList.remove('open');document.body.style.overflow=''};
   document.querySelectorAll('#out [data-auth]').forEach(b=>b.onclick=()=>{if(isLanding)openAuth(b.dataset.auth);else aview('auth-new')});
   $('#out .sheetx').onclick=closeAuth;
@@ -1082,7 +1119,7 @@ async function showOut(){
     io.observe(box)})();
   document.querySelectorAll('.mini-cal').forEach(m=>{if(m.children.length)return;m.innerHTML=m.dataset.heat.split(',').map(h=>`<i class="${+h?'h'+h:''}"></i>`).join('')});
   // this device has had an account before: lead with "sign in" so nobody makes a second account by accident
-  $('#wb-line').hidden=!(store.get('pu-had')==='1'&&!devMatch&&!cMatch);
+  if(store.get('pu-had')==='1'&&!devMatch&&!cMatch){$('#authtitle').textContent='welcome back 👋';$('#wb-line-sub').textContent='sign in the same way u did last time.'}
   // instagram / tiktok / facebook / snapchat / line in-app browsers usually block passkeys
   $('#inapp').hidden=!/Instagram|FBAN|FBAV|TikTok|musical_ly|Snapchat|Line\/|LinkedInApp|Twitter/i.test(navigator.userAgent);
   if(devMatch){aview('auth-code');$('#dv-code').value=devMatch[1].toUpperCase();$('#lede').textContent='add this device to ur account.';$('#lede2').textContent='tap the button and use ur passkey. u stay signed in on ur other device too.'}
@@ -1444,7 +1481,7 @@ $('#push-off').onclick=async()=>{try{const reg=await navigator.serviceWorker.rea
 
 /* ---------------- start ---------------- */
 let started=false,timer=null;
-async function startApp(){
+async function startApp(){document.body.style.overflow='';
   if(started)return;started=true;$('#out').hidden=true;$('#app').hidden=false;
   if(ctx!=='home')$('#manifest').href='/api/manifest/'+ctx;
   await sync();
