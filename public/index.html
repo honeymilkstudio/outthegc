@@ -235,10 +235,17 @@ button.big,.btn.big{min-height:54px;padding:12px 26px;font-size:17px}
 .btn.white,button.white{background:#fff;color:#160b12;border-color:#fff}
 .tiny{font-size:13px;opacity:.8;margin:10px 0 0}
 .authcard .hint{color:#6d6470}
+.aview{display:grid;gap:12px}
+.ways{display:grid;gap:10px}
+.wi{width:22px;text-align:center}
+.alead{margin:0;font-size:15px;color:#4a3a44}.alead b{color:#160b12}
+.wb{margin:0;font-weight:700;font-size:17px}
+.minor{display:flex;flex-wrap:wrap;gap:2px 10px}.minor .ghost{font-size:13px;padding:4px 0;color:#6d6470}
+.authcard .back{justify-self:start;font-size:14px;padding-left:0}
 .alt{display:grid;gap:10px;margin-top:4px}
 .or{display:flex;align-items:center;gap:10px;color:#8a8090;font-size:13px}.or::before,.or::after{content:"";flex:1;border-top:1px solid #e4e2e8}
 .gbtn{min-height:44px;display:flex;justify-content:center}
-.altbtn{background:#fff;color:#160b12;border:1.5px solid #dadce0;border-radius:999px;min-height:44px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.altbtn{background:#fff;color:#160b12;border:1.5px solid #dadce0;border-radius:999px;min-height:46px;width:100%;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
 .altbtn:hover{background:#f6f6f8}
 .wayrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wayrow span{width:52px;color:var(--soft);font-size:14px}.wayrow b{flex:1;min-width:0;font-weight:600;font-size:14px;overflow-wrap:anywhere}
 .note-ok{background:#eafbe7;color:#14532d;border-radius:12px;padding:10px 12px;font-size:14px}
@@ -448,23 +455,31 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
         <div class="authwrap" id="authwrap">
           <div class="authcard" role="dialog" aria-labelledby="authtitle">
             <div class="sheethead"><b id="authtitle">ur in in 30 seconds ✦</b><button class="ghost sheetx" type="button" aria-label="close">✕</button></div>
-            <div id="auth-new">
+            <div id="auth-new" class="aview">
+              <p class="wb" id="wb-line" hidden>welcome back 👋 sign in the same way u did last time.</p>
+              <div class="ways">
+                <div id="g-btn" class="gbtn" hidden></div>
+                <button class="altbtn" id="to-email" type="button" hidden><span class="wi" aria-hidden="true">✉️</span>continue with email</button>
+                <button class="altbtn" id="to-pk" type="button"><span class="wi" aria-hidden="true">🔑</span>continue with passkey</button>
+              </div>
+              <p class="hint" style="margin:0">passkey = face id, fingerprint or ur phone's passcode. no passwords anywhere.</p>
+              <div class="minor"><button class="ghost" id="to-code" type="button">have a code from ur other device?</button><button class="ghost" id="to-rec" type="button">lost ur phone? use ur recovery code</button></div>
+            </div>
+            <div id="auth-pk" class="aview" hidden>
+              <p class="alead"><b>passkey</b> uses whatever unlocks this phone or laptop: face id, fingerprint or ur passcode. on a computer without those, u can scan a code with ur phone. nothing about it leaves ur device.</p>
+              <button class="lime" id="to-login" type="button" style="border-color:#160b12">sign in with my passkey</button>
+              <button class="altbtn" id="pk-new" type="button">i'm new here: make an account</button>
+              <button class="ghost back" id="pk-back" type="button">← back</button>
+            </div>
+            <div id="auth-profile" class="aview" hidden>
+              <p class="alead" id="prof-lead"><b>almost there ✦</b> this is what ur friends will see.</p>
               <form id="signupf" style="display:grid;gap:10px">
                 <label for="su-name">what do ur friends call u?<input id="su-name" maxlength="30" autocomplete="nickname" placeholder="ur name" required></label>
                 <label for="su-handle">pick a username <span class="hint">so friends can tell which sam is u</span><div class="at" style="background:#f4f4f6"><span>@</span><input id="su-handle" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="kyra.h" required style="color:#160b12"></div></label>
                 <div class="hstat" id="su-hstat"></div>
-                <button class="lime" style="border-color:#160b12">continue with passkey</button>
+                <button class="lime" style="border-color:#160b12" id="su-go">create my account</button>
               </form>
-              <div class="alt" id="alt-ways" hidden>
-                <div class="or"><span>or</span></div>
-                <div id="g-btn" class="gbtn" hidden></div>
-                <button class="altbtn" id="to-email" type="button" hidden><span aria-hidden="true">✉️</span> continue with email</button>
-              </div>
-              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
-                <button class="ghost" id="to-login" type="button" style="font-size:14px;padding-left:0">already on outthegc? sign in</button>
-                <button class="ghost" id="to-code" type="button" style="font-size:14px">have a code from ur other device?</button>
-                <button class="ghost" id="to-rec" type="button" style="font-size:14px;padding-left:0">lost ur phone? use ur recovery code</button>
-              </div>
+              <button class="ghost back" id="prof-back" type="button">← back</button>
             </div>
             <div id="auth-email" hidden>
               <form id="emailf" style="display:grid;gap:10px">
@@ -489,7 +504,6 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
               <button class="ghost" id="rec-back" type="button" style="font-size:14px;padding-left:0">← back</button>
             </div>
             <p class="err" id="auth-err" hidden></p>
-            <p class="hint" style="margin:0">no password. a passkey uses whatever unlocks ur phone or laptop: face id, fingerprint, or ur passcode. on a computer without those, u can scan a code with ur phone. nothing about it leaves ur device.</p>
             <p class="infobox" id="inapp" hidden style="margin:0;color:#160b12">looks like this opened inside another app. tap <b>⋯</b> or the share button and choose <b>open in safari</b> (or chrome) so sign-in works.</p>
           </div>
         </div>
@@ -968,6 +982,14 @@ async function afterAuth(){
   startApp();
 }
 
+const AVIEWS=['auth-new','auth-pk','auth-profile','auth-email','auth-code','auth-rec'];
+function aview(id){AVIEWS.forEach(v=>{const el=document.getElementById(v);if(el)el.hidden=v!==id});authErr('');if(id==='auth-new'&&AUTHCFG.google)gisButton($('#g-btn'),onGoogleCred)}
+function showProfile(lead,btn){$('#prof-lead').innerHTML=lead;$('#su-go').textContent=btn;aview('auth-profile');setTimeout(()=>$('#su-name').focus(),50)}
+$('#to-pk').onclick=()=>aview('auth-pk');
+$('#pk-back').onclick=()=>aview('auth-new');
+$('#pk-new').onclick=()=>{pendingAlt=null;showProfile('<b>new here ✦</b> pick ur name + a username, then save a passkey on this device.','create account with passkey')};
+$('#prof-back').onclick=()=>{pendingAlt=null;aview('auth-new')};
+
 /* ---------------- other ways in: google + email codes ---------------- */
 let AUTHCFG={google:'',email:false},pendingAlt=null,gisP=null;
 function loadGis(){return gisP||=new Promise((ok,no)=>{if(window.google?.accounts?.id)return ok();const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=()=>ok();sc.onerror=no;document.head.append(sc)})}
@@ -977,19 +999,19 @@ function gisButton(el,onCred){if(!AUTHCFG.google||!el)return;loadGis().then(()=>
 function profileBody(){return{name:$('#su-name').value.trim(),handle:normH($('#su-handle').value),claim:cMatch?inviteCode:undefined}}
 async function altResult(r,again){
   if(r.needProfile){
-    pendingAlt=again;$('#auth-email').hidden=true;$('#auth-new').hidden=false;
+    pendingAlt=again;
     if(r.suggest&&!$('#su-name').value){$('#su-name').value=r.suggest;$('#su-name').dispatchEvent(new Event('input'))}
-    $('#signupf button').textContent='finish signing up ✦';
-    authErr(r.problem||"new here ✦ pick ur name + a username, then tap finish signing up.");$('#su-name').focus();return}
+    showProfile('<b>new here ✦</b> pick what ur friends call u + a username.','finish signing up ✦');
+    if(r.problem)authErr(r.problem);return}
   TOKEN=r.token;store.set('pu-token',TOKEN);pendingRecovery=r.recovery||'';pendingAlt=null;await afterAuth()}
 async function onGoogleCred(credential){authErr('');try{const r=await api('auth/google',{method:'POST',body:{credential,...profileBody()}});await altResult(r,{kind:'google',credential})}catch(e){authErr(e.message)}}
 async function loadAuthCfg(){try{AUTHCFG=await api('auth/config')}catch{}
-  const any=!!(AUTHCFG.google||AUTHCFG.email);$('#alt-ways').hidden=!any;$('#to-email').hidden=!AUTHCFG.email;
+  $('#to-email').hidden=!AUTHCFG.email;
   if(AUTHCFG.google)gisButton($('#g-btn'),onGoogleCred)}
 let emStage=0;
 function emailReset(){emStage=0;$('#em-codewrap').hidden=true;$('#em-code').value='';$('#em-go').textContent='email me a code';$('#em-resend').hidden=true;$('#em-addr').readOnly=false}
-$('#to-email').onclick=()=>{authErr('');$('#auth-new').hidden=true;$('#auth-email').hidden=false;emailReset();$('#em-addr').focus()};
-$('#em-back').onclick=()=>{authErr('');$('#auth-email').hidden=true;$('#auth-new').hidden=false};
+$('#to-email').onclick=()=>{aview('auth-email');emailReset();$('#em-addr').focus()};
+$('#em-back').onclick=()=>aview('auth-new');
 async function emailSend(){const email=$('#em-addr').value.trim();await api('auth/email/start',{method:'POST',body:{email}});
   emStage=1;$('#em-addr').readOnly=true;$('#em-codewrap').hidden=false;$('#em-go').textContent='sign in';$('#em-resend').hidden=false;$('#em-code').focus()}
 $('#em-resend').onclick=async()=>{authErr('');try{await emailSend();toast('sent a new code')}catch(e){authErr(e.message)}};
@@ -1015,10 +1037,10 @@ async function checkHandle(inp,out){const h=normH(inp.value);if(inp.value!==h&&d
 $('#su-handle').addEventListener('input',e=>{e.target.dataset.touched='1';checkHandle(e.target,$('#su-hstat'))});
 $('#su-name').addEventListener('input',e=>{const h=$('#su-handle');if(h.dataset.touched||h.readOnly)return;h.value=slug(e.target.value);checkHandle(h,$('#su-hstat'))});
 $('#to-login').onclick=async()=>{authErr('');try{if(await doLogin())await afterAuth()}catch(err){authErr(err.message)}};
-$('#to-code').onclick=()=>{$('#auth-new').hidden=true;$('#auth-code').hidden=false;$('#dv-code').focus()};
-$('#code-back').onclick=()=>{$('#auth-new').hidden=false;$('#auth-code').hidden=true};
-$('#to-rec').onclick=()=>{$('#auth-new').hidden=true;$('#auth-rec').hidden=false;$('#rc-code').focus()};
-$('#rec-back').onclick=()=>{$('#auth-new').hidden=false;$('#auth-rec').hidden=true};
+$('#to-code').onclick=()=>{aview('auth-code');$('#dv-code').focus()};
+$('#code-back').onclick=()=>aview('auth-new');
+$('#to-rec').onclick=()=>{aview('auth-rec');$('#rc-code').focus()};
+$('#rec-back').onclick=()=>aview('auth-new');
 $('#recf').onsubmit=async e=>{e.preventDefault();authErr('');const b=e.target.querySelector('button');b.disabled=true;
   try{if(await doRegister('','',$('#rc-code').value.trim()))await afterAuth()}catch(err){authErr(err.message)}finally{b.disabled=false}};
 function showRecovery(code){$('#rc-show').textContent=code;$('#rcdlg').showModal()}
@@ -1035,9 +1057,9 @@ async function showOut(){
   $('#out').classList.toggle('lp',isLanding);
   const aw=$('#authwrap');
   const openAuth=mode=>{if(!isLanding)return;aw.classList.add('open');document.body.style.overflow='hidden';if(AUTHCFG.google)gisButton($('#g-btn'),onGoogleCred);
-    if(mode==='in'){$('#to-login').click()}else{setTimeout(()=>{const n=$('#su-name');if(n&&!$('#signupf').hidden)n.focus()},60)}};
+    aview('auth-new');$('#wb-line').hidden=mode!=='in'&&store.get('pu-had')!=='1';};
   const closeAuth=()=>{aw.classList.remove('open');document.body.style.overflow=''};
-  document.querySelectorAll('#out [data-auth]').forEach(b=>b.onclick=()=>{if(isLanding)openAuth(b.dataset.auth);else if(b.dataset.auth==='in')$('#to-login').click();else $('#su-name').focus()});
+  document.querySelectorAll('#out [data-auth]').forEach(b=>b.onclick=()=>{if(isLanding)openAuth(b.dataset.auth);else aview('auth-new')});
   $('#out .sheetx').onclick=closeAuth;
   aw.onclick=e=>{if(e.target===aw)closeAuth()};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&aw.classList.contains('open'))closeAuth()});
@@ -1060,29 +1082,23 @@ async function showOut(){
     io.observe(box)})();
   document.querySelectorAll('.mini-cal').forEach(m=>{if(m.children.length)return;m.innerHTML=m.dataset.heat.split(',').map(h=>`<i class="${+h?'h'+h:''}"></i>`).join('')});
   // this device has had an account before: lead with "sign in" so nobody makes a second account by accident
-  if(store.get('pu-had')==='1'&&!devMatch&&!$('#welcomeback')){
-    const wb=document.createElement('div');wb.id='welcomeback';wb.style.cssText='display:grid;gap:8px;margin-bottom:6px';
-    wb.innerHTML=`<b style="font-size:18px">welcome back 👋</b><button class="lime" type="button" id="wb-in" style="border-color:#160b12">sign in with ur passkey</button><button class="ghost" type="button" id="wb-new" style="font-size:14px;justify-self:start;padding-left:0">someone new on this device? make an account</button>`;
-    $('#auth-new').prepend(wb);$('#signupf').hidden=true;$('#to-login').hidden=true;
-    $('#wb-in').onclick=()=>$('#to-login').click();
-    $('#wb-new').onclick=()=>{wb.hidden=true;$('#signupf').hidden=false;$('#to-login').hidden=false;$('#su-name').focus()};
-  }
+  $('#wb-line').hidden=!(store.get('pu-had')==='1'&&!devMatch&&!cMatch);
   // instagram / tiktok / facebook / snapchat / line in-app browsers usually block passkeys
   $('#inapp').hidden=!/Instagram|FBAN|FBAV|TikTok|musical_ly|Snapchat|Line\/|LinkedInApp|Twitter/i.test(navigator.userAgent);
-  if(devMatch){$('#auth-new').hidden=true;$('#auth-code').hidden=false;$('#dv-code').value=devMatch[1].toUpperCase();$('#lede').textContent='add this device to ur account.';$('#lede2').textContent='tap the button and use ur passkey. u stay signed in on ur other device too.'}
+  if(devMatch){aview('auth-code');$('#dv-code').value=devMatch[1].toUpperCase();$('#lede').textContent='add this device to ur account.';$('#lede2').textContent='tap the button and use ur passkey. u stay signed in on ur other device too.'}
   const ib=$('#invitebox');
   try{
     if(gMatch&&inviteCode){const g=await api('g/'+gMatch[1]+'/preview?i='+encodeURIComponent(inviteCode));
       ib.innerHTML=`<div class="invitecard">${g.photoV?`<img class="gphoto" src="/api/g/${esc(g.id)}/photo?v=${esc(g.photoV)}" alt="">`:''}<div><div class="muted" style="color:#c9b8c3">ur invited to</div><div class="big">${esc((g.emoji?g.emoji+' ':'')+g.name)}</div><div class="muted" style="color:#c9b8c3">${esc(g.count)} ${g.count===1?'person':'people'} in it</div></div></div>`;ib.hidden=false;
-      $('#lede').textContent='join the group on outthegc.';$('#lede2').textContent="type ur name and use ur passkey (face id, fingerprint or passcode). no password.";document.title=(g.emoji?g.emoji+' ':'')+g.name+' · outthegc'}
+      $('#lede').textContent='join the group on outthegc.';$('#lede2').textContent="sign in with google, email or a passkey. no password.";document.title=(g.emoji?g.emoji+' ':'')+g.name+' · outthegc'}
     if(cMatch&&inviteCode){const c=await api('c/'+cMatch[1]+'/preview?i='+encodeURIComponent(inviteCode));claimGid=c.group?.id||'';
       const g=c.group;ib.innerHTML=`<div class="invitecard">${g&&g.photoV?`<img class="gphoto" src="/api/g/${esc(g.id)}/photo?v=${esc(g.photoV)}" alt="">`:''}<div><div class="muted" style="color:#c9b8c3">${esc(c.by)} saved a spot for u</div><div class="big">@${esc(c.handle)}</div>${g?`<div class="muted" style="color:#c9b8c3">in ${esc((g.emoji?g.emoji+' ':'')+g.name)} · ${esc(g.count)} in it</div>`:''}</div></div>`;ib.hidden=false;
       const h=$('#su-handle');h.value=c.handle;h.readOnly=true;$('#su-hstat').textContent='this @name is saved just for u ✦';$('#su-hstat').style.color='var(--green)';
-      $('#lede').textContent='ur spot is saved.';$('#lede2').textContent="type what ur friends call u and use ur passkey. that's it.";
-      if(store.get('pu-had')!=='1'||true){const wb=$('#welcomeback');if(wb){wb.remove();$('#signupf').hidden=false;$('#to-login').hidden=false}}}
+      $('#lede').textContent='ur spot is saved.';$('#lede2').textContent="pick google, email or a passkey, then add what ur friends call u. that's it.";
+}
     if(uMatch&&inviteCode){const u=await api('u/'+uMatch[1]+'/preview?i='+encodeURIComponent(inviteCode));
       ib.innerHTML=`<div class="invitecard"><span class="dot" style="background:${esc(u.color)};width:56px;height:56px;font-size:22px">${esc(u.name[0].toUpperCase())}</span><div><div class="big">${esc(u.name)}</div><div class="muted" style="color:#c9b8c3">wants to share their plans with u</div></div></div>`;ib.hidden=false;
-      $('#lede').textContent=`see what ${u.name}'s up to.`;$('#lede2').textContent='sign in with a passkey and u\'ll see the plans they share with u, and can say "i\'ll come".'}
+      $('#lede').textContent=`see what ${u.name}'s up to.`;$('#lede2').textContent='sign in and u\'ll see the plans they share with u, and can say "i\'ll come".'}
   }catch(e){ib.innerHTML=`<div class="invitecard"><div>${esc(e.message)}</div></div>`;ib.hidden=false}
 }
 

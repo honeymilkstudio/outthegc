@@ -558,7 +558,7 @@ export default async function handle(req: Request): Promise<Response> {
       if (found) return json({ token: await newSession(found) });
       if (body.mode === "signin") return json({ needProfile: true, suggest: "" });
       const p = await checkNewProfile(body);
-      if (typeof p === "string") return json({ needProfile: true, problem: body.name || body.handle ? p : "" });
+      if (typeof p === "string") return json({ needProfile: true, problem: body.name ? p : "" });
       const uid = await make(p);
       return json({ token: await newSession(uid), recovery: await issueRecovery(uid), created: true });
     };
