@@ -1,6 +1,7 @@
 import { getStore } from "./store.js";
 import { waitUntil as vercelWaitUntil } from "@vercel/functions";
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import nodemailer from "nodemailer";
 // keep sending push notifications after the response goes out (Vercel), or just let them run (local)
 const context = { waitUntil(p: Promise<unknown>) { try { vercelWaitUntil(p); } catch { p.catch(() => {}); } } };
 import webpush from "web-push";
@@ -359,8 +360,22 @@ async function deleteUser(uid: string) {
 
 /* ---------------- other ways in: google + email codes ---------------- */
 const GOOGLE_ID = () => process.env.GOOGLE_CLIENT_ID || "";
-const MAIL_KEY = () => process.env.RESEND_API_KEY || "";
-const MAIL_FROM = () => process.env.EMAIL_FROM || "";
+// email codes go out through resend (needs ur own domain) or a gmail account with an app password
+const GMAIL_USER = () => (process.env.GMAIL_USER || "").trim();
+const GMAIL_PASS = () => (process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");
+const MAIL_KEY = () => process.env.RESEND_API_KEY || (GMAIL_USER() && GMAIL_PASS() ? "gmail" : "");
+const MAIL_FROM = () => process.env.EMAIL_FROM || (GMAIL_USER() ? `outthegc <${GMAIL_USER()}>` : "");
+let gmailT: ReturnType<typeof nodemailer.createTransport> | null = null;
+async function sendMail(to: string, subject: string, text: string, html: string) {
+  if (process.env.RESEND_API_KEY) {
+    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" }, body: JSON.stringify({ from: MAIL_FROM(), to: [to], subject, text, html }) });
+    if (!r.ok) { console.error("resend", r.status, await r.text().catch(() => "")); throw new Error("couldn't send the email. try again in a sec."); }
+    return;
+  }
+  gmailT ||= nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: GMAIL_USER(), pass: GMAIL_PASS() } });
+  try { await gmailT.sendMail({ from: MAIL_FROM(), to, subject, text, html }); }
+  catch (e) { console.error("gmail", e); throw new Error("couldn't send the email. try again in a sec."); }
+}
 const EMAIL_RE = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/i;
 const normEmail = (e: unknown) => String(e || "").trim().toLowerCase().slice(0, 120);
 let gJwks: ReturnType<typeof createRemoteJWKSet> | null = null;
@@ -422,15 +437,9 @@ async function startEmailCode(email: string, ip: string, purpose: string) {
   }
   const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, "0");
   await s.setJSON(`ec/${eh}`, { h: await sha(code + eh + purpose), exp: now + 10 * 60_000, tries: 0 });
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST", headers: { authorization: `Bearer ${MAIL_KEY()}`, "content-type": "application/json" },
-    body: JSON.stringify({
-      from: MAIL_FROM(), to: [email], subject: `${code} is ur outthegc code`,
-      text: `ur outthegc code is ${code}\n\nit works for 10 minutes. if u didn't ask for this, ignore it.`,
-      html: `<div style="font-family:system-ui,sans-serif;max-width:420px;margin:auto;padding:24px;color:#160b12"><p style="font-size:15px;margin:0 0 12px">ur outthegc code:</p><p style="font-size:40px;font-weight:800;letter-spacing:.18em;margin:0 0 16px;color:#1c0a14">${code}</p><p style="font-size:13px;color:#6d6470;margin:0">it works for 10 minutes. if u didn't ask for this, just ignore it.</p></div>`,
-    }),
-  });
-  if (!r.ok) { console.error("resend", r.status, await r.text().catch(() => "")); throw new Error("couldn't send the email. try again in a sec."); }
+  await sendMail(email, `${code} is ur outthegc code`,
+    `ur outthegc code is ${code}\n\nit works for 10 minutes. if u didn't ask for this, ignore it.`,
+    `<div style="font-family:system-ui,sans-serif;max-width:420px;margin:auto;padding:24px;color:#160b12"><p style="font-size:15px;margin:0 0 12px">ur outthegc code:</p><p style="font-size:40px;font-weight:800;letter-spacing:.18em;margin:0 0 16px;color:#1c0a14">${code}</p><p style="font-size:13px;color:#6d6470;margin:0">it works for 10 minutes. if u didn't ask for this, just ignore it.</p></div>`);
 }
 async function checkEmailCode(email: string, code: string, purpose: string, consume: boolean) {
   const s = store(); const eh = await sha(email); const k = `ec/${eh}`;
