@@ -551,6 +551,44 @@ body.newlook #app button,body.newlook #app .btn,body.newlook dialog button{font-
 .vbpick{display:flex;gap:6px;flex-wrap:wrap}
 .vbpick button{min-height:36px;padding:6px 12px;font-size:13px;border-radius:999px}
 .vbpick button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* ===== new look: logo + front page ===== */
+body.newlook .mark{background:none;-webkit-text-fill-color:currentColor;color:#f3eef8;filter:none;font-variation-settings:normal;display:inline-flex;align-items:center;gap:10px;letter-spacing:-.025em}
+body.newlook .mark::before{content:"";width:1.15em;height:1.15em;flex:none;border-radius:.32em;background:url(/icon-192.png?v=2) center/cover}
+body.newlook .skypage{background:#140f1c;color:#f3eef8;font-family:Inter,Archivo,system-ui,sans-serif}
+body.newlook .lpnav{background:rgba(14,10,20,.88);backdrop-filter:blur(12px);border-bottom:1px solid #241c30}
+body.newlook .lpnav .mark{font-size:28px}
+body.newlook .lpnav button,body.newlook .skypage .btn,body.newlook .skypage button{font-family:Inter,Archivo,sans-serif}
+body.newlook .lphero{background:radial-gradient(55% 75% at 85% 15%,rgba(150,80,220,.55),transparent 70%),radial-gradient(35% 55% at 0% 100%,rgba(212,255,90,.10),transparent 70%),#140f1c}
+body.newlook .kicker{background:#1f2a14;border-color:#3d5a2c;color:#d4ff5a}
+body.newlook .herotitle{font-family:Fraunces,Georgia,serif;font-weight:900;font-stretch:normal;letter-spacing:-.03em;line-height:.98;font-size:clamp(42px,6vw,80px)}
+body.newlook .herotitle .hl{background:none;-webkit-text-fill-color:#d4ff5a;color:#d4ff5a;filter:none;font-variation-settings:normal}
+body.newlook .lede2{color:#cbbfdc}
+body.newlook .tiny{color:#9c8fb2;opacity:1}
+body.newlook .phone{background:#000;box-shadow:0 40px 90px rgba(0,0,0,.6),inset 0 0 0 2px #2e2440}
+body.newlook .bub{border-radius:20px 20px 20px 5px}
+body.newlook .bub.me{background:#b77cff;color:#140f1c}
+body.newlook .s2{background:#b77cff;color:#140f1c}
+body.newlook .lpsec{background:#140f1c;color:#f3eef8}
+body.newlook .lpsec h2,body.newlook .skypage h2{font-family:Fraunces,Georgia,serif;font-weight:900;font-stretch:normal;letter-spacing:-.02em}
+body.newlook .secsub,body.newlook .tlabel p,body.newlook .step p{color:#cbbfdc}
+body.newlook .step{background:#1d1627;border-color:#2e2440;box-shadow:none;color:#f3eef8}
+body.newlook .num,body.newlook .tn{background:#d4ff5a;color:#140f1c;font-family:Fraunces,Georgia,serif}
+body.newlook .thread-sec{background:#140f1c}
+body.newlook .tscreen,body.newlook .tscreen *:not(.e-lock):not(.e-lock *):not(.row.me .msg),body.newlook .imsg,body.newlook #ochat{color:#160b12}
+body.newlook .tphone{background:#000;box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 0 2px #2e2440}
+body.newlook .vibes-sec{background:#0e0a14}
+body.newlook .mq span{background:#1d1627;border-color:#2e2440;font-family:Inter,sans-serif}
+body.newlook .mq span:nth-child(3n+2){background:#b77cff;border-color:#b77cff;color:#140f1c}
+body.newlook .who-sec{background:#1a1424}
+body.newlook .view{background:#221a2e;border-color:#2e2440}
+body.newlook .outro{background:radial-gradient(50% 80% at 50% 100%,rgba(150,80,220,.5),transparent 70%),#140f1c;color:#f3eef8}
+body.newlook .outro .dark{background:#d4ff5a;color:#140f1c;border-color:#d4ff5a}
+body.newlook .outro button.outline,body.newlook .outro .btn.outline{border-color:#f3eef8;color:#f3eef8}
+body.newlook .lpfoot{background:#0e0a14;color:#9c8fb2}
+body.newlook .skypage h3{font-family:Inter,sans-serif;font-stretch:normal;font-weight:800;letter-spacing:-.01em}
+body.newlook .lpfoot .bigmark{color:#241c30}
+body.newlook .lpfoot .bigmark::before{display:none}
 /* settings */
 #setdlg{width:min(980px,calc(100vw - 32px));max-width:none;padding:0;border-radius:28px;background:#1a1424;color:#fbf2f4;border:1px solid #2e2440}
 #setdlg::backdrop{background:rgba(8,3,6,.7);backdrop-filter:blur(3px)}
@@ -885,7 +923,7 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
   </div>
 </div>
 
-<script>try{const q=new URLSearchParams(location.search).get('look');if(q==='new')localStorage.setItem('otgc-look','new');if(q==='old')localStorage.removeItem('otgc-look');if(localStorage.getItem('otgc-look')==='new')document.body.classList.add('newlook')}catch(e){}</script>
+<script>try{const q=new URLSearchParams(location.search).get('look');if(q==='new')localStorage.setItem('otgc-look','new');if(q==='old')localStorage.removeItem('otgc-look');if(localStorage.getItem('otgc-look')==='new'){document.body.classList.add('newlook');const im=document.querySelector('.ph-shot');if(im)im.src='/img/app-shot-new.jpg'}}catch(e){}</script>
 <!-- SIGNED IN -->
 <div id="app" hidden>
   <a href="#cal" class="skip">skip to the calendar</a>
