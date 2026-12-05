@@ -662,6 +662,21 @@ body.newlook .tabbar .rme .dot{width:28px!important;height:28px!important;font-s
 body.newlook .tabbar .rme::after{content:"me";font:700 10px Inter,sans-serif}
 body.newlook .tabbar .rme.on{color:#d4ff5a}
 }
+
+#jardlg{width:min(720px,calc(100vw - 24px));max-width:none;padding:20px;border-radius:28px;background:#1a1424;color:#f3eef8;border:1px solid #2e2440;font-family:Inter,Archivo,sans-serif}
+#jardlg::backdrop{background:rgba(8,5,12,.7);backdrop-filter:blur(3px)}
+#jardlg .jarsec{margin:0!important}
+#jardlg .slips{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));overflow:visible;max-height:60vh;overflow-y:auto}
+#jardlg .slip{flex:none}
+#jardlg .cph{flex-wrap:wrap}
+.jarstrip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px 8px 14px;margin:0 0 18px;font-weight:700;font-size:14px;min-width:0}
+.jarstrip .jl{white-space:nowrap}
+.jarstrip .jp{display:flex;gap:6px;min-width:0;overflow:hidden;flex:1}
+.jarstrip .jp span{padding:5px 10px;border-radius:999px;color:#140f1c;font-size:12px;font-weight:800;white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis;flex:none}
+.jarstrip .jp span:nth-child(4n+1){background:#d4ff5a}.jarstrip .jp span:nth-child(4n+2){background:#c9b0ff}.jarstrip .jp span:nth-child(4n+3){background:#9fd8ef}
+.jarstrip .jp em{font-style:normal;color:var(--soft);font-size:12px;align-self:center}
+.jarstrip button{min-height:34px;padding:5px 12px;font-size:13px;flex:none}
+@media(max-width:600px){.jarstrip .jp span:nth-child(n+3){display:none}.jarstrip .jl{font-size:13px}}
 /* settings */
 #setdlg{width:min(980px,calc(100vw - 32px));max-width:none;padding:0;border-radius:28px;background:#1a1424;color:#fbf2f4;border:1px solid #2e2440}
 #setdlg::backdrop{background:rgba(8,3,6,.7);backdrop-filter:blur(3px)}
@@ -1047,9 +1062,7 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
       <div id="notice" hidden class="banner"></div>
       <div class="card" id="needhandle" hidden style="margin-bottom:20px;display:grid;gap:8px;max-width:620px"><b style="font-size:18px">pick ur @username</b><span class="muted">so friends can tell u apart from anyone else with ur name.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="at" style="flex:1 1 200px"><span>@</span><input id="nh-handle" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="kyra.h"></div><button class="dark" id="nh-save">save</button></div><div class="hstat" id="nh-stat"></div></div>
       <div id="emptycard"></div>
-      <section id="jarsec" class="jarsec" hidden aria-labelledby="jar-h"><div class="cph"><div><h2 id="jar-h">🫙 ideas jar</h2><p class="muted" style="margin:2px 0 0">someday ideas, no date yet. 🔥 the ones u want most.</p></div><div style="display:flex;gap:8px"><button class="ghost sm" id="jar-toggle" style="border:1.5px solid #3a2e4c">+ add</button><button class="lime sm" id="jar-pull">🎲 pull one out</button></div></div>
-        <form class="jaradd" id="jar-form" hidden><input id="jar-in" maxlength="80" placeholder="add an idea: thrifting in fishtown, that new ramen spot…" aria-label="add an idea to the jar"><button class="dark sm" id="jar-add">add</button></form>
-        <div class="slips" id="jar-list"></div></section>
+      <div class="jarstrip" id="jarstrip" hidden></div>
       <section id="gcpage" aria-label="ur group chats"><div class="gcgrid" id="gcgrid"></div></section>
       <section id="feed" aria-label="plans"><div class="fchips" id="fchips" role="group" aria-label="show"></div><div class="fgrid" id="fgrid"></div></section>
       <div class="grid">
@@ -1260,6 +1273,11 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
 
 <!-- which day works? -->
 <dialog id="vdlg" aria-labelledby="v-title"><div class="vbody" id="vbody"></div></dialog>
+
+<!-- ideas jar -->
+<dialog id="jardlg"><section id="jarsec" class="jarsec" aria-labelledby="jar-h"><div class="cph"><div><h2 id="jar-h">🫙 ideas jar</h2><p class="muted" style="margin:2px 0 0">someday ideas, no date yet. 🔥 the ones u want most.</p></div><div style="display:flex;gap:8px"><button class="lime sm" id="jar-pull">🎲 pull one out</button><button class="ghost sm" id="jar-x" aria-label="Close" style="color:#f3eef8">✕</button></div></div>
+        <form class="jaradd" id="jar-form"><input id="jar-in" maxlength="80" placeholder="add an idea: thrifting in fishtown, that new ramen spot…" aria-label="add an idea to the jar"><button class="dark sm" id="jar-add">add</button></form>
+        <div class="slips" id="jar-list"></div></section></dialog>
 <!-- settings (new look) -->
 <dialog id="setdlg" aria-labelledby="set-title">
   <div class="setwrap">
@@ -1761,17 +1779,19 @@ function renderGcs(){
   $('#gcgrid').querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>{homeView='cal';go(b.dataset.gc)});$('#gc-new').onclick=()=>$('#tab-new').click();
 }
 let pendingJar=null;
-function renderJar(){const sec=$('#jarsec');const g=curGroup();const on=document.body.classList.contains('newlook')&&!!g;sec.hidden=!on;if(!on)return;
+function renderJar(){const g=curGroup();const st0=$('#jarstrip');const on=document.body.classList.contains('newlook')&&!!g;st0.hidden=!on;if(!on){if($('#jardlg').open)$('#jardlg').close();return}
+  {const it=g.jar||[];st0.innerHTML=it.length?`<span class="jl">🫙 ${it.length} in the jar:</span><span class="jp">${it.slice(0,3).map(x=>`<span>${esc(x.text)}</span>`).join('')}${it.length>3?`<em>+${it.length-3}</em>`:''}</span><button class="lime" id="js-pull">🎲 pull one</button><button class="ghost" id="js-open" style="border:1.5px solid #3a2e4c">open</button>`:`<span class="jl">🫙 ideas jar</span><span class="jp"><em>empty. save the "we should do that sometime" stuff here</em></span><button class="ghost" id="js-open" style="border:1.5px solid #3a2e4c">+ add an idea</button>`;
+   $('#js-open').onclick=()=>{$('#jardlg').showModal();if(!it.length)setTimeout(()=>$('#jar-in').focus(),50)};const jp=$('#js-pull');if(jp)jp.onclick=()=>$('#jar-pull').click()}
   const items=g.jar||[];const admin=(g.admins||[]).includes(S.me.id);
   $('#jar-list').innerHTML=items.length?items.map(it=>{const f=(it.fire||[]).includes(S.me.id);return`<div class="slip"><b>${esc(it.text)}</b><div class="sm2"><span>${esc(it.by===S.me.id?'u':person(it.by).name)}</span><span class="sp"></span><button data-jf="${esc(it.id)}" aria-pressed="${f}" aria-label="want this${f?', on':''}">🔥 ${(it.fire||[]).length}</button><button data-jp="${esc(it.id)}">float it</button>${it.by===S.me.id||admin?`<button data-jd="${esc(it.id)}" aria-label="take it out">✕</button>`:''}</div></div>`}).join(''):`<p class="jarempty">the jar's empty. add the stuff u keep saying "we should do that sometime" about.</p>`;
-  $('#jar-pull').hidden=!items.length;if(!items.length)$('#jar-form').hidden=false;
+  $('#jar-pull').hidden=!items.length;
   $('#jar-list').querySelectorAll('[data-jf]').forEach(b=>b.onclick=async()=>{const it=items.find(x=>x.id===b.dataset.jf);const on=!(it.fire||[]).includes(S.me.id);it.fire=on?[...(it.fire||[]),S.me.id]:(it.fire||[]).filter(x=>x!==S.me.id);renderJar();try{await api('g/'+g.id+'/jar/'+it.id,{method:'POST',body:{fire:on}})}catch(e){toast(e.message)}});
   $('#jar-list').querySelectorAll('[data-jd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='sure?';return}g.jar=items.filter(x=>x.id!==b.dataset.jd);renderJar();try{await api('g/'+g.id+'/jar/'+b.dataset.jd,{method:'DELETE'})}catch(e){toast(e.message);sync()}});
   $('#jar-list').querySelectorAll('[data-jp]').forEach(b=>b.onclick=()=>floatFromJar(g,items.find(x=>x.id===b.dataset.jp)));
 }
-function floatFromJar(g,it){if(!it)return;openPlan(null,'idea');pendingJar={g:g.id,id:it.id};$('#p-title').value=it.text;const bf=bestFree(g);if(bf){setDates([bf.k]);}toast(bf?`floating it for ${dayLbl(bf.k)}, the day most of u are free`:'pick a day or a few');}
+function floatFromJar(g,it){if(!it)return;if($('#jardlg').open)$('#jardlg').close();openPlan(null,'idea');pendingJar={g:g.id,id:it.id};$('#p-title').value=it.text;const bf=bestFree(g);if(bf){setDates([bf.k]);}toast(bf?`floating it for ${dayLbl(bf.k)}, the day most of u are free`:'pick a day or a few');}
 $('#jar-pull').onclick=()=>{const g=curGroup();const items=g?.jar||[];if(!items.length)return;const w=items.map(x=>(x.fire||[]).length+1),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,pick=items[0];for(let i=0;i<items.length;i++){r-=w[i];if(r<=0){pick=items[i];break}}toast('🎲 '+pick.text);floatFromJar(g,pick)};
-$('#jar-toggle').onclick=()=>{const f=$('#jar-form');f.hidden=!f.hidden;if(!f.hidden)$('#jar-in').focus()};
+$('#jar-x').onclick=()=>$('#jardlg').close();$('#jardlg').addEventListener('click',e=>{if(e.target.id==='jardlg')$('#jardlg').close()});
 $('#jar-form').addEventListener('submit',async e=>{e.preventDefault();const g=curGroup();const t=$('#jar-in').value.trim();if(!g||!t)return;$('#jar-in').value='';try{const it=await api('g/'+g.id+'/jar',{method:'POST',body:{text:t}});g.jar=[it,...(g.jar||[])];renderJar();toast('in the jar 🫙')}catch(err){toast(err.message)}});
 let homeView='feed',feedF='up';
 const feedOn=()=>document.body.classList.contains('newlook')&&ctx==='home'&&homeView==='feed';
