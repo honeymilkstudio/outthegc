@@ -245,7 +245,7 @@ async function describe(prev: any, next: any, byName: string) {
   if (next.kind === "mine" && !prev) return { title: where, body: `${n} has plans: ${next.title} · ${d}. wanna come?`, locked: false };
   if (next.kind === "locked" && prev?.kind === "mine") return { title: where, body: `${n} is joining ${next.title} · ${d}. it's a group thing now ✦`, locked: true };
   if (next.kind === "locked" && prev?.kind !== "locked") return { title: where, body: `it's happening ✦ ${next.title} · ${d}${next.tickets ? " · grab tickets" : next.link ? " · rsvp at the link" : ""}`, locked: true };
-  if (!prev && next.kind === "idea") return { title: where, body: next.dates.length > 1 ? `${n} floated ${next.title}: which day works? ${next.dates.map((x: string) => shortDate(x).split(",")[0] + " " + Number(x.slice(8))).join(", ")}${next.voteBy ? " · vote by " + shortDate(next.voteBy).split(",")[0] : ""}` : `${n} floated an idea: ${next.title}? · ${d}`, locked: false };
+  if (!prev && next.kind === "idea") return { title: where, body: next.dates.length > 1 ? `${n} floated ${next.title}: which day works? ${next.dates.map((x: string) => shortDate(x).split(",")[0] + " " + Number(x.slice(5, 7)) + "/" + Number(x.slice(8))).join(", ")}${next.voteBy ? " · vote by " + shortDate(next.voteBy).split(",")[0] : ""}` : `${n} floated an idea: ${next.title}? · ${d}`, locked: false };
   return null;
 }
 
@@ -292,7 +292,7 @@ async function runCron(kind: string) {
       const t = await tally(p);
       await s.setJSON(`x/${id}`, { ...p, remindedFor: now });
       const who = await audienceOf(p); t.voted.forEach((v) => who.delete(v));
-      await notify(who, "", "⏰ voting closes tonight", `${p.title}: ${dayName(t.top)} ${Number(t.top.slice(8))} is winning. last call to vote`, false, planUrl(p)); n++;
+      await notify(who, "", "⏰ voting closes tonight", `${p.title}: ${dayName(t.top)} ${Number(t.top.slice(5, 7))}/${Number(t.top.slice(8))} is winning. last call to vote`, false, planUrl(p)); n++;
     }
   }
   return n;
@@ -314,7 +314,7 @@ async function sharePage(url: URL, gid: string) {
       const t = await tally(p);
       if (p.kind === "idea" && p.dates.length > 1) {
         title = `${p.vibe ? p.vibe + " " : ""}${p.title}? · which day works?`;
-        desc = `${p.dates.map((d: string) => dayName(d) + " " + Number(d.slice(8))).join(" · ")} · ${t.voted.length} voted${p.voteBy ? " · vote by " + dayName(p.voteBy) : ""}`;
+        desc = `${p.dates.map((d: string) => dayName(d) + " " + Number(d.slice(5, 7)) + "/" + Number(d.slice(8))).join(" · ")} · ${t.voted.length} voted${p.voteBy ? " · vote by " + dayName(p.voteBy) : ""}`;
       } else {
         const going = new Set<string>([p.owner]); t.users.forEach((u) => { if ((u.reactions || {})[p.id] === "down") going.add(u.id); });
         title = `${p.vibe ? p.vibe + " " : ""}${p.title} · ${shortDate(p.dates[0])}`;
@@ -1058,7 +1058,7 @@ export default async function handle(req: Request): Promise<Response> {
       if (wait > 0) return bad(`u can nudge again in ${Math.ceil(wait / 3600e3)}h`);
       await s.setJSON(`x/${b}`, { ...prev, nudgedAt: Date.now() });
       const me: any = await getJ(`u/${uid}`);
-      const days = prev.dates.map((d: string) => dayName(d) + " " + Number(d.slice(8)));
+      const days = prev.dates.map((d: string) => dayName(d) + " " + Number(d.slice(5, 7)) + "/" + Number(d.slice(8)));
       await notify(withPush, uid, `${me?.name || "someone"}'s waiting on u 👀`, `which day works for ${prev.title}? ${days.slice(0, -1).join(", ")}${days.length > 1 ? " or " : ""}${days[days.length - 1]}${prev.voteBy ? " · vote by " + dayName(prev.voteBy) : ""}`, false, planUrl(prev));
       return json({ pinged: withPush.size });
     }

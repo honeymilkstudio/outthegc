@@ -2078,7 +2078,7 @@ $('#p-photo-rm').onclick=()=>{pPhoto=null;pPhotoDrop=true;pPhotoPrev(editing)};
 const votesOf=(p,id)=>((p&&p.votes)||{})[id]||[];
 const everyone=()=>[...S.people.filter(p=>p.id!==S.me.id),S.me];
 const isVote=pl=>!!pl&&pl.kind==='idea'&&pl.dates.length>1&&!pl.cancelled;
-const dayLbl=k=>{const d=parse(k);return d.toLocaleDateString(undefined,{weekday:'short'}).toLowerCase()+' '+d.getDate()};
+const dayLbl=k=>{const d=parse(k);return d.toLocaleDateString(undefined,{weekday:'short'}).toLowerCase()+' '+(d.getMonth()+1)+'/'+d.getDate()};
 function voteTally(pl){const c={},who={};pl.dates.forEach(d=>{c[d]=0;who[d]=[]});let voted=0;
   for(const p of everyone()){const v=votesOf(p,pl.id);if(v.length)voted++;v.forEach(d=>{if(d in c){c[d]++;who[d].push(p)}})}
   const fr=d=>everyone().filter(p=>st(p,d)==='free').length;
