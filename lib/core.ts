@@ -556,7 +556,7 @@ export default async function handle(req: Request): Promise<Response> {
     const g: any = b ? await getJ(`g/${b}`) : null;
     return new Response(JSON.stringify({
       name: g ? g.name : "outthegc", short_name: (g ? g.name : "otgc").slice(0, 12), description: "plans for the group chat",
-      start_url: g ? `/g/${g.id}` : "/", scope: "/", display: "standalone", background_color: "#f7f5f0", theme_color: "#1c0a14",
+      start_url: g ? `/g/${g.id}` : "/", scope: "/", display: "standalone", background_color: "#140f1c", theme_color: "#140f1c",
       icons: [
         ...(g?.photoV ? [{ src: `/api/g/${g.id}/photo?v=${g.photoV}`, sizes: "512x512", type: "image/jpeg" }] : []),
         { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
