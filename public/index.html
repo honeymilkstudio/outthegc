@@ -506,6 +506,10 @@ body.newlook.feedon .appdeco{display:none!important}
 body.newlook #app button,body.newlook #app .btn,body.newlook dialog button{font-family:Inter,Archivo,sans-serif}
 #pf-prev .dot{margin-right:0}
 @media(max-width:860px){.newlook.feedon #app .tabs{display:none}}
+
+.calplans{margin-top:34px}.cph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.cph h2{margin:0;font:900 28px Fraunces,Georgia,serif;font-stretch:normal;letter-spacing:-.02em}
+.newlook #app .panel > .card:has(#planlist){display:none}
+.newlook .pc .cover{max-height:170px;object-fit:cover}
 /* settings */
 #setdlg{width:min(980px,calc(100vw - 32px));max-width:none;padding:0;border-radius:28px;background:#1a1424;color:#fbf2f4;border:1px solid #2e2440}
 #setdlg::backdrop{background:rgba(8,3,6,.7);backdrop-filter:blur(3px)}
@@ -921,6 +925,7 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
           </div>
         </aside>
       </div>
+      <section id="calplans" class="calplans" hidden aria-labelledby="calplans-h"><div class="cph"><h2 id="calplans-h">the plans</h2><button class="lime sm" id="cp-new">+ float a plan</button></div><div class="fgrid" id="calgrid"></div></section>
     </div>
   </main>
   <div class="bottombar sticky" id="mobilebar">
@@ -1556,7 +1561,7 @@ function renderSide(){
   bindPlans($('#planlist'));
   $('#m-idea').hidden=!g;
 }
-function renderAll(){if(!S.me)return;document.body.classList.toggle('feedon',feedOn());renderTabs();renderHero();renderCal();renderDay();renderSide();if(feedOn())renderFeed()}
+function renderAll(){if(!S.me)return;document.body.classList.toggle('feedon',feedOn());renderTabs();renderHero();renderCal();renderDay();renderSide();if(feedOn())renderFeed();renderCalPlans()}
 let homeView='feed',feedF='up';
 const feedOn=()=>document.body.classList.contains('newlook')&&ctx==='home'&&homeView==='feed';
 function renderFeed(){
@@ -1568,6 +1573,10 @@ function renderFeed(){
   let list=feedF==='past'?past:feedF==='ideas'?up.filter(p=>p.kind==='idea'):feedF.startsWith('g:')?up.filter(p=>(p.audience?.groups||[]).includes(feedF.slice(2))):up.filter(p=>p.kind!=='idea');
   const first=p=>p.dates.filter(d=>d>=tkey).sort()[0]||p.dates.slice().sort().pop();
   list=list.slice().sort((a,b)=>feedF==='past'?first(b).localeCompare(first(a)):first(a).localeCompare(first(b)));
+  planCards($('#fgrid'),list,feedF==='past');
+}
+const firstDate=p=>p.dates.filter(d=>d>=tkey).sort()[0]||p.dates.slice().sort().pop();
+function planCards(root,list,past){const first=firstDate;
   const card=(pl,i)=>{const r=reactsFor(pl.id),mine=(S.me.reactions||{})[pl.id]||'',isOwner=pl.owner===S.me.id;
     const g=(pl.audience?.groups||[]).map(x=>G[x]).find(Boolean);
     const d=first(pl),dd=parse(d),wk=dd.toLocaleDateString(undefined,{weekday:'short'}).toLowerCase();
@@ -1583,15 +1592,21 @@ function renderFeed(){
     const sub=[g?g.name:(pl.kind==='mine'?(isOwner?'ur own plans':person(pl.owner).name+"'s plans"):'friends'),pl.location].filter(Boolean).join(' · ');
     const read=`${going.length} ${pl.kind==='idea'?'down':'pulling up'}${r.maybe.length?' · '+r.maybe.length+' maybe':''}${pl.kind==='idea'?' · idea from '+(isOwner?'u':person(pl.owner).name):''}`;
     const yes=pl.kind==='idea'?'🔥 down':'🙋 i\'m there';
-    const yn=pl.cancelled||feedF==='past'?'':pl.kind==='mine'&&!isOwner?`<div class="fyn"><button data-fjoin="${esc(pl.id)}">🙋 i'll come</button></div>`:isOwner&&pl.kind!=='idea'?'':`<div class="fyn"><button data-fr="${esc(pl.id)}" data-v="down" aria-pressed="${mine==='down'}">${yes}</button><button class="mb" data-fr="${esc(pl.id)}" data-v="maybe" aria-pressed="${mine==='maybe'}">🤔 maybe</button></div>`;
+    const yn=pl.cancelled||past?'':pl.kind==='mine'&&!isOwner?`<div class="fyn"><button data-fjoin="${esc(pl.id)}">🙋 i'll come</button></div>`:isOwner&&pl.kind!=='idea'?'':`<div class="fyn"><button data-fr="${esc(pl.id)}" data-v="down" aria-pressed="${mine==='down'}">${yes}</button><button class="mb" data-fr="${esc(pl.id)}" data-v="maybe" aria-pressed="${mine==='maybe'}">🤔 maybe</button></div>`;
     return`<article class="fcard"><button class="fposter" data-open="${esc(pl.id)}" aria-label="${esc(pl.title)}, ${esc(when)}. open it">${img}<span class="fwhen">${esc(when)}</span>${me}</button><div class="ftitle">${esc(pl.title)}${pl.kind==='idea'?'?':''}</div><div class="fsub">${esc(sub)}</div><div class="fread">${esc(read)}</div>${yn}</article>`};
-  const flo=feedF==='past'?'':`<button class="ffloat" id="f-float"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><b>float a plan</b><span>or start a "which day works?" and drop it in the gc</span></button>`;
-  $('#fgrid').innerHTML=(list.length?list.map(card).join(''):`<p class="fempty">${feedF==='past'?'nothing in the past yet.':'nothing here yet. float something and get the gc going.'}</p>`)+flo;
-  $('#fgrid').querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{react(b.dataset.fr,b.dataset.v);renderFeed()});
-  $('#fgrid').querySelectorAll('[data-fjoin]').forEach(b=>b.onclick=()=>joinPlan(b.dataset.fjoin));
-  $('#fgrid').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const pl=S.plans.find(p=>p.id===b.dataset.open);if(!pl)return;const g=(pl.audience?.groups||[]).find(x=>G[x]);homeView='cal';if(g)go(g);else{renderAll()}sel=first(pl);view=new Date(parse(sel).getFullYear(),parse(sel).getMonth(),1);renderAll();setTimeout(()=>{const t=$('#daycard');t&&t.scrollIntoView({behavior:'smooth',block:'start'})},60)});
-  const f=$('#f-float');if(f)f.onclick=()=>openPlan(null,'idea');
+  const flo=past?'':`<button class="ffloat" data-float="1"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><b>float a plan</b><span>or start a "which day works?" and drop it in the gc</span></button>`;
+  root.innerHTML=(list.length?list.map(card).join(''):`<p class="fempty">${past?'nothing in the past yet.':'nothing here yet. float something and get the gc going.'}</p>`)+flo;
+  root.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{react(b.dataset.fr,b.dataset.v);renderAll()});
+  root.querySelectorAll('[data-fjoin]').forEach(b=>b.onclick=()=>joinPlan(b.dataset.fjoin));
+  root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const pl=S.plans.find(p=>p.id===b.dataset.open);if(!pl)return;const d=first(pl);
+    if(feedOn()){const g=(pl.audience?.groups||[]).find(x=>G[x]);homeView='cal';if(g)go(g);else renderAll()}
+    sel=d;view=new Date(parse(d).getFullYear(),parse(d).getMonth(),1);renderAll();setTimeout(()=>{const t=$('#daycard');t&&t.scrollIntoView({behavior:'smooth',block:'start'})},60)});
+  root.querySelectorAll('[data-float]').forEach(f=>f.onclick=()=>openPlan(null,curGroup()?'idea':'idea'));
 }
+function renderCalPlans(){const sec=$('#calplans');if(!sec)return;const on=document.body.classList.contains('newlook')&&!feedOn();sec.hidden=!on;if(!on)return;
+  const all=ctxPlans(),up=all.filter(p=>p.dates.some(d=>d>=tkey));const list=up.slice().sort((a,b)=>firstDate(a).localeCompare(firstDate(b)));
+  $('#calplans-h').textContent=curGroup()?'the plans':'ur plans';
+  planCards($('#calgrid'),list,false)}
 function pick(k,jump){sel=k;if(jump){const d=parse(k);view=new Date(d.getFullYear(),d.getMonth(),1)}renderCal();renderDay()}
 
 /* my own doc: free days + reactions */
@@ -1776,6 +1791,7 @@ $('#r-bell').onclick=()=>openSettings('nt');
 [$('#r-home'),$('#t-home'),$('#r-logo')].forEach(a=>a.onclick=e=>{e.preventDefault();homeView='feed';go('home')});
 $('#r-cal').onclick=$('#t-cal').onclick=()=>{homeView='cal';go('home')};
 $('#r-gear').onclick=()=>openSettings('pf');
+$('#cp-new').onclick=()=>openPlan(null,'idea');
 $('#r-plan').onclick=$('#t-plan').onclick=()=>openPlan(null,curGroup()?'idea':'mine');
 $('#t-groups').onclick=()=>{scrollTo({top:0,behavior:'smooth'});const t=$('#tabs');t&&t.animate([{transform:'scale(1.03)'},{transform:'none'}],{duration:300})};
 $('#mechip').onclick=()=>openMe(false);$('#me-x').onclick=()=>md.close();
