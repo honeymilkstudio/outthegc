@@ -574,7 +574,8 @@ async function snapshot(uid: string) {
   const people = (await Promise.all([...uids].map((u) => getJ(`u/${u}`)))).filter(Boolean).map((u: any) => publicUser(u, visible));
   return {
     me: { id: me.id, name: me.name, handle: me.handle || "", color: me.color, photoV: me.photoV || 0, days: me.days || {}, reactions: me.reactions || {}, votes: me.votes || {}, push: me.push || "all" },
-    groups: groups.map((g) => ({ id: g.id, name: g.name, emoji: g.emoji || "", photoV: g.photoV || 0, members: g.members, admins: g.admins, created: g.created })),
+    groups: await Promise.all(groups.map(async (g) => ({ id: g.id, name: g.name, emoji: g.emoji || "", photoV: g.photoV || 0, members: g.members, admins: g.admins, created: g.created,
+      jar: ((await Promise.all((await keysUnder(`jar/${g.id}/`)).map((k) => getJ(`jar/${g.id}/${k}`)))).filter((x: any) => x && !x.used) as any[]).sort((a, b) => (b.fire?.length || 0) - (a.fire?.length || 0) || b.t - a.t) }))),
     friends: fids, people, plans,
   };
 }
@@ -969,6 +970,30 @@ export default async function handle(req: Request): Promise<Response> {
       g.photoV = Date.now(); await s.setJSON(`g/${b}`, g);
       return json({ photoV: g.photoV });
     }
+    // ideas jar: someday ideas for this group, no date yet
+    if (c === "jar" && !d && method === "POST") {
+      const text = str(body.text, 80);
+      if (!text) return bad("write the idea first");
+      if ((await keysUnder(`jar/${b}/`)).length >= 80) return bad("the jar is full. pull some out first");
+      const item = { id: rid(6), text, by: uid, t: Date.now(), fire: [uid] };
+      await s.setJSON(`jar/${b}/${item.id}`, item);
+      return json(item);
+    }
+    if (c === "jar" && d && ID.test(d)) {
+      const item: any = await getJ(`jar/${b}/${d}`);
+      if (!item) return bad("that idea's gone", 404);
+      if (method === "DELETE") {
+        if (item.by !== uid && !admin) return bad("only whoever added it can take it out");
+        await s.delete(`jar/${b}/${d}`); return json({ ok: true });
+      }
+      if (method === "POST" && body.fire !== undefined) {
+        const f = new Set<string>(item.fire || []); if (body.fire) f.add(uid); else f.delete(uid);
+        const next = { ...item, fire: [...f] }; await s.setJSON(`jar/${b}/${d}`, next); return json(next);
+      }
+      if (method === "POST" && typeof body.used === "string") {
+        const next = { ...item, used: str(body.used, 32), usedBy: uid, usedT: Date.now() }; await s.setJSON(`jar/${b}/${d}`, next); return json(next);
+      }
+    }
     if (c === "leave" && method === "POST") {
       const target = admin && typeof body.uid === "string" ? body.uid : uid; // creators can remove people
       g.members = g.members.filter((m: string) => m !== target); g.admins = g.admins.filter((m: string) => m !== target);
@@ -1130,6 +1155,7 @@ export default async function handle(req: Request): Promise<Response> {
       const g: any = await getJ(`g/${c}`); if (!g) return json({ ok: true });
       await Promise.all(g.members.map((m: string) => s.delete(`ug/${m}/${c}`)));
       for (const pid of await keysUnder(`gx/${c}/`)) { const p: any = await getJ(`x/${pid}`); if (p) { const next = { ...p, audience: { ...p.audience, groups: p.audience.groups.filter((x: string) => x !== c) } }; await s.setJSON(`x/${pid}`, next); await reindex(p, next); } }
+      for (const k of await keysUnder(`jar/${c}/`)) await s.delete(`jar/${c}/${k}`);
       await s.delete(`gp/${c}`); await s.delete(`g/${c}`); return json({ ok: true });
     }
     // full backup before big updates. leaves out secrets (sessions, passkey keys, codes, push keys).

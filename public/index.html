@@ -508,12 +508,12 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
 @keyframes tdot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-3px)}}
 .ffloat b{font:900 22px Fraunces,Georgia,serif}.ffloat span{font-size:13px;color:var(--soft)}
 .fempty{grid-column:1/-1;color:var(--soft);padding:10px 0}
-body.newlook.feedon #htitle{font-family:Fraunces,Georgia,serif;font-weight:900;font-stretch:normal;font-variation-settings:normal;background:none;-webkit-text-fill-color:currentColor;color:var(--ink);letter-spacing:-.025em;font-size:clamp(36px,5.2vw,64px)}
-body.newlook.feedon #htitle em{font-style:normal;color:var(--lime)}
-body.newlook.feedon .appdeco{display:none!important}
+body.newlook.feedon #htitle,body.newlook.gcson #htitle{font-family:Fraunces,Georgia,serif;font-weight:900;font-stretch:normal;font-variation-settings:normal;background:none;-webkit-text-fill-color:currentColor;color:var(--ink);letter-spacing:-.025em;font-size:clamp(36px,5.2vw,64px)}
+body.newlook.feedon #htitle em,body.newlook.gcson #htitle em{font-style:normal;color:var(--lime)}
+body.newlook.feedon .appdeco,body.newlook.gcson .appdeco{display:none!important}
 body.newlook #app button,body.newlook #app .btn,body.newlook dialog button{font-family:Inter,Archivo,sans-serif}
 #pf-prev .dot{margin-right:0}
-@media(max-width:860px){.newlook.feedon #app .tabs{display:none}}
+@media(max-width:860px){.newlook.feedon #app .tabs,.newlook.gcson #app .tabs{display:none}}
 
 .calplans{margin-top:34px}.cph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.cph h2{margin:0;font:900 28px Fraunces,Georgia,serif;font-stretch:normal;letter-spacing:-.02em}
 .newlook #app .panel > .card:has(#planlist){display:none}
@@ -589,6 +589,61 @@ body.newlook .lpfoot{background:#0e0a14;color:#9c8fb2}
 body.newlook .skypage h3{font-family:Inter,sans-serif;font-stretch:normal;font-weight:800;letter-spacing:-.01em}
 body.newlook .lpfoot .bigmark{color:#241c30}
 body.newlook .lpfoot .bigmark::before{display:none}
+
+/* ===== labeled nav + group chats page + ideas jar ===== */
+.rsec,.rml{display:none}
+@media(min-width:861px){
+  body.newlook .rail{width:240px;align-items:stretch;padding-left:14px;padding-right:14px;gap:3px;overflow-y:auto}
+  body.newlook #app{padding-left:240px}
+  body.newlook .rmark{width:auto;height:auto;background:none;color:#f3eef8;display:flex;align-items:center;gap:10px;margin:0 4px 16px;font:900 24px Fraunces,Georgia,serif;letter-spacing:-.02em}
+  body.newlook .rmark .rmi{width:36px;height:36px;border-radius:10px;background:url(/icon-192.png?v=2) center/cover;font-size:0;flex:none}
+  body.newlook .rml{display:inline}
+  body.newlook .rail .rico{width:100%;height:auto;min-height:44px;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:7px 10px;border-radius:14px;color:#cbbfdc}
+  body.newlook .rail .rico svg{width:22px;height:22px;flex:none;margin:0 4px}
+  body.newlook .rail .rico .tip{position:static;opacity:1;transform:none;background:none;color:inherit;font:600 15px Inter,sans-serif;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;text-align:left}
+  body.newlook .rail .rico.on{background:#f3eef8;color:#140f1c;box-shadow:none;border-radius:18px 18px 18px 5px}
+  body.newlook .rail .rico.grp{background:transparent;overflow:visible}.newlook .rail .rico.grp.on{background:#f3eef8;box-shadow:none}
+  body.newlook .rail .gi{width:30px;height:30px;border-radius:10px;overflow:hidden;display:grid;place-items:center;background:#221a2e;font-size:16px;flex:none}.newlook .rail .gi img{width:100%;height:100%;object-fit:cover}
+  body.newlook .rail .rbadge{background:#ff5ab4;color:#140f1c;font:800 11px Inter,sans-serif;border-radius:999px;padding:2px 7px;flex:none}
+  body.newlook .rail .rico.newg{border:1.5px dashed #3a2e4c;font-size:15px}
+  body.newlook .rail .rico.add{background:#b77cff;color:#140f1c;justify-content:center;border-radius:999px;margin-top:6px}.newlook .rail .rico.add .tip{flex:none}
+  body.newlook .rail .rgroups{align-items:stretch;gap:3px;overflow:visible}
+  body.newlook .rail .rsep{width:auto;margin:6px 6px}
+  body.newlook .rsec{display:flex;justify-content:space-between;font:800 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8c7fa0;margin:14px 10px 4px}
+  body.newlook .rail .rme{width:100%;height:auto;min-height:46px;border-radius:14px;display:flex;align-items:center;gap:12px;padding:6px 10px;color:#cbbfdc;font:600 15px Inter,sans-serif}
+  body.newlook .rail .rme .dot{width:32px!important;height:32px!important;font-size:13px}
+  body.newlook .rail .rme:hover{background:#221a2e;transform:none}
+}
+.newlook .tabbar .rico{flex-direction:column;gap:2px;height:auto;min-height:52px;width:62px}
+.newlook .tabbar .rico[data-l]::after{content:attr(data-l);font:700 10px Inter,sans-serif}
+.newlook .tabbar .rico.add{width:52px;min-height:44px;height:44px}
+#gcpage{display:none}
+.newlook.gcson #gcpage{display:block}
+.newlook.gcson #app main .grid,.newlook.gcson #feed,.newlook.gcson #calplans,.newlook.gcson #jarsec,.newlook.gcson #mobilebar{display:none!important}
+.gcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.gccard{background:var(--card);border:1px solid var(--line);border-radius:24px 24px 24px 6px;padding:16px;display:flex;flex-direction:column;gap:12px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;min-height:0;width:100%;align-items:stretch}
+.gccard:hover{border-color:#b77cff;transform:translateY(-2px)}
+.gctop{display:flex;gap:14px;align-items:center}
+.gcav{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:#2a2038;flex:none;overflow:hidden;box-shadow:0 0 0 3px var(--lime)}.gcav img{width:100%;height:100%;object-fit:cover}
+.gctop b{font-size:18px;display:block}.gctop small{color:var(--soft);font-size:13px}
+.gcfaces{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--soft)}.gcfaces .fs{display:flex}.gcfaces .dot{width:24px!important;height:24px!important;font-size:10px;margin-right:-8px;box-shadow:0 0 0 2px var(--card)}
+.gcnext{background:#221a2e;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:14px}
+.gcd{background:#f3eef8;color:#140f1c;border-radius:12px 12px 12px 3px;padding:4px 8px;font:900 16px/1 Fraunces,Georgia,serif;text-align:center;min-width:40px}.gcd small{display:block;font:800 9px Inter,sans-serif;color:#b77cff}
+.gcd.none{background:#2a2038;color:var(--soft)}
+.gcpills{display:flex;gap:6px;flex-wrap:wrap}.gcp{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:#2a2038;color:#e6d9f2}.gcp.v{background:var(--lime);color:#140f1c}.gcp.n{background:#ff5ab4;color:#140f1c}
+.gcadd{border-style:dashed;align-items:center;justify-content:center;text-align:center;color:var(--soft);min-height:200px}.gcadd b{font:900 22px Fraunces,Georgia,serif;color:var(--ink);display:block}
+.jarsec{margin-top:40px}
+.jaradd{display:flex;gap:8px;margin:0 0 14px}.jaradd input{flex:1;min-width:0}
+.slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.slip{background:#d4ff5a;color:#140f1c;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.slip:nth-child(4n+2){background:#c9b0ff}.slip:nth-child(4n+3){background:#9fd8ef}.slip:nth-child(4n+4){background:#ffd58a}
+.slip:nth-child(odd){transform:rotate(-.8deg)}.slip:nth-child(even){transform:rotate(.8deg)}
+.slip b{font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.slip .sm2{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;opacity:.85}
+.slip button{min-height:32px;padding:4px 10px;font:800 12px Inter,sans-serif;border-radius:999px;background:rgba(20,15,28,.12);border:0;color:#140f1c}
+.slip button[aria-pressed="true"]{background:#140f1c;color:#fff}
+.slip .sm2 .sp{flex:1}
+.jarempty{color:var(--soft);grid-column:1/-1}
 /* settings */
 #setdlg{width:min(980px,calc(100vw - 32px));max-width:none;padding:0;border-radius:28px;background:#1a1424;color:#fbf2f4;border:1px solid #2e2440}
 #setdlg::backdrop{background:rgba(8,3,6,.7);backdrop-filter:blur(3px)}
@@ -928,10 +983,11 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
 <div id="app" hidden>
   <a href="#cal" class="skip">skip to the calendar</a>
   <nav class="rail" aria-label="Main">
-    <a href="/" class="rmark" id="r-logo" aria-label="outthegc home">otgc</a>
+    <a href="/" class="rmark" id="r-logo" aria-label="outthegc home"><span class="rmi">otgc</span><span class="rml">outthegc</span></a>
     <a href="/" class="rico" id="r-home" aria-label="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span class="tip">home</span></a>
     <button class="rico" id="r-cal" aria-label="my calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="tip">my calendar</span></button>
-    <div class="rsep"></div>
+    <div class="rsec"><span>ur group chats</span><span id="r-gcount"></span></div>
+    <button class="rico" id="r-gcs" aria-label="all group chats"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="tip">all group chats</span></button>
     <div class="rgroups" id="r-groups"></div>
     <div class="rsep"></div>
     <button class="rico add" id="r-plan" aria-label="new plan"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="tip">new plan</span></button>
@@ -941,10 +997,10 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
     <button class="rme" id="r-me" aria-label="you"></button>
   </nav>
   <nav class="tabbar" aria-label="Main">
-    <a href="/" class="rico" id="t-home" aria-label="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></a>
-    <button class="rico" id="t-groups" aria-label="groups"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 15c3 0 6 1.5 6 5"/></svg></button>
+    <a href="/" class="rico" id="t-home" aria-label="home" data-l="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg></a>
+    <button class="rico" id="t-groups" aria-label="group chats" data-l="gcs"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 15c3 0 6 1.5 6 5"/></svg></button>
     <button class="rico add" id="t-plan" aria-label="new plan"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-    <button class="rico" id="t-cal" aria-label="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
+    <button class="rico" id="t-cal" aria-label="calendar" data-l="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
     <button class="rme" id="t-me" aria-label="you"></button>
   </nav>
   <header class="band gut">
@@ -973,6 +1029,7 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
       <div id="notice" hidden class="banner"></div>
       <div class="card" id="needhandle" hidden style="margin-bottom:20px;display:grid;gap:8px;max-width:620px"><b style="font-size:18px">pick ur @username</b><span class="muted">so friends can tell u apart from anyone else with ur name.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="at" style="flex:1 1 200px"><span>@</span><input id="nh-handle" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="kyra.h"></div><button class="dark" id="nh-save">save</button></div><div class="hstat" id="nh-stat"></div></div>
       <div id="emptycard"></div>
+      <section id="gcpage" aria-label="ur group chats"><div class="gcgrid" id="gcgrid"></div></section>
       <section id="feed" aria-label="plans"><div class="fchips" id="fchips" role="group" aria-label="show"></div><div class="fgrid" id="fgrid"></div></section>
       <div class="grid">
         <section>
@@ -1005,6 +1062,9 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
         </aside>
       </div>
       <section id="calplans" class="calplans" hidden aria-labelledby="calplans-h"><div class="cph"><h2 id="calplans-h">the plans</h2><button class="lime sm" id="cp-new">+ float a plan</button></div><div class="fgrid" id="calgrid"></div></section>
+      <section id="jarsec" class="jarsec" hidden aria-labelledby="jar-h"><div class="cph"><div><h2 id="jar-h">🫙 ideas jar</h2><p class="muted" style="margin:4px 0 0">someday ideas for this gc. no date yet. 🔥 the ones u want most.</p></div><button class="lime sm" id="jar-pull">🎲 pull one out</button></div>
+        <form class="jaradd" id="jar-form"><input id="jar-in" maxlength="80" placeholder="add an idea: thrifting in fishtown, that new ramen spot…" aria-label="add an idea to the jar"><button class="dark sm" id="jar-add">add</button></form>
+        <div class="slips" id="jar-list"></div></section>
     </div>
   </main>
   <div class="bottombar sticky" id="mobilebar">
@@ -1516,11 +1576,13 @@ function renderTabs(){
     `<button class="tab add" id="tab-new">+ new group</button>`;
   $('#tabs').querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go)});
   $('#tab-new').onclick=()=>{$('#ngform').reset();$('#ng-err').hidden=true;$('#ngdlg').showModal()};
-  const me=dotHTML(S.me);$('#r-me').innerHTML=me;$('#t-me').innerHTML=me;
-  const nl=document.body.classList.contains('newlook'),hf=ctx==='home'&&(!nl||homeView==='feed'),hc=ctx==='home'&&nl&&homeView==='cal';
+  const me=dotHTML(S.me);$('#t-me').innerHTML=me;
+  const nl=document.body.classList.contains('newlook'),hf=ctx==='home'&&(!nl||homeView==='feed'),hc=ctx==='home'&&nl&&homeView==='cal',hg=ctx==='home'&&nl&&homeView==='gcs';
+  $('#r-gcs').classList.toggle('on',hg);$('#r-gcs').toggleAttribute('aria-current',hg);
   $('#r-home').classList.toggle('on',hf);$('#r-home').toggleAttribute('aria-current',hf);$('#t-home').classList.toggle('on',hf);
-  $('#r-cal').classList.toggle('on',hc);$('#t-cal').classList.toggle('on',hc);$('#t-groups').classList.toggle('on',ctx!=='home');
-  $('#r-groups').innerHTML=S.groups.slice().sort((a,b)=>a.created-b.created).map(g=>`<a class="rico grp ${ctx===g.id?'on':''}" ${ctx===g.id?'aria-current="page"':''} href="/g/${esc(g.id)}" data-go="${esc(g.id)}" aria-label="${esc(g.name)}">${gIcon(g)}<span class="tip">${esc(g.name)}</span></a>`).join('')+`<button class="rico newg" id="r-newg" aria-label="new group">+<span class="tip">new group</span></button>`;
+  $('#r-cal').classList.toggle('on',hc);$('#t-cal').classList.toggle('on',hc);$('#t-groups').classList.toggle('on',ctx!=='home'||hg);
+  $('#r-groups').innerHTML=S.groups.slice().sort((a,b)=>a.created-b.created).map(g=>{const n=needsMe(g.id);return`<a class="rico grp ${ctx===g.id?'on':''}" ${ctx===g.id?'aria-current="page"':''} href="/g/${esc(g.id)}" data-go="${esc(g.id)}" aria-label="${esc(g.name)}${n?', '+n+' need u':''}"><span class="gi">${gIcon(g)}</span><span class="tip">${esc(g.name)}</span>${n?`<span class="rbadge">${n}</span>`:''}</a>`}).join('')+`<button class="rico newg" id="r-newg" aria-label="new group chat"><span class="gi" style="background:none">＋</span><span class="tip">new group chat</span></button>`;
+  $('#r-gcount').textContent=S.groups.length||'';$('#r-me').innerHTML=dotHTML(S.me)+`<span class="tip" style="position:static;opacity:1;background:none;color:inherit;padding:0">${esc(S.me.name)}</span>`;
   $('#r-groups').querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.go)});
   $('#r-newg').onclick=()=>$('#tab-new').click();
 }
@@ -1647,7 +1709,36 @@ function renderSide(){
   bindPlans($('#planlist'));
   $('#m-idea').hidden=!g;
 }
-function renderAll(){if(!S.me)return;document.body.classList.toggle('feedon',feedOn());renderTabs();renderHero();renderCal();renderDay();renderSide();if(feedOn())renderFeed();renderCalPlans()}
+function renderAll(){if(!S.me)return;document.body.classList.toggle('feedon',feedOn());document.body.classList.toggle('gcson',gcsOn());renderTabs();renderHero();renderCal();renderDay();renderSide();if(feedOn())renderFeed();renderCalPlans();if(gcsOn())renderGcs();renderJar()}
+const gcsOn=()=>document.body.classList.contains('newlook')&&ctx==='home'&&homeView==='gcs';
+function needsMe(gid){return S.plans.filter(p=>(p.audience?.groups||[]).includes(gid)&&!p.cancelled&&p.dates.some(d=>d>=tkey)&&p.owner!==S.me.id&&(isVote(p)?!votesOf(S.me,p.id).length:p.kind==='idea'&&!(S.me.reactions||{})[p.id])).length}
+function bestFree(g){let best=null;for(let i=0;i<14;i++){const d=new Date(today);d.setDate(d.getDate()+i);const k=key(d);const n=g.members.filter(m=>st(m===S.me.id?S.me:person(m),k)==='free').length;if(!best||n>best.n)best={k,n}}return best&&best.n>=2?best:null}
+function renderGcs(){
+  $('#htitle').innerHTML='ur <em>group chats</em>';$('#hsub').textContent='each one is a group from ur real chats. tap one to see its calendar, plans + ideas jar.';
+  $('#heroact').innerHTML=`<button class="lime" id="h-newgc">+ new group chat</button>`;$('#h-newgc').onclick=()=>$('#tab-new').click();
+  const gs=S.groups.slice().sort((a,b)=>a.created-b.created);
+  $('#gcgrid').innerHTML=gs.map(g=>{const admin=(g.admins||[]).includes(S.me.id),ms=g.members.map(person),others=ms.filter(p=>p.id!==S.me.id);
+    const up=S.plans.filter(p=>(p.audience?.groups||[]).includes(g.id)&&!p.cancelled&&p.kind!=='idea'&&p.dates[0]>=tkey).sort((a,b)=>a.dates[0].localeCompare(b.dates[0]));const nx=up[0];
+    let next;if(nx){const r=reactsFor(nx.id);const going=new Set(r.down.map(p=>p.id));if(!r.maybe.concat(r.pass).some(p=>p.id===nx.owner))going.add(nx.owner);const d=parse(nx.dates[0]);next=`<div class="gcnext"><span class="gcd"><small>${esc(d.toLocaleDateString(undefined,{weekday:'short'}).toLowerCase())}</small>${d.getDate()}</span><div><b>${esc(nx.title)}</b><br><span class="muted" style="font-size:12px">next plan · ${going.size} pulling up</span></div></div>`}
+    else next=`<div class="gcnext" style="opacity:.85"><span class="gcd none"><small>—</small>?</span><div><b>no plans yet</b><br><span class="muted" style="font-size:12px">float something to get it going</span></div></div>`;
+    const nv=S.plans.filter(p=>(p.audience?.groups||[]).includes(g.id)&&isVote(p)&&p.dates.some(d=>d>=tkey)&&!votesOf(S.me,p.id).length).length,need=needsMe(g.id),bf=bestFree(g),jar=(g.jar||[]).length;
+    const pills=[nv?`<span class="gcp v">🗳 ${nv} vote${nv>1?'s':''} need${nv>1?'':'s'} u</span>`:'',bf?`<span class="gcp">🟢 ${bf.n} free ${esc(parse(bf.k).toLocaleDateString(undefined,{weekday:'short'}).toLowerCase())}</span>`:'',jar?`<span class="gcp">🫙 ${jar} in the jar</span>`:''].join('');
+    return`<button class="gccard" data-gc="${esc(g.id)}" aria-label="${esc(g.name)}, ${g.members.length} people${need?', '+need+' need u':''}"><div class="gctop"><span class="gcav">${gIcon(g)}</span><div><b>${esc(g.name)}</b><small>${g.members.length} ${g.members.length===1?'person':'people'}${admin?' · u made it':''}</small></div>${need?`<span class="gcp n" style="margin-left:auto">${need} new</span>`:''}</div>
+      <div class="gcfaces"><span class="fs">${ms.slice(0,5).map(dotHTML).join('')}</span><span>${esc(others.slice(0,3).map(p=>p.name).join(', ')||'just u so far')}${others.length>3?' +'+(others.length-3):''}</span></div>${next}${pills?`<div class="gcpills">${pills}</div>`:''}</button>`}).join('')+`<button class="gccard gcadd" id="gc-new"><div><b>＋ new group chat</b>name it after ur real gc,<br>add a pic, send the invite link</div></button>`;
+  $('#gcgrid').querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>{homeView='cal';go(b.dataset.gc)});$('#gc-new').onclick=()=>$('#tab-new').click();
+}
+let pendingJar=null;
+function renderJar(){const sec=$('#jarsec');const g=curGroup();const on=document.body.classList.contains('newlook')&&!!g;sec.hidden=!on;if(!on)return;
+  const items=g.jar||[];const admin=(g.admins||[]).includes(S.me.id);
+  $('#jar-list').innerHTML=items.length?items.map(it=>{const f=(it.fire||[]).includes(S.me.id);return`<div class="slip"><b>${esc(it.text)}</b><div class="sm2"><span>${esc(it.by===S.me.id?'u':person(it.by).name)}</span><span class="sp"></span><button data-jf="${esc(it.id)}" aria-pressed="${f}" aria-label="want this${f?', on':''}">🔥 ${(it.fire||[]).length}</button><button data-jp="${esc(it.id)}">float it</button>${it.by===S.me.id||admin?`<button data-jd="${esc(it.id)}" aria-label="take it out">✕</button>`:''}</div></div>`}).join(''):`<p class="jarempty">the jar's empty. add the stuff u keep saying "we should do that sometime" about.</p>`;
+  $('#jar-pull').hidden=!items.length;
+  $('#jar-list').querySelectorAll('[data-jf]').forEach(b=>b.onclick=async()=>{const it=items.find(x=>x.id===b.dataset.jf);const on=!(it.fire||[]).includes(S.me.id);it.fire=on?[...(it.fire||[]),S.me.id]:(it.fire||[]).filter(x=>x!==S.me.id);renderJar();try{await api('g/'+g.id+'/jar/'+it.id,{method:'POST',body:{fire:on}})}catch(e){toast(e.message)}});
+  $('#jar-list').querySelectorAll('[data-jd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='sure?';return}g.jar=items.filter(x=>x.id!==b.dataset.jd);renderJar();try{await api('g/'+g.id+'/jar/'+b.dataset.jd,{method:'DELETE'})}catch(e){toast(e.message);sync()}});
+  $('#jar-list').querySelectorAll('[data-jp]').forEach(b=>b.onclick=()=>floatFromJar(g,items.find(x=>x.id===b.dataset.jp)));
+}
+function floatFromJar(g,it){if(!it)return;openPlan(null,'idea');pendingJar={g:g.id,id:it.id};$('#p-title').value=it.text;const bf=bestFree(g);if(bf){setDates([bf.k]);}toast(bf?`floating it for ${dayLbl(bf.k)}, the day most of u are free`:'pick a day or a few');}
+$('#jar-pull').onclick=()=>{const g=curGroup();const items=g?.jar||[];if(!items.length)return;const w=items.map(x=>(x.fire||[]).length+1),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,pick=items[0];for(let i=0;i<items.length;i++){r-=w[i];if(r<=0){pick=items[i];break}}toast('🎲 '+pick.text);floatFromJar(g,pick)};
+$('#jar-form').addEventListener('submit',async e=>{e.preventDefault();const g=curGroup();const t=$('#jar-in').value.trim();if(!g||!t)return;$('#jar-in').value='';try{const it=await api('g/'+g.id+'/jar',{method:'POST',body:{text:t}});g.jar=[it,...(g.jar||[])];renderJar();toast('in the jar 🫙')}catch(err){toast(err.message)}});
 let homeView='feed',feedF='up';
 const feedOn=()=>document.body.classList.contains('newlook')&&ctx==='home'&&homeView==='feed';
 function renderFeed(){
@@ -1798,7 +1889,7 @@ function openPlan(pl,k,day){
   editing=pl||null;$('#pform').reset();$('#p-err').hidden=true;
   const d=day||(sel>=tkey?sel:tkey);
   setDates(pl?(pl.dates.filter(x=>x>=tkey).length?pl.dates.filter(x=>x>=tkey):[tkey]):[d]);
-  pPhoto=null;pPhotoDrop=false;pPhotoPrev(pl);pVoteBy=pl?.voteBy||'';
+  pPhoto=null;pPhotoDrop=false;pPhotoPrev(pl);pVoteBy=pl?.voteBy||'';pendingJar=null;
   $('#p-title').value=pl?pl.title:'';$('#p-title').dataset.auto='0';$('#p-slot').value=pl?pl.slot:'';$('#p-time').value=pl?pl.time:'';$('#p-link').value=pl?pl.link:'';$('#p-note').value=pl?pl.note:'';
   $('#time-other').hidden=true;renderWhen();
   vibe=pl?.vibe||'';renderVibes();unf={image:pl?.image||'',location:pl?.location||''};$('#p-tickets').value=pl?.tickets||'';lastUnf=pl?.link||'';showPreview(null);
@@ -1825,6 +1916,7 @@ $('#pform').onsubmit=async e=>{e.preventDefault();const er=$('#p-err');er.hidden
     else if(pPhotoDrop&&saved.photoV){try{saved=await api('plans/'+saved.id+'/photo',{method:'POST',body:{remove:true}})}catch{}}
     S.plans=S.plans.filter(p=>p.id!==saved.id).concat(saved);
     if(!editing&&isVote(saved))setTimeout(()=>openVote(saved.id,true),450);
+    if(!editing&&pendingJar){const pj=pendingJar;pendingJar=null;api('g/'+pj.g+'/jar/'+pj.id,{method:'POST',body:{used:saved.id}}).then(()=>sync()).catch(()=>{})}
     if(!editing){S.me.reactions={...(S.me.reactions||{}),[saved.id]:'down'};queueSave()}
     pd.close();pick(saved.dates[0],true);renderSide();toast(kind==='locked'?'locked in ✦':kind==='mine'?(saved.audience.groups.length||saved.audience.people.length||saved.audience.friends?'shared ✦':'saved, only u can see it'):'idea floated');if(nowLocked)confetti()}
   catch(err){er.textContent=err.message;er.hidden=false}finally{btn.disabled=false}};
@@ -1889,10 +1981,11 @@ $('#r-me').onclick=$('#t-me').onclick=()=>openSettings('pf');
 $('#r-bell').onclick=()=>openSettings('nt');
 [$('#r-home'),$('#t-home'),$('#r-logo')].forEach(a=>a.onclick=e=>{e.preventDefault();homeView='feed';go('home')});
 $('#r-cal').onclick=$('#t-cal').onclick=()=>{homeView='cal';go('home')};
+$('#r-gcs').onclick=()=>{homeView='gcs';go('home')};
 $('#r-gear').onclick=()=>openSettings('pf');
 $('#cp-new').onclick=()=>openPlan(null,'idea');
 $('#r-plan').onclick=$('#t-plan').onclick=()=>openPlan(null,curGroup()?'idea':'mine');
-$('#t-groups').onclick=()=>{scrollTo({top:0,behavior:'smooth'});const t=$('#tabs');t&&t.animate([{transform:'scale(1.03)'},{transform:'none'}],{duration:300})};
+$('#t-groups').onclick=()=>{if(document.body.classList.contains('newlook')){homeView='gcs';go('home');return}scrollTo({top:0,behavior:'smooth'});const t=$('#tabs');t&&t.animate([{transform:'scale(1.03)'},{transform:'none'}],{duration:300})};
 $('#mechip').onclick=()=>openMe(false);$('#me-x').onclick=()=>md.close();
 $('#me-copy').onclick=async()=>{if(!store.get('pu-mylink'))await makeLink(false);copyText(`see what i'm up to on outthegc 👉 ${store.get('pu-mylink')}`,'link copied')};
 $('#me-newlink').onclick=()=>makeLink(true);
