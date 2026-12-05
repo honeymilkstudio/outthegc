@@ -1,5 +1,5 @@
 // outthegc service worker: makes it installable, opens offline to the last copy, shows push notifications.
-const SHELL = "outthegc-shell-v14";
+const SHELL = "outthegc-shell-v15";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(["/index.html", "/icon-192.png"])).then(() => self.skipWaiting()));

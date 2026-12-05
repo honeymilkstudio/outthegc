@@ -978,7 +978,7 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
   </div>
 </div>
 
-<script>try{const q=new URLSearchParams(location.search).get('look');if(q==='new')localStorage.setItem('otgc-look','new');if(q==='old')localStorage.removeItem('otgc-look');if(localStorage.getItem('otgc-look')==='new'){document.body.classList.add('newlook');const im=document.querySelector('.ph-shot');if(im)im.src='/img/app-shot-new.jpg'}}catch(e){}</script>
+<script>try{const q=new URLSearchParams(location.search).get('look');if(q==='new')localStorage.setItem('otgc-look','new');if(q==='old')localStorage.setItem('otgc-look','old');if(localStorage.getItem('otgc-look')!=='old'){document.body.classList.add('newlook');const im=document.querySelector('.ph-shot');if(im)im.src='/img/app-shot-new.jpg'}}catch(e){}</script>
 <!-- SIGNED IN -->
 <div id="app" hidden>
   <a href="#cal" class="skip">skip to the calendar</a>
@@ -1281,7 +1281,7 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
         <div class="sect"><h3>works with</h3><p class="muted" style="margin:0">screen readers (voiceover, talkback), keyboard (tab + enter), and ur phone's own text size and reduce-motion settings.</p></div>
       </div>
       <div class="setpanel" data-p="ab" hidden><h3 class="st">about outthegc</h3><p class="lead2">plans for the group chat. made in philly 💗</p>
-        <div class="sect"><a href="/privacy">privacy</a><a href="/terms">terms</a><a href="/?look=old">go back to the old look</a></div>
+        <div class="sect"><a href="/privacy">privacy</a><a href="/terms">terms</a><a href="/?look=old">switch to the old look</a></div>
       </div>
     </div>
   </div>
