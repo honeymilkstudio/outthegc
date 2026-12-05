@@ -644,6 +644,12 @@ body.newlook .lpfoot .bigmark::before{display:none}
 .slip button[aria-pressed="true"]{background:#140f1c;color:#fff}
 .slip .sm2 .sp{flex:1}
 .jarempty{color:var(--soft);grid-column:1/-1}
+
+.jarsec{margin:0 0 28px!important}
+.jarsec .cph h2{font-size:24px}
+.slips{display:flex!important;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 10px;scrollbar-width:thin}
+.slip{flex:0 0 min(260px,78vw);scroll-snap-align:start}
+.slips .jarempty{flex:1}
 /* settings */
 #setdlg{width:min(980px,calc(100vw - 32px));max-width:none;padding:0;border-radius:28px;background:#1a1424;color:#fbf2f4;border:1px solid #2e2440}
 #setdlg::backdrop{background:rgba(8,3,6,.7);backdrop-filter:blur(3px)}
@@ -1029,6 +1035,9 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
       <div id="notice" hidden class="banner"></div>
       <div class="card" id="needhandle" hidden style="margin-bottom:20px;display:grid;gap:8px;max-width:620px"><b style="font-size:18px">pick ur @username</b><span class="muted">so friends can tell u apart from anyone else with ur name.</span><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="at" style="flex:1 1 200px"><span>@</span><input id="nh-handle" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="kyra.h"></div><button class="dark" id="nh-save">save</button></div><div class="hstat" id="nh-stat"></div></div>
       <div id="emptycard"></div>
+      <section id="jarsec" class="jarsec" hidden aria-labelledby="jar-h"><div class="cph"><div><h2 id="jar-h">🫙 ideas jar</h2><p class="muted" style="margin:2px 0 0">someday ideas, no date yet. 🔥 the ones u want most.</p></div><div style="display:flex;gap:8px"><button class="ghost sm" id="jar-toggle" style="border:1.5px solid #3a2e4c">+ add</button><button class="lime sm" id="jar-pull">🎲 pull one out</button></div></div>
+        <form class="jaradd" id="jar-form" hidden><input id="jar-in" maxlength="80" placeholder="add an idea: thrifting in fishtown, that new ramen spot…" aria-label="add an idea to the jar"><button class="dark sm" id="jar-add">add</button></form>
+        <div class="slips" id="jar-list"></div></section>
       <section id="gcpage" aria-label="ur group chats"><div class="gcgrid" id="gcgrid"></div></section>
       <section id="feed" aria-label="plans"><div class="fchips" id="fchips" role="group" aria-label="show"></div><div class="fgrid" id="fgrid"></div></section>
       <div class="grid">
@@ -1062,9 +1071,7 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
         </aside>
       </div>
       <section id="calplans" class="calplans" hidden aria-labelledby="calplans-h"><div class="cph"><h2 id="calplans-h">the plans</h2><button class="lime sm" id="cp-new">+ float a plan</button></div><div class="fgrid" id="calgrid"></div></section>
-      <section id="jarsec" class="jarsec" hidden aria-labelledby="jar-h"><div class="cph"><div><h2 id="jar-h">🫙 ideas jar</h2><p class="muted" style="margin:4px 0 0">someday ideas for this gc. no date yet. 🔥 the ones u want most.</p></div><button class="lime sm" id="jar-pull">🎲 pull one out</button></div>
-        <form class="jaradd" id="jar-form"><input id="jar-in" maxlength="80" placeholder="add an idea: thrifting in fishtown, that new ramen spot…" aria-label="add an idea to the jar"><button class="dark sm" id="jar-add">add</button></form>
-        <div class="slips" id="jar-list"></div></section>
+
     </div>
   </main>
   <div class="bottombar sticky" id="mobilebar">
@@ -1731,13 +1738,14 @@ let pendingJar=null;
 function renderJar(){const sec=$('#jarsec');const g=curGroup();const on=document.body.classList.contains('newlook')&&!!g;sec.hidden=!on;if(!on)return;
   const items=g.jar||[];const admin=(g.admins||[]).includes(S.me.id);
   $('#jar-list').innerHTML=items.length?items.map(it=>{const f=(it.fire||[]).includes(S.me.id);return`<div class="slip"><b>${esc(it.text)}</b><div class="sm2"><span>${esc(it.by===S.me.id?'u':person(it.by).name)}</span><span class="sp"></span><button data-jf="${esc(it.id)}" aria-pressed="${f}" aria-label="want this${f?', on':''}">🔥 ${(it.fire||[]).length}</button><button data-jp="${esc(it.id)}">float it</button>${it.by===S.me.id||admin?`<button data-jd="${esc(it.id)}" aria-label="take it out">✕</button>`:''}</div></div>`}).join(''):`<p class="jarempty">the jar's empty. add the stuff u keep saying "we should do that sometime" about.</p>`;
-  $('#jar-pull').hidden=!items.length;
+  $('#jar-pull').hidden=!items.length;if(!items.length)$('#jar-form').hidden=false;
   $('#jar-list').querySelectorAll('[data-jf]').forEach(b=>b.onclick=async()=>{const it=items.find(x=>x.id===b.dataset.jf);const on=!(it.fire||[]).includes(S.me.id);it.fire=on?[...(it.fire||[]),S.me.id]:(it.fire||[]).filter(x=>x!==S.me.id);renderJar();try{await api('g/'+g.id+'/jar/'+it.id,{method:'POST',body:{fire:on}})}catch(e){toast(e.message)}});
   $('#jar-list').querySelectorAll('[data-jd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='sure?';return}g.jar=items.filter(x=>x.id!==b.dataset.jd);renderJar();try{await api('g/'+g.id+'/jar/'+b.dataset.jd,{method:'DELETE'})}catch(e){toast(e.message);sync()}});
   $('#jar-list').querySelectorAll('[data-jp]').forEach(b=>b.onclick=()=>floatFromJar(g,items.find(x=>x.id===b.dataset.jp)));
 }
 function floatFromJar(g,it){if(!it)return;openPlan(null,'idea');pendingJar={g:g.id,id:it.id};$('#p-title').value=it.text;const bf=bestFree(g);if(bf){setDates([bf.k]);}toast(bf?`floating it for ${dayLbl(bf.k)}, the day most of u are free`:'pick a day or a few');}
 $('#jar-pull').onclick=()=>{const g=curGroup();const items=g?.jar||[];if(!items.length)return;const w=items.map(x=>(x.fire||[]).length+1),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,pick=items[0];for(let i=0;i<items.length;i++){r-=w[i];if(r<=0){pick=items[i];break}}toast('🎲 '+pick.text);floatFromJar(g,pick)};
+$('#jar-toggle').onclick=()=>{const f=$('#jar-form');f.hidden=!f.hidden;if(!f.hidden)$('#jar-in').focus()};
 $('#jar-form').addEventListener('submit',async e=>{e.preventDefault();const g=curGroup();const t=$('#jar-in').value.trim();if(!g||!t)return;$('#jar-in').value='';try{const it=await api('g/'+g.id+'/jar',{method:'POST',body:{text:t}});g.jar=[it,...(g.jar||[])];renderJar();toast('in the jar 🫙')}catch(err){toast(err.message)}});
 let homeView='feed',feedF='up';
 const feedOn=()=>document.body.classList.contains('newlook')&&ctx==='home'&&homeView==='feed';
