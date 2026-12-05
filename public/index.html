@@ -653,6 +653,7 @@ body.newlook .lpfoot .bigmark::before{display:none}
 .slips .jarempty{flex:1}
 
 /* phone tab bar: 5 equal columns, everything centered */
+@media(max-width:600px){
 body.newlook .tabbar{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center;align-items:center;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
 body.newlook .tabbar .rico{width:100%;max-width:72px;min-height:54px;padding:4px 0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 body.newlook .tabbar .rico.add{width:56px;height:46px;min-height:46px;border-radius:16px}
@@ -660,6 +661,7 @@ body.newlook .tabbar .rme{width:100%;max-width:72px;height:auto;min-height:54px;
 body.newlook .tabbar .rme .dot{width:28px!important;height:28px!important;font-size:12px}
 body.newlook .tabbar .rme::after{content:"me";font:700 10px Inter,sans-serif}
 body.newlook .tabbar .rme.on{color:#d4ff5a}
+}
 /* settings */
 #setdlg{width:min(980px,calc(100vw - 32px));max-width:none;padding:0;border-radius:28px;background:#1a1424;color:#fbf2f4;border:1px solid #2e2440}
 #setdlg::backdrop{background:rgba(8,3,6,.7);backdrop-filter:blur(3px)}
@@ -1641,7 +1643,7 @@ function renderHero(){
       $('#heroact').innerHTML=`<button class="ghost" id="h-mylink" style="border:1.5px solid rgba(255,255,255,.3)">💬 drop it in the gc</button><button class="lime" id="h-new">+ float a plan</button><span id="h-app" hidden></span>`;
       $('#h-mylink').onclick=()=>openMe(true);$('#h-new').onclick=()=>openPlan(null,'idea')}
   }
-  $('#h-app').onclick=openApp;
+  $('#h-app').onclick=()=>openApp();
   $('#planshead').textContent='the plans';
   $('#bestcard').hidden=!g;
   $('#emptycard').innerHTML=!g&&!S.groups.length?`<div class="card empty"><div><h2>start with ur group chat</h2><p style="margin:0">make a group, copy its invite link, drop it in the chat. friends tap it, sign in with google or their email, done.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="dark" id="e-new">+ new group</button><button id="e-link">share my plans instead</button></div></div>`:'';
