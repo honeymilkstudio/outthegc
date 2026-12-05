@@ -512,6 +512,11 @@ export default async function handle(req: Request): Promise<Response> {
   /* ---------- public bits ---------- */
   if (a === "pushkey" && method === "GET") return json({ key: (await vapid()).publicKey });
 
+  if (a === "plans" && c === "photo" && method === "GET" && ID.test(b || "")) {
+    const img = await s.get(`xp/${b}`, { type: "arrayBuffer" });
+    if (!img) return bad("no photo", 404);
+    return new Response(img, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable" } });
+  }
   if (a === "u" && c === "photo" && method === "GET" && ID.test(b || "")) {
     const img = await s.get(`up/${b}`, { type: "arrayBuffer" });
     if (!img) return bad("no photo", 404);
@@ -891,7 +896,8 @@ export default async function handle(req: Request): Promise<Response> {
         return json(keep);
       }
     } else audience = await cleanAudience(uid, body.audience);
-    const plan = cleanPlan(body, id, owner, audience, prev?.created || Date.now());
+    const plan: any = cleanPlan(body, id, owner, audience, prev?.created || Date.now());
+    plan.photoV = prev?.photoV || 0;
     if (!plan.title) return bad("plans need a name");
     if (!plan.dates.length) return bad("pick a day");
     await s.setJSON(`x/${id}`, plan);
@@ -901,11 +907,24 @@ export default async function handle(req: Request): Promise<Response> {
     if (msg) context.waitUntil(audienceOf(plan).then((who) => notify(who, uid, msg.title, msg.body, msg.locked, plan.audience.groups[0] ? `/g/${plan.audience.groups[0]}` : "/")).catch((e) => console.error(e)));
     return json(plan);
   }
+  if (a === "plans" && b && c === "photo" && method === "POST") {
+    const prev: any = await getJ(`x/${b}`);
+    if (!prev || !(await canSee(uid, prev))) return bad("not found", 404);
+    if (!(await canEdit(uid, prev))) return bad("only the person who made this can change it");
+    if (body.remove === true) { await s.delete(`xp/${b}`); const next = { ...prev, photoV: 0 }; await s.setJSON(`x/${b}`, next); return json(next); }
+    const m = String(body.data || "").match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) return bad("send a jpeg");
+    const bytes = Uint8Array.from(atob(m[1]), (ch) => ch.charCodeAt(0));
+    if (bytes.length > 600_000 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return bad("that photo is too big or not a jpeg");
+    await s.set(`xp/${b}`, bytes.buffer);
+    const next = { ...prev, photoV: Date.now() }; await s.setJSON(`x/${b}`, next);
+    return json(next);
+  }
   if (a === "plans" && b && method === "DELETE") {
     const prev: any = await getJ(`x/${b}`);
     if (!prev) return json({ ok: true });
     if (prev.owner !== uid) return bad("only the person who made this can delete it");
-    await s.delete(`x/${b}`); await reindex(prev, null);
+    await s.delete(`x/${b}`); await s.delete(`xp/${b}`); await reindex(prev, null);
     return json({ ok: true });
   }
 
