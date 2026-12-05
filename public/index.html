@@ -511,6 +511,7 @@ button.outline,.btn.outline{background:transparent;border:2px solid #160b12;colo
 body.newlook.feedon #htitle,body.newlook.gcson #htitle{font-family:Fraunces,Georgia,serif;font-weight:900;font-stretch:normal;font-variation-settings:normal;background:none;-webkit-text-fill-color:currentColor;color:var(--ink);letter-spacing:-.025em;font-size:clamp(36px,5.2vw,64px)}
 body.newlook.feedon #htitle em,body.newlook.gcson #htitle em{font-style:normal;color:var(--lime)}
 body.newlook.feedon .appdeco,body.newlook.gcson .appdeco{display:none!important}
+body.newlook .appdeco .gem{display:none}
 body.newlook #app button,body.newlook #app .btn,body.newlook dialog button{font-family:Inter,Archivo,sans-serif}
 #pf-prev .dot{margin-right:0}
 @media(max-width:860px){.newlook.feedon #app .tabs,.newlook.gcson #app .tabs{display:none}}
@@ -610,7 +611,7 @@ body.newlook .lpfoot .bigmark::before{display:none}
   body.newlook .rail .rgroups{align-items:stretch;gap:3px;overflow:visible}
   body.newlook .rail .rsep{width:auto;margin:6px 6px}
   body.newlook .rsec{display:flex;justify-content:space-between;font:800 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8c7fa0;margin:14px 10px 4px}
-  body.newlook .rail .rme{width:100%;height:auto;min-height:46px;border-radius:14px;display:flex;align-items:center;gap:12px;padding:6px 10px;color:#cbbfdc;font:600 15px Inter,sans-serif}
+  body.newlook .rail .rme{width:100%;height:auto;min-height:46px;border-radius:14px;display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:12px;padding:6px 10px;color:#cbbfdc;font:600 15px Inter,sans-serif}
   body.newlook .rail .rme .dot{width:32px!important;height:32px!important;font-size:13px}
   body.newlook .rail .rme:hover{background:#221a2e;transform:none}
 }
@@ -650,6 +651,15 @@ body.newlook .lpfoot .bigmark::before{display:none}
 .slips{display:flex!important;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 10px;scrollbar-width:thin}
 .slip{flex:0 0 min(260px,78vw);scroll-snap-align:start}
 .slips .jarempty{flex:1}
+
+/* phone tab bar: 5 equal columns, everything centered */
+body.newlook .tabbar{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center;align-items:center;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+body.newlook .tabbar .rico{width:100%;max-width:72px;min-height:54px;padding:4px 0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+body.newlook .tabbar .rico.add{width:56px;height:46px;min-height:46px;border-radius:16px}
+body.newlook .tabbar .rme{width:100%;max-width:72px;height:auto;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;padding:4px 0;color:#9c8fb2}
+body.newlook .tabbar .rme .dot{width:28px!important;height:28px!important;font-size:12px}
+body.newlook .tabbar .rme::after{content:"me";font:700 10px Inter,sans-serif}
+body.newlook .tabbar .rme.on{color:#d4ff5a}
 /* settings */
 #setdlg{width:min(980px,calc(100vw - 32px));max-width:none;padding:0;border-radius:28px;background:#1a1424;color:#fbf2f4;border:1px solid #2e2440}
 #setdlg::backdrop{background:rgba(8,3,6,.7);backdrop-filter:blur(3px)}
@@ -764,7 +774,7 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
         <p class="lede2" id="lede2">everyone taps the days they're free. ideas float, the best day glows, and the plan gets locked in. no more scrolling 200 messages to find the date.</p>
         <div class="herocta lp-only">
           <button class="lime big" type="button" data-auth="new">start planning, it's free</button>
-          <a class="btn white big" href="#app-dl">get the app</a>
+          <button type="button" class="btn white big" id="lp-getapp">get the app</button>
         </div>
         <p class="tiny lp-only">takes 30 seconds · sign in with google or email · no app store needed</p>
         <div class="authwrap" id="authwrap">
@@ -1255,7 +1265,7 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
       <h2>settings</h2>
       <button data-sp="pf"><span class="e">🙂</span>ur profile</button>
       <button data-sp="cal"><span class="e">📅</span>calendar</button>
-      <button data-sp="nt"><span class="e">🔔</span>notifications</button>
+      <button data-sp="nt"><span class="e">📲</span>app + notifications</button>
       <button data-sp="si"><span class="e">🔑</span>signing in</button>
       <button data-sp="pv"><span class="e">🤫</span>privacy + friends</button>
       <button data-sp="ax"><span class="e">👁</span>accessibility</button>
@@ -1278,7 +1288,7 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="lime" id="pf-save">save</button><button class="ghost" id="pf-rm" hidden>remove photo</button><span class="muted" id="pf-msg" role="status"></span></div>
       </div>
       <div class="setpanel" data-p="cal" hidden><h3 class="st">calendar</h3><p class="lead2">get ur plans into the calendar app u already use.</p></div>
-      <div class="setpanel" data-p="nt" hidden><h3 class="st">notifications</h3><p class="lead2">choose what pings u.</p></div>
+      <div class="setpanel" data-p="nt" hidden><h3 class="st">get the app</h3><p class="lead2">put outthegc on ur home screen so it opens like a real app, then turn on pings.</p></div>
       <div class="setpanel" data-p="si" hidden><h3 class="st">signing in</h3><p class="lead2">add google and email so u can always get back in.</p></div>
       <div class="setpanel" data-p="pv" hidden><h3 class="st">privacy + friends</h3><p class="lead2">each plan has its own "who can see this". for surprises, pick "keep it a secret from…" when u make the plan, and that person won't see it anywhere.</p></div>
       <div class="setpanel" data-p="ax" hidden><h3 class="st">accessibility</h3><p class="lead2">these stay on this device.</p>
@@ -1291,6 +1301,20 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
         <div class="sect"><a href="/privacy">privacy</a><a href="/terms">terms</a><a href="/?look=old">switch to the old look</a></div>
       </div>
     </div>
+  </div>
+</dialog>
+
+<!-- get the app (signed out) -->
+<dialog id="gadlg" aria-labelledby="ga-h" style="width:min(440px,calc(100vw - 24px));padding:0;border-radius:26px;background:#1a1424;color:#f3eef8;border:1px solid #2e2440">
+  <div style="padding:22px;display:grid;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h2 id="ga-h" style="margin:0;font:900 26px Fraunces,Georgia,serif">get the app</h2><button class="ghost" id="ga-x" aria-label="Close" style="color:#f3eef8">✕</button></div>
+    <p style="margin:0;color:#cbbfdc">no app store needed. outthegc goes on ur home screen and opens like a real app, with notifications.</p>
+    <div id="ga-ios" hidden><ol class="ios-steps"><li>open <b>outthegc.vercel.app</b> in <b>safari</b></li><li>tap the <b>share</b> button (square with the arrow)</li><li>scroll down, tap <b>add to home screen</b></li><li>open it from ur home screen and sign in</li></ol></div>
+    <div id="ga-ios-other" hidden class="infobox" style="color:#140f1c">on iphone this only works in <b>safari</b>. copy the link and open it there: <b>outthegc.vercel.app</b></div>
+    <div id="ga-android" hidden><button class="lime" id="ga-install" style="width:100%">add outthegc to my home screen</button></div>
+    <div id="ga-other" hidden><ol class="ios-steps"><li>open ur browser menu (⋮ or ⋯)</li><li>tap <b>install app</b> or <b>add to home screen</b></li><li>open it from ur home screen and sign in</li></ol></div>
+    <div id="ga-done" hidden class="infobox" style="color:#140f1c">ur already using the app version ✦</div>
+    <button class="lime" id="ga-start" style="width:100%">start planning, it's free</button>
   </div>
 </dialog>
 <!-- recovery code -->
@@ -2010,7 +2034,7 @@ function pushState(){const sup='serviceWorker' in navigator&&'PushManager' in wi
   $('#push-ios-first').hidden=!iosNeeds;$('#push-unsupported').hidden=sup||iosNeeds;$('#push-ui').hidden=!sup||iosNeeds;
   const on=store.get('pu-push')==='1';$('#push-level').value=S.me.push==='locked'?'locked':'all';$('#push-on').textContent=on?'update':'turn on notifications';$('#push-off').hidden=!on;
   $('#push-state').textContent=on?'on ✦':(sup&&Notification.permission==='denied'?'blocked in ur settings':'')}
-async function openApp(noShow){const sa=isStandalone();$('#inst-done').hidden=!sa;$('#inst-ios').hidden=sa||!isIOS;$('#inst-android').hidden=sa||isIOS||!deferredInstall;$('#inst-other').hidden=sa||isIOS||!!deferredInstall;
+async function openApp(noShow){if(!noShow&&document.body.classList.contains('newlook')&&typeof openSettings==='function')return openSettings('nt');const sa=isStandalone();$('#inst-done').hidden=!sa;$('#inst-ios').hidden=sa||!isIOS;$('#inst-android').hidden=sa||isIOS||!deferredInstall;$('#inst-other').hidden=sa||isIOS||!!deferredInstall;
   pushState();if(!noShow)ad.showModal();
   try{let u=store.get('pu-feed');if(!u){u=(await api('me/feed',{method:'POST',body:{}})).url;store.set('pu-feed',u)}const wc=u.replace(/^https?:/,'webcal:');$('#cal-apple').href=wc;$('#cal-google').href='https://calendar.google.com/calendar/r?cid='+encodeURIComponent(wc);$('#cal-copy').dataset.url=u}catch{}}
 $('#app-x').onclick=()=>ad.close();
@@ -2076,13 +2100,23 @@ function renderVote(){const pl=S.plans.find(p=>p.id===vId);if(!pl){vd.close();re
   const pg=$('#v-ping');if(pg)pg.onclick=async()=>{pg.disabled=true;try{const r=await api('plans/'+pl.id+'/nudge',{method:'POST',body:{}});toast(`pinged ${r.pinged} ✦`);vNudge.wait=12*36e5;renderVote()}catch(e){toast(e.message);pg.disabled=false}};
   const cp=$('#v-copy');if(cp)cp.onclick=async()=>{try{const u=await voteLink(pl);copyText($('#v-msgtxt').textContent+' '+u,'nudge copied. paste it in the gc')}catch(e){toast(e.message)}};
 }
+
+/* get the app sheet (works signed out too) */
+function openGetApp(){const sa=isStandalone(),saf=/^((?!crios|fxios|edgios|chrome|android).)*safari/i.test(navigator.userAgent);
+  $('#ga-done').hidden=!sa;$('#ga-ios').hidden=sa||!isIOS||!saf;$('#ga-ios-other').hidden=sa||!isIOS||saf;$('#ga-android').hidden=sa||isIOS||!deferredInstall;$('#ga-other').hidden=sa||isIOS||!!deferredInstall;
+  $('#ga-start').hidden=!!S.me;$('#gadlg').showModal()}
+$('#ga-x').onclick=()=>$('#gadlg').close();
+$('#gadlg').addEventListener('click',e=>{if(e.target.id==='gadlg')$('#gadlg').close()});
+$('#ga-install').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();const r=await deferredInstall.userChoice;deferredInstall=null;$('#gadlg').close();if(r.outcome==='accepted')toast('outthegc is on ur home screen ✦')};
+$('#ga-start').onclick=()=>{$('#gadlg').close();const b=document.querySelector('.herocta button.lime');b&&b.click()};
+$('#lp-getapp').onclick=openGetApp;
 /* ---------------- settings (new look) ---------------- */
 const sd=$('#setdlg');let setMoved=false,pfPhoto=null,pfDrop=false,pfColor='';
 const PCOLORS=["#ff2e9a","#1fae4b","#7a4dff","#ff7a1a","#1f6bff","#c41fd6","#0f9c9c","#e0476b"];
 function moveSettings(){if(setMoved)return;setMoved=true;
   const ms=[...md.querySelectorAll('.dbody > .sect')],as=[...ad.querySelectorAll('.dbody > .sect')];
   const P=k=>sd.querySelector(`[data-p="${k}"]`);
-  P('cal').append(as[2]);P('nt').append(as[1],as[0]);const h=(x,t)=>{const e=x&&x.querySelector('h3');if(e)e.textContent=t};h(as[0],'put it on ur home screen');h(as[1],'push notifications');h(as[2],'send plans to ur calendar app');
+  P('cal').append(as[2]);P('nt').append(as[0],as[1]);const h=(x,t)=>{const e=x&&x.querySelector('h3');if(e)e.textContent=t};h(as[0],'1. put it on ur home screen');h(as[1],'2. turn on notifications');h(as[2],'send plans to ur calendar app');
   ms.forEach(x=>{if(x.id==='me-ways'||x.classList.contains('pk-only'))P('si').append(x)});
   P('pv').append(ms[0],ms[1]);
   const ab=P('ab');ms.forEach(x=>{if(x.id==='me-owner'||x.querySelector('#me-out'))ab.append(x)});
