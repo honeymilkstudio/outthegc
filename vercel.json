@@ -8,7 +8,7 @@
     },
     {
       "source": "/g/:p*",
-      "destination": "/index.html"
+      "destination": "/api/index?__p=page/g/:p*"
     },
     {
       "source": "/u/:p*",
@@ -40,6 +40,16 @@
           "value": "no-cache"
         }
       ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/lock",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/remind",
+      "schedule": "0 14 * * *"
     }
   ]
 }

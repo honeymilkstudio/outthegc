@@ -518,6 +518,39 @@ body.newlook #app button,body.newlook #app .btn,body.newlook dialog button{font-
 .calplans{margin-top:34px}.cph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.cph h2{margin:0;font:900 28px Fraunces,Georgia,serif;font-stretch:normal;letter-spacing:-.02em}
 .newlook #app .panel > .card:has(#planlist){display:none}
 .newlook .pc .cover{max-height:170px;object-fit:cover}
+
+/* ===== day voting ===== */
+#vdlg{width:min(560px,calc(100vw - 24px));max-width:none;padding:0;border-radius:28px;background:#1a1424;color:#f3eef8;border:1px solid #2e2440;font-family:Inter,Archivo,sans-serif}
+#vdlg::backdrop{background:rgba(8,5,12,.7);backdrop-filter:blur(3px)}
+.vbody{padding:20px 20px 22px;display:grid;gap:12px;max-height:calc(100vh - 40px);overflow-y:auto}
+.vposter{height:170px;border-radius:22px;background:linear-gradient(150deg,#ffb8d9,#c9b0ff 50%,#8fc3ff) center/cover;display:grid;place-items:center;font-size:72px;position:relative}
+.vposter .fwhen{font-size:12px}
+.vx{position:absolute;right:12px;top:12px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:rgba(20,15,28,.75);color:#fff;border:0;font-size:17px}
+.vt{font:900 28px/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:0}
+.vnote{color:#b9acca;font-size:14px;margin:-4px 0 0}
+.vhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.vhead b{font-size:15px}.vhead b span{color:#9c8fb2;font-weight:600;font-size:13px}
+.dl{display:inline-block;background:#3a2440;color:#ffb3df;font-weight:800;font-size:12px;padding:6px 11px;border-radius:999px}
+.vrow{display:grid;grid-template-columns:70px minmax(0,1fr) 26px 64px;gap:10px;align-items:center;background:#221a2e;border-radius:16px;padding:10px 12px;border:0;color:inherit;text-align:left;min-height:58px;width:100%;font:inherit;cursor:pointer}
+.vrow:hover{transform:none;background:#2a2038}
+.vrow.win{box-shadow:inset 0 0 0 1.5px #d4ff5a;background:linear-gradient(90deg,rgba(212,255,90,.14),#221a2e)}
+.vrow.sugg .tk{border-color:#d4ff5a;color:#d4ff5a}
+.vrow .d{font-weight:800;font-size:14px}.vrow .d small{display:block;font-size:11px;color:#a99bbd;font-weight:600}
+.vbar{height:10px;border-radius:99px;background:#2e2440;overflow:hidden}.vbar u{display:block;height:100%;background:linear-gradient(90deg,#7fe39a,#d4ff5a);border-radius:99px;text-decoration:none}
+.vfaces{display:flex;margin-top:6px;min-height:20px}.vfaces .dot{width:20px!important;height:20px!important;font-size:9px;margin-right:-6px;box-shadow:0 0 0 2px #221a2e}
+.vrow b.c{font-size:15px;text-align:right}
+.tk{text-align:center;padding:7px 0;border-radius:999px;font-size:12px;font-weight:800;border:1.5px dashed #3a2e4c;color:#9c8fb2}.tk.on{background:#d4ff5a;color:#140f1c;border-color:#d4ff5a}
+.vnone{border:1.5px solid #2e2440;background:transparent;color:#cbbfdc;border-radius:999px;padding:10px;font-weight:700;font-size:14px}
+.vnone[aria-pressed="true"]{background:#3a2440;color:#ffd1e8;border-color:#3a2440}
+.vhint{font-size:12px;color:#9c8fb2;text-align:center;margin:0}
+.vacts{display:grid;gap:8px}
+.vacts button{width:100%;min-height:48px;font-family:Inter,Archivo,sans-serif}
+.vnudge{background:#221a2e;border-radius:20px;padding:14px;display:grid;gap:8px}
+.vnudge .who{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;background:#1a1424;border-radius:12px;padding:8px 10px}.vnudge .who .s{margin-left:auto;font-size:12px;color:#9c8fb2;font-weight:600}
+.vmsg{background:#2a2038;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.vlocked{background:linear-gradient(150deg,#c7b3ff,#9fd8ef 50%,#ecf59a);color:#140f1c;border-radius:18px;padding:14px;font-weight:700}
+.vbpick{display:flex;gap:6px;flex-wrap:wrap}
+.vbpick button{min-height:36px;padding:6px 12px;font-size:13px;border-radius:999px}
+.vbpick button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 /* settings */
 #setdlg{width:min(980px,calc(100vw - 32px));max-width:none;padding:0;border-radius:28px;background:#1a1424;color:#fbf2f4;border:1px solid #2e2440}
 #setdlg::backdrop{background:rgba(8,3,6,.7);backdrop-filter:blur(3px)}
@@ -960,6 +993,7 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
       <div class="datelist" id="p-dates" style="margin-top:5px"></div>
       <button type="button" class="ghost" id="p-adddate" style="font-size:14px;padding-left:0">+ another option</button>
     </div>
+    <div id="p-vbwrap" hidden><div style="font-weight:600;font-size:14px;margin-bottom:6px">vote by <span class="hint">optional · the top day locks in on its own that night</span></div><div class="vbpick" id="p-vb" role="group" aria-label="vote by"></div></div>
     <div class="whenpick">
       <div class="wl">roughly when</div>
       <div class="chips" id="slot-chips" role="group" aria-label="roughly when"></div>
@@ -1106,6 +1140,9 @@ body.newlook:has(#app:not([hidden])) .tab .ic{background:#2e2440}
 </dialog>
 
 
+
+<!-- which day works? -->
+<dialog id="vdlg" aria-labelledby="v-title"><div class="vbody" id="vbody"></div></dialog>
 <!-- settings (new look) -->
 <dialog id="setdlg" aria-labelledby="set-title">
   <div class="setwrap">
@@ -1426,6 +1463,7 @@ async function sync(){
     G=Object.fromEntries(S.groups.map(g=>[g.id,g]));
     if(ctx!=='home'&&!G[ctx]){ctx='home';history.replaceState(null,'','/');toast("ur not in that group (or it's gone)")}
     loaded=true;notice('');renderAll();
+    if(!window.__vOpened&&qs.get('v')){window.__vOpened=true;const id=qs.get('v');if(S.plans.some(p=>p.id===id))setTimeout(()=>openVote(id),300)}
     $('#needhandle').hidden=!!S.me.handle;
   }catch(e){
     if(e.status===401){TOKEN='';store.set('pu-token',null);started=false;showOut();return}
@@ -1519,10 +1557,12 @@ function planHTML(pl){
   const ppl=[...r.down,...r.maybe];
   const names=ppl.length?`<div class="faces">${ppl.slice(0,6).map(dotHTML).join('')}<span class="t2">${esc(r.down.slice(0,2).map(p=>p.id===S.me.id?'u':p.name).join(', '))}${r.down.length>2?` +${r.down.length-2}`:''}${r.down.length?(locked?' going':' down'):''}${r.maybe.length?`${r.down.length?' · ':''}${r.maybe.length} maybe`:''}</span></div>`:'';
   const fx=locked&&pl.vibe?`<div class="fx" aria-hidden="true">${[8,24,41,57,72,88].map((x,i)=>`<i style="left:${x}%;animation-delay:${-i*1.3}s;animation-duration:${7+i%3}s">${esc(pl.vibe)}</i>`).join('')}</div>`:'';
-  return`<div class="pc ${locked?'locked':'floating'}">${fx}${cover}<span class="kind">${pl.vibe?esc(pl.vibe)+' ':''}${locked?'locked in ✦':'floating idea'}${cd?`<span class="count">${cd}</span>`:''}</span><b class="t">${esc(pl.title)}${locked?'':'?'}</b><div class="meta">${esc(when)}${timeTxt?' · '+esc(timeTxt):''}${esc(where)} · ${esc(isOwner?'u':owner.name)}${locked?' made it':' floated it'}${esc(best)}${esc(ext)}</div>${pl.note?`<div style="margin-top:4px">${esc(pl.note)}</div>`:''}${aud}${reacts}${names}<div class="acts">${tix}${link?`<a class="btn dark sm" href="${esc(link)}" target="_blank" rel="noopener">${esc(linkLabel)}</a>`:''}${!locked&&ed?`<button type="button" class="lime sm" data-lock="${esc(pl.id)}">lock it in</button>`:''}${ed?`<button type="button" class="ghost" data-edit="${esc(pl.id)}" style="font-size:14px">edit</button><button type="button" class="ghost" data-cx="${esc(pl.id)}" style="font-size:14px">cancel it</button>`:''}${delBtn}</div></div>`;
+  const voteBtn=isVote(pl)?`<button type="button" class="lime sm" data-vote="${esc(pl.id)}" style="margin:6px 0 0">🗳 ${votesOf(S.me,pl.id).length?'change my vote':'which day works? vote'}${voteTally(pl).voted?' · '+voteTally(pl).voted+' voted':''}</button>`:'';
+  return`<div class="pc ${locked?'locked':'floating'}">${fx}${cover}<span class="kind">${pl.vibe?esc(pl.vibe)+' ':''}${locked?'locked in ✦':'floating idea'}${cd?`<span class="count">${cd}</span>`:''}</span><b class="t">${esc(pl.title)}${locked?'':'?'}</b><div class="meta">${esc(when)}${timeTxt?' · '+esc(timeTxt):''}${esc(where)} · ${esc(isOwner?'u':owner.name)}${locked?' made it':' floated it'}${esc(best)}${esc(ext)}</div>${pl.note?`<div style="margin-top:4px">${esc(pl.note)}</div>`:''}${aud}${voteBtn}${reacts}${names}<div class="acts">${tix}${link?`<a class="btn dark sm" href="${esc(link)}" target="_blank" rel="noopener">${esc(linkLabel)}</a>`:''}${!locked&&ed?`<button type="button" class="lime sm" data-lock="${esc(pl.id)}">lock it in</button>`:''}${ed?`<button type="button" class="ghost" data-edit="${esc(pl.id)}" style="font-size:14px">edit</button><button type="button" class="ghost" data-cx="${esc(pl.id)}" style="font-size:14px">cancel it</button>`:''}${delBtn}</div></div>`;
 }
 function bindPlans(root){
   root.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>react(b.dataset.react,b.dataset.v));
+  root.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>openVote(b.dataset.vote));
   root.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>joinPlan(b.dataset.join));
   root.querySelectorAll('[data-lock]').forEach(b=>b.onclick=()=>openPlan(S.plans.find(p=>p.id===b.dataset.lock),'locked'));
   root.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='cancel for everyone? tap again';return}setCancelled(b.dataset.cx,true)});
@@ -1574,7 +1614,7 @@ let homeView='feed',feedF='up';
 const feedOn=()=>document.body.classList.contains('newlook')&&ctx==='home'&&homeView==='feed';
 function renderFeed(){
   const up=S.plans.filter(p=>!p.cancelled&&p.dates.some(d=>d>=tkey)),past=S.plans.filter(p=>!p.dates.some(d=>d>=tkey));
-  const chips=[['up','upcoming',up.filter(p=>p.kind!=='idea').length],['ideas','🗳 ideas floating',up.filter(p=>p.kind==='idea').length,'vote'],...S.groups.slice().sort((a,b)=>a.created-b.created).map(g=>['g:'+g.id,(g.emoji?g.emoji+' ':'')+g.name,null]),['past','past',past.length]];
+  const chips=[['up','upcoming',up.filter(p=>p.kind!=='idea').length],(()=>{const nv=up.filter(p=>isVote(p)&&!votesOf(S.me,p.id).length).length;return['ideas',nv?'🗳 needs ur vote':'💡 ideas floating',nv||up.filter(p=>p.kind==='idea').length,nv?'vote':'']})(),...S.groups.slice().sort((a,b)=>a.created-b.created).map(g=>['g:'+g.id,(g.emoji?g.emoji+' ':'')+g.name,null]),['past','past',past.length]];
   if(!chips.some(c=>c[0]===feedF))feedF='up';
   $('#fchips').innerHTML=chips.map(([k,l,n,cl])=>`<button class="fchip ${cl&&n?cl:''}" data-f="${esc(k)}" aria-pressed="${feedF===k}">${esc(l)}${n!=null?` <b>${n}</b>`:''}</button>`).join('');
   $('#fchips').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{feedF=b.dataset.f;renderFeed()});
@@ -1588,25 +1628,28 @@ function planCards(root,list,past){const first=firstDate;
   const card=(pl,i)=>{const r=reactsFor(pl.id),mine=(S.me.reactions||{})[pl.id]||'',isOwner=pl.owner===S.me.id;
     const g=(pl.audience?.groups||[]).map(x=>G[x]).find(Boolean);
     const d=first(pl),dd=parse(d),wk=dd.toLocaleDateString(undefined,{weekday:'short'}).toLowerCase();
-    const when=pl.kind==='idea'&&pl.dates.length>1?`${pl.dates.length} days to pick from`:`${wk} ${dd.getMonth()+1}/${dd.getDate()}${pl.time?' · '+fmtTime(pl.time):pl.slot&&SLOT[pl.slot]?' · '+SLOT[pl.slot]:''}`;
+    const when=pl.kind==='idea'&&pl.dates.length>1?(pl.dates.length<=3?pl.dates.map(dayLbl).join(' · '):`${pl.dates.length} days to pick from`):`${wk} ${dd.getMonth()+1}/${dd.getDate()}${pl.time?' · '+fmtTime(pl.time):pl.slot&&SLOT[pl.slot]?' · '+SLOT[pl.slot]:''}`;
     const img=pl.photoV?`<img src="/api/plans/${esc(pl.id)}/photo?v=${esc(pl.photoV)}" alt="" loading="lazy">`:/^https:\/\//.test(pl.image||'')?`<img src="${esc(pl.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'art',textContent:'${esc(pl.vibe||'✦')}'}))">`:g?.photoV?`<img src="/api/g/${esc(g.id)}/photo?v=${esc(g.photoV)}" alt="" loading="lazy">`:`<div class="art ${['','a2','a3','a4'][i%4]}" aria-hidden="true">${esc(pl.vibe||'✦')}</div>`;
+    const VT=isVote(pl)?voteTally(pl):null,myV=votesOf(S.me,pl.id);
     const going=r.down.slice();if(pl.kind!=='idea'&&!going.some(p=>p.id===pl.owner)&&!r.maybe.concat(r.pass).some(p=>p.id===pl.owner))going.unshift(person(pl.owner));const others=going.filter(p=>p.id!==S.me.id);
     let me;
     if(pl.cancelled)me=`<span class="fme cx solo"><span class="l">cancelled</span></span>`;
+    else if(VT){const vv=everyone().filter(p=>votesOf(p,pl.id).length);me=vv.length?`<span class="fme ${myV.length?'':'n'}">${vv.slice(0,3).map(dotHTML).join('')}<span class="l">${myV.length?'✓ u voted · '+vv.length:'🗳 '+vv.length+' voted'}</span></span>`:`<span class="fme n solo"><span class="l">🗳 vote on the day</span></span>`}
     else if(mine==='down'||(isOwner&&pl.kind!=='idea'))me=`<span class="fme">${[S.me,...others].slice(0,3).map(dotHTML).join('')}<span class="l">ur in${others.length?' · +'+others.length:''}</span></span>`;
     else if(mine==='maybe')me=`<span class="fme m">${[S.me,...others].slice(0,2).map(dotHTML).join('')}<span class="l">u said maybe</span></span>`;
     else if(going.length)me=`<span class="fme n">${going.slice(0,3).map(dotHTML).join('')}<span class="l">${going.length} ${pl.kind==='idea'?'down':'pulling up'}</span></span>`;
     else me=`<span class="fme n solo"><span class="l">${pl.kind==='idea'?'u down?':'who\'s in?'}</span></span>`;
     const sub=[g?g.name:(pl.kind==='mine'?(isOwner?'ur own plans':person(pl.owner).name+"'s plans"):'friends'),pl.location].filter(Boolean).join(' · ');
-    const read=`${going.length} ${pl.kind==='idea'?'down':'pulling up'}${r.maybe.length?' · '+r.maybe.length+' maybe':''}${pl.kind==='idea'?' · idea from '+(isOwner?'u':person(pl.owner).name):''}`;
+    const read=VT?`🗳 which day works?${VT.voted?' · '+dayLbl(VT.top)+' is winning':''}${pl.voteBy?' · vote by '+parse(pl.voteBy).toLocaleDateString(undefined,{weekday:'short'}).toLowerCase():''}`:`${going.length} ${pl.kind==='idea'?'down':'pulling up'}${r.maybe.length?' · '+r.maybe.length+' maybe':''}${pl.kind==='idea'?' · idea from '+(isOwner?'u':person(pl.owner).name):''}`;
     const yes=pl.kind==='idea'?'🔥 down':'🙋 i\'m there';
-    const yn=pl.cancelled||past?'':pl.kind==='mine'&&!isOwner?`<div class="fyn"><button data-fjoin="${esc(pl.id)}">🙋 i'll come</button></div>`:isOwner&&pl.kind!=='idea'?'':`<div class="fyn"><button data-fr="${esc(pl.id)}" data-v="down" aria-pressed="${mine==='down'}">${yes}</button><button class="mb" data-fr="${esc(pl.id)}" data-v="maybe" aria-pressed="${mine==='maybe'}">🤔 maybe</button></div>`;
+    const yn=pl.cancelled||past?'':VT?`<div class="fyn"><button data-fvote="${esc(pl.id)}" aria-pressed="${myV.length>0}">🗳 ${myV.length?'change my vote':'vote on the day'}</button></div>`:pl.kind==='mine'&&!isOwner?`<div class="fyn"><button data-fjoin="${esc(pl.id)}">🙋 i'll come</button></div>`:isOwner&&pl.kind!=='idea'?'':`<div class="fyn"><button data-fr="${esc(pl.id)}" data-v="down" aria-pressed="${mine==='down'}">${yes}</button><button class="mb" data-fr="${esc(pl.id)}" data-v="maybe" aria-pressed="${mine==='maybe'}">🤔 maybe</button></div>`;
     return`<article class="fcard"><button class="fposter" data-open="${esc(pl.id)}" aria-label="${esc(pl.title)}, ${esc(when)}. open it">${img}<span class="fwhen">${esc(when)}</span>${me}</button><div class="ftitle">${esc(pl.title)}${pl.kind==='idea'?'?':''}</div><div class="fsub">${esc(sub)}</div><div class="fread">${esc(read)}</div>${yn}</article>`};
   const flo=past?'':`<button class="ffloat" data-float="1"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><b>float a plan</b><span>or start a "which day works?" and drop it in the gc</span></button>`;
   root.innerHTML=(list.length?list.map(card).join(''):`<p class="fempty">${past?'nothing in the past yet.':'nothing here yet. float something and get the gc going.'}</p>`)+flo;
   root.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{react(b.dataset.fr,b.dataset.v);renderAll()});
   root.querySelectorAll('[data-fjoin]').forEach(b=>b.onclick=()=>joinPlan(b.dataset.fjoin));
-  root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const pl=S.plans.find(p=>p.id===b.dataset.open);if(!pl)return;const d=first(pl);
+  root.querySelectorAll('[data-fvote]').forEach(b=>b.onclick=()=>openVote(b.dataset.fvote));
+  root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{const pl=S.plans.find(p=>p.id===b.dataset.open);if(!pl)return;if(isVote(pl))return openVote(pl.id);const d=first(pl);
     if(feedOn()){const g=(pl.audience?.groups||[]).find(x=>G[x]);homeView='cal';if(g)go(g);else renderAll()}
     sel=d;view=new Date(parse(d).getFullYear(),parse(d).getMonth(),1);renderAll();setTimeout(()=>{const t=$('#daycard');t&&t.scrollIntoView({behavior:'smooth',block:'start'})},60)});
   root.querySelectorAll('[data-float]').forEach(f=>f.onclick=()=>openPlan(null,curGroup()?'idea':'idea'));
@@ -1619,8 +1662,8 @@ function pick(k,jump){sel=k;if(jump){const d=parse(k);view=new Date(d.getFullYea
 
 /* my own doc: free days + reactions */
 function queueSave(){dirty=true;clearTimeout(saveT);saveT=setTimeout(saveMe,500)}
-async function saveMe(){if(saving){queueSave();return}saving=true;const snap=JSON.stringify([S.me.days,S.me.reactions]);
-  try{await api('me',{method:'POST',body:{days:S.me.days,reactions:S.me.reactions}});if(JSON.stringify([S.me.days,S.me.reactions])===snap)dirty=false}catch{toast("didn't save, retrying…");setTimeout(queueSave,3000)}finally{saving=false}}
+async function saveMe(){if(saving){queueSave();return}saving=true;const snap=JSON.stringify([S.me.days,S.me.reactions,S.me.votes]);
+  try{await api('me',{method:'POST',body:{days:S.me.days,reactions:S.me.reactions,votes:S.me.votes||{}}});if(JSON.stringify([S.me.days,S.me.reactions,S.me.votes])===snap)dirty=false}catch{toast("didn't save, retrying…");setTimeout(queueSave,3000)}finally{saving=false}}
 function setMine(k,s){if(k<tkey)return;S.me.days={...(S.me.days||{})};if(s)S.me.days[k]=s;else delete S.me.days[k];if(P[S.me.id])P[S.me.id].days=S.me.days;queueSave();renderCal();renderDay();renderSide()}
 function react(id,v){S.me.reactions={...(S.me.reactions||{})};if(S.me.reactions[id]===v)delete S.me.reactions[id];else S.me.reactions[id]=v;queueSave();renderDay();renderSide()}
 $('#cal').onclick=e=>{const b=e.target.closest('.day');if(!b)return;const k=b.dataset.k;
@@ -1636,7 +1679,7 @@ let pPhoto=null,pPhotoDrop=false;
 function pPhotoPrev(pl){const src=pPhoto||(!pPhotoDrop&&pl?.photoV?`/api/plans/${pl.id}/photo?v=${pl.photoV}`:'');$('#p-photo-prev').innerHTML=src?`<img src="${esc(src)}" alt="cover photo" style="border-radius:16px">`:'';$('#p-photo-rm').hidden=!src}
 const pd=$('#pdlg');let editing=null,kind='idea',vibe='',unf={image:'',location:''},unfT=null,lastUnf='',aud={groups:[],people:[],friends:false,hide:[]},pickPpl=false,pickHide=false;
 const KHINT={idea:"not decided yet. add a few possible days and let people react.",locked:"it's happening. pick the day.",mine:"stuff ur doing anyway. whoever can see it can tap \"i'll come\", and then it turns into a group plan."};
-function setKind(v){kind=v;pd.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===v));$('#k-hint').textContent=KHINT[v];
+function setKind(v){setTimeout(()=>{try{renderVB()}catch{}},0);kind=v;pd.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===v));$('#k-hint').textContent=KHINT[v];
   $('#p-head').textContent=v==='mine'?(editing?'edit ur plans':'add ur own plans'):editing?(v==='locked'?'lock it in':'edit the idea'):(v==='locked'?'lock in plans':'float an idea');
   $('#p-save').textContent=v==='locked'?"it's happening":v==='mine'?'share it':'float it';
   $('#p-dates-label').innerHTML=v==='idea'?'which day(s)? <span class="hint">add a few options if it\'s not decided</span>':'which day';
@@ -1644,7 +1687,16 @@ function setKind(v){kind=v;pd.querySelectorAll('[data-kind]').forEach(b=>b.setAt
   $('#p-adddate').hidden=v!=='idea'}
 pd.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>setKind(b.dataset.kind));
 function setDates(ds){$('#p-dates').innerHTML=ds.map((d,i)=>`<div class="dateopt"><input type="date" required min="${tkey}" value="${esc(d)}" aria-label="Day option ${i+1}">${ds.length>1?`<button type="button" class="ghost" data-rm="${i}" aria-label="Remove this day">✕</button>`:''}</div>`).join('');
-  $('#p-dates').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const v=[...$('#p-dates').querySelectorAll('input')].map(i=>i.value);v.splice(+b.dataset.rm,1);setDates(v)})}
+  $('#p-dates').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const v=[...$('#p-dates').querySelectorAll('input')].map(i=>i.value);v.splice(+b.dataset.rm,1);setDates(v)});renderVB()}
+let pVoteBy='';
+function renderVB(){const ds=[...new Set([...$('#p-dates').querySelectorAll('input')].map(i=>i.value).filter(Boolean))].sort();const show=kind==='idea'&&ds.length>1;$('#p-vbwrap').hidden=!show;if(!show)return;
+  const add=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return key(d)};const opts=[];const lim=ds[0]>tkey?ds[0]:ds[ds.length-1];
+  [[add(1),'tomorrow'],[add(2),parse(add(2)).toLocaleDateString(undefined,{weekday:'short'}).toLowerCase()]].forEach(o=>{if(o[0]<lim)opts.push(o)});
+  const before=parse(lim);before.setDate(before.getDate()-1);const bk=key(before);if(bk>add(2))opts.push([bk,'the day before ('+before.toLocaleDateString(undefined,{weekday:'short'}).toLowerCase()+')']);
+  opts.push(['','no deadline']);if(pVoteBy&&!opts.some(o=>o[0]===pVoteBy))pVoteBy='';
+  $('#p-vb').innerHTML=opts.map(([v,l])=>`<button type="button" data-vb="${v}" aria-pressed="${pVoteBy===v}">${v?'⏰ ':''}${esc(l)}</button>`).join('');
+  $('#p-vb').querySelectorAll('[data-vb]').forEach(b=>b.onclick=()=>{pVoteBy=b.dataset.vb;renderVB()})}
+$('#p-dates').addEventListener('change',renderVB);
 $('#p-adddate').onclick=()=>{const v=[...$('#p-dates').querySelectorAll('input')].map(i=>i.value);if(v.length<7){const last=v[v.length-1]?parse(v[v.length-1]):new Date(today);last.setDate(last.getDate()+1);v.push(key(last));setDates(v)}};
 function renderVibes(){$('#p-vibes').innerHTML=VIBES.map(v=>`<button type="button" data-vibe="${v}" aria-pressed="${vibe===v}" aria-label="${v?'vibe '+v:'no vibe'}">${v||'∅'}</button>`).join('');$('#p-vibes').querySelectorAll('[data-vibe]').forEach(b=>b.onclick=()=>{vibe=b.dataset.vibe;renderVibes()})}
 
@@ -1708,7 +1760,7 @@ function openPlan(pl,k,day){
   editing=pl||null;$('#pform').reset();$('#p-err').hidden=true;
   const d=day||(sel>=tkey?sel:tkey);
   setDates(pl?(pl.dates.filter(x=>x>=tkey).length?pl.dates.filter(x=>x>=tkey):[tkey]):[d]);
-  pPhoto=null;pPhotoDrop=false;pPhotoPrev(pl);
+  pPhoto=null;pPhotoDrop=false;pPhotoPrev(pl);pVoteBy=pl?.voteBy||'';
   $('#p-title').value=pl?pl.title:'';$('#p-title').dataset.auto='0';$('#p-slot').value=pl?pl.slot:'';$('#p-time').value=pl?pl.time:'';$('#p-link').value=pl?pl.link:'';$('#p-note').value=pl?pl.note:'';
   $('#time-other').hidden=true;renderWhen();
   vibe=pl?.vibe||'';renderVibes();unf={image:pl?.image||'',location:pl?.location||''};$('#p-tickets').value=pl?.tickets||'';lastUnf=pl?.link||'';showPreview(null);
@@ -1727,13 +1779,14 @@ $('#pform').onsubmit=async e=>{e.preventDefault();const er=$('#p-err');er.hidden
   const tickets=$('#p-tickets').value.trim();if(tickets&&!/^https:\/\//i.test(tickets)){er.textContent='ticket link has to start with https://';er.hidden=false;return}
   const isOwner=!editing||editing.owner===S.me.id;
   if(isOwner&&!aud.groups.length&&!aud.people.length&&!aud.friends&&kind!=='mine'){er.textContent='pick who this is for: a group, ur friends, or specific people';er.hidden=false;return}
-  const plan={...(editing||{}),id:editing?editing.id:rid(),kind,title:$('#p-title').value.trim(),dates:kind==='idea'?dates:dates.slice(0,1),slot:$('#p-slot').value,time:$('#p-time').value,link,note:$('#p-note').value.trim(),vibe,image:link?unf.image:'',location:unf.location,tickets,audience:aud,cancelled:editing?editing.cancelled:false};
+  const plan={...(editing||{}),id:editing?editing.id:rid(),kind,title:$('#p-title').value.trim(),dates:kind==='idea'?dates:dates.slice(0,1),slot:$('#p-slot').value,time:$('#p-time').value,link,note:$('#p-note').value.trim(),vibe,image:link?unf.image:'',location:unf.location,tickets,audience:aud,cancelled:editing?editing.cancelled:false,voteBy:kind==='idea'&&dates.length>1&&pVoteBy&&pVoteBy<dates[dates.length-1]?pVoteBy:''};
   const nowLocked=kind==='locked'&&(!editing||editing.kind!=='locked');
   const btn=$('#p-save');btn.disabled=true;
   try{let saved=await savePlan(plan);
     if(pPhoto){try{saved=await api('plans/'+saved.id+'/photo',{method:'POST',body:{data:pPhoto}})}catch(e){toast("saved, but the photo didn't upload")}}
     else if(pPhotoDrop&&saved.photoV){try{saved=await api('plans/'+saved.id+'/photo',{method:'POST',body:{remove:true}})}catch{}}
     S.plans=S.plans.filter(p=>p.id!==saved.id).concat(saved);
+    if(!editing&&isVote(saved))setTimeout(()=>openVote(saved.id,true),450);
     if(!editing){S.me.reactions={...(S.me.reactions||{}),[saved.id]:'down'};queueSave()}
     pd.close();pick(saved.dates[0],true);renderSide();toast(kind==='locked'?'locked in ✦':kind==='mine'?(saved.audience.groups.length||saved.audience.people.length||saved.audience.friends?'shared ✦':'saved, only u can see it'):'idea floated');if(nowLocked)confetti()}
   catch(err){er.textContent=err.message;er.hidden=false}finally{btn.disabled=false}};
@@ -1835,6 +1888,55 @@ $('#push-off').onclick=async()=>{try{const reg=await navigator.serviceWorker.rea
 
 $('#p-photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{pPhoto=await toJpeg(f);pPhotoDrop=false;pPhotoPrev(editing)}catch{toast("couldn't read that photo, try another")}e.target.value=''};
 $('#p-photo-rm').onclick=()=>{pPhoto=null;pPhotoDrop=true;pPhotoPrev(editing)};
+
+/* ---------------- which day works? ---------------- */
+const votesOf=(p,id)=>((p&&p.votes)||{})[id]||[];
+const everyone=()=>[...S.people.filter(p=>p.id!==S.me.id),S.me];
+const isVote=pl=>!!pl&&pl.kind==='idea'&&pl.dates.length>1&&!pl.cancelled;
+const dayLbl=k=>{const d=parse(k);return d.toLocaleDateString(undefined,{weekday:'short'}).toLowerCase()+' '+d.getDate()};
+function voteTally(pl){const c={},who={};pl.dates.forEach(d=>{c[d]=0;who[d]=[]});let voted=0;
+  for(const p of everyone()){const v=votesOf(p,pl.id);if(v.length)voted++;v.forEach(d=>{if(d in c){c[d]++;who[d].push(p)}})}
+  const fr=d=>everyone().filter(p=>st(p,d)==='free').length;
+  const top=[...pl.dates].sort((a,b)=>c[b]-c[a]||fr(b)-fr(a)||a.localeCompare(b))[0];return{c,who,voted,top}}
+let vId=null,vNudge=null,vMade=false;const vd=$('#vdlg');
+function openVote(id,justMade){vId=id;vNudge=null;vMade=!!justMade;renderVote();if(!vd.open)vd.showModal()}
+vd.addEventListener('click',e=>{if(e.target===vd)vd.close()});
+async function voteLink(pl){const g=(pl.audience?.groups||[]).find(x=>G[x]);if(!g)return location.origin+'/';const r=await api('g/'+g+'/invite',{method:'POST',body:{}});return r.url+'&v='+pl.id}
+function renderVote(){const pl=S.plans.find(p=>p.id===vId);if(!pl){vd.close();return}
+  const g=(pl.audience?.groups||[]).map(x=>G[x]).find(Boolean),ed=canEdit(pl),mine=votesOf(S.me,pl.id),none=mine[0]==='none',isOwner=pl.owner===S.me.id;
+  const bg=pl.photoV?`background-image:url('/api/plans/${esc(pl.id)}/photo?v=${esc(pl.photoV)}')`:/^https:\/\//.test(pl.image||'')?`background-image:url('${esc(pl.image)}')`:'';
+  let h=`<div class="vposter" style="${bg}">${bg?'':esc(pl.vibe||'✦')}<span class="fwhen">${pl.kind==='idea'?'idea from '+esc(isOwner?'u':person(pl.owner).name):'locked in ✦'}${g?' · '+esc(g.name):''}</span><button class="vx" id="v-x" aria-label="Close">✕</button></div>
+  <h2 class="vt" id="v-title">${esc(pl.title)}${pl.kind==='idea'?'?':''}</h2>${pl.note?`<p class="vnote">${esc(pl.note)}</p>`:''}`;
+  if(!isVote(pl)){h+=`<div class="vlocked">${pl.cancelled?'this one got cancelled':`locked in ✦ ${esc(fmtShort(pl.dates[0]))}${pl.time?' · '+esc(fmtTime(pl.time)):''}`}</div><div class="vacts"><button class="ghost" id="v-done" style="border:1.5px solid #3a2e4c">close</button></div>`;
+    $('#vbody').innerHTML=h;$('#v-x').onclick=$('#v-done').onclick=()=>vd.close();return}
+  const t=voteTally(pl),max=Math.max(1,...Object.values(t.c));
+  const left=pl.voteBy?Math.round((parse(pl.voteBy)-today)/864e5):null;
+  const dl=pl.voteBy?`<span class="dl">⏰ vote by ${esc(parse(pl.voteBy).toLocaleDateString(undefined,{weekday:'short'}).toLowerCase())}${left===0?' · closes tonight':left===1?' · 1 day left':left>1?' · '+left+' days left':''}</span>`:'';
+  h+=`<div class="vhead"><b>which day works? <span>tap all u can do</span></b>${dl}</div>`;
+  h+=pl.dates.map(d=>{const on=mine.includes(d),win=d===t.top&&t.c[d]>0,sugg=!mine.length&&st(S.me,d)==='free';
+    return`<button class="vrow ${win?'win':''} ${sugg?'sugg':''}" data-vd="${d}" aria-pressed="${on}" aria-label="${esc(dayLbl(d))}: ${t.c[d]} vote${t.c[d]===1?'':'s'}${on?', u picked it':''}"><span class="d">${esc(dayLbl(d))}<small>${esc(pl.time?fmtTime(pl.time):SLOT[pl.slot]||'any time')}</small></span><span><span class="vbar" style="display:block"><u style="width:${Math.round(t.c[d]/max*100)}%"></u></span><span class="vfaces">${t.who[d].slice(0,7).map(dotHTML).join('')}</span></span><b class="c">${t.c[d]}</b><span class="tk ${on?'on':''}">${on?'✓ u':sugg?'ur free':'tap'}</span></button>`}).join('');
+  h+=`<button class="vnone" id="v-none" aria-pressed="${none}">😢 none of these work for me</button>`;
+  if(!mine.length&&pl.dates.some(d=>st(S.me,d)==='free'))h+=`<p class="vhint">u marked ${esc(pl.dates.filter(d=>st(S.me,d)==='free').map(dayLbl).join(' + '))} free on ur calendar. tap to vote.</p>`;
+  h+=`<p class="vhint">${t.voted} voted${t.voted?` · ${esc(dayLbl(t.top))} is winning`:''}</p><div class="vacts">`;
+  if(ed&&t.voted)h+=`<button class="lime" id="v-lock">🔒 lock in ${esc(dayLbl(t.top))}</button>`;
+  h+=`<button class="${vMade?'pinkbtn':'ghost'}" id="v-share" style="${vMade?'':'border:1.5px solid #3a2e4c'}">💬 ${vMade?'drop the vote link in the gc':'share the vote link'}</button>`;
+  if(ed)h+=`<button class="ghost" id="v-nudge" style="border:1.5px solid #3a2e4c">👋 nudge who hasn't voted</button>`;
+  h+=`</div>`;
+  if(vNudge){const pend=vNudge.pending.map(x=>({...person(x.id),push:x.push}));const pp=pend.filter(x=>x.push),qq=pend.filter(x=>!x.push);
+    h+=`<div class="vnudge"><b>👋 who hasn't voted</b>${pend.length?pend.map(x=>`<div class="who">${dotHTML(x)}${esc(x.name)}<span class="s">${x.push?'🔔 gets a ping':'no notifications on'}</span></div>`).join(''):'<p class="vhint" style="text-align:left">everyone voted ✦</p>'}
+    ${pp.length?`<button class="pinkbtn" id="v-ping" ${vNudge.wait>0?'disabled':''}>${vNudge.wait>0?'u can nudge again in '+Math.ceil(vNudge.wait/36e5)+'h':'send a ping to '+esc(pp.map(x=>x.name).join(' + '))}</button>`:''}
+    ${pend.length?`<div class="vmsg" id="v-msgtxt">hey ${esc(pend.map(x=>x.handle?'@'+x.handle:x.name).join(', '))}, which day works for ${esc(pl.title)}? ${pl.voteBy?'vote by '+esc(parse(pl.voteBy).toLocaleDateString(undefined,{weekday:'short'}).toLowerCase())+' ':''}🗳</div><button class="ghost" id="v-copy" style="border:1.5px solid #3a2e4c">📋 copy a nudge for the gc</button>`:''}
+    <p class="vhint">1 nudge per plan every 12 hours, so nobody gets spammed</p></div>`}
+  $('#vbody').innerHTML=h;
+  $('#v-x').onclick=()=>vd.close();
+  $('#vbody').querySelectorAll('[data-vd]').forEach(b=>b.onclick=()=>{const d=b.dataset.vd;let v=votesOf(S.me,pl.id).filter(x=>x!=='none');v=v.includes(d)?v.filter(x=>x!==d):[...v,d].sort();S.me.votes={...(S.me.votes||{})};if(v.length)S.me.votes[pl.id]=v;else delete S.me.votes[pl.id];if(P[S.me.id])P[S.me.id].votes=S.me.votes;queueSave();renderVote();renderAll()});
+  $('#v-none').onclick=()=>{S.me.votes={...(S.me.votes||{})};if(none)delete S.me.votes[pl.id];else S.me.votes[pl.id]=['none'];if(P[S.me.id])P[S.me.id].votes=S.me.votes;queueSave();renderVote();renderAll()};
+  const lk=$('#v-lock');if(lk)lk.onclick=async()=>{lk.disabled=true;try{const saved=await api('plans/'+pl.id+'/lock',{method:'POST',body:{date:t.top}});S.plans=S.plans.filter(p=>p.id!==saved.id).concat(saved);vd.close();toast(`locked in ✦ ${dayLbl(t.top)} it is`);try{confetti()}catch{}await sync()}catch(e){toast(e.message);lk.disabled=false}};
+  $('#v-share').onclick=async()=>{try{const u=await voteLink(pl);copyText(`which day works for ${pl.title}? vote here 🗳 ${u}`,'vote link copied. paste it in the gc ✦')}catch(e){toast(e.message)}};
+  const nb=$('#v-nudge');if(nb)nb.onclick=async()=>{nb.disabled=true;try{vNudge=await api('plans/'+pl.id+'/nudge');renderVote();setTimeout(()=>{const n=$('.vnudge');n&&n.scrollIntoView({behavior:'smooth',block:'nearest'})},50)}catch(e){toast(e.message);nb.disabled=false}};
+  const pg=$('#v-ping');if(pg)pg.onclick=async()=>{pg.disabled=true;try{const r=await api('plans/'+pl.id+'/nudge',{method:'POST',body:{}});toast(`pinged ${r.pinged} ✦`);vNudge.wait=12*36e5;renderVote()}catch(e){toast(e.message);pg.disabled=false}};
+  const cp=$('#v-copy');if(cp)cp.onclick=async()=>{try{const u=await voteLink(pl);copyText($('#v-msgtxt').textContent+' '+u,'nudge copied. paste it in the gc')}catch(e){toast(e.message)}};
+}
 /* ---------------- settings (new look) ---------------- */
 const sd=$('#setdlg');let setMoved=false,pfPhoto=null,pfDrop=false,pfColor='';
 const PCOLORS=["#ff2e9a","#1fae4b","#7a4dff","#ff7a1a","#1f6bff","#c41fd6","#0f9c9c","#e0476b"];

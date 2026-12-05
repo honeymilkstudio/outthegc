@@ -116,6 +116,7 @@ async function setHandle(uid: string, h: string) {
 const publicUser = (u: any, visiblePlans?: Set<string>) => ({
   id: u.id, name: u.name, handle: u.handle || "", color: u.color, photoV: u.photoV || 0, days: u.days || {},
   reactions: visiblePlans ? Object.fromEntries(Object.entries(u.reactions || {}).filter(([k]) => visiblePlans.has(k))) : {},
+  votes: visiblePlans ? Object.fromEntries(Object.entries(u.votes || {}).filter(([k]) => visiblePlans.has(k))) : {},
 });
 async function myGroups(uid: string) { return keysUnder(`ug/${uid}/`); }
 async function myFriends(uid: string) { return keysUnder(`uf/${uid}/`); }
@@ -202,6 +203,7 @@ function cleanPlan(b: any, id: string, owner: string, audience: any, created: nu
     cancelled: b.cancelled === true,
     image: typeof b.image === "string" && /^https:\/\/[^\s"'<>]{8,700}$/.test(b.image) ? b.image : "",
     vibe: VIBES.includes(b.vibe) ? b.vibe : "",
+    voteBy: kind === "idea" && dates.length > 1 && typeof b.voteBy === "string" && DATE.test(b.voteBy) ? b.voteBy : "",
     location: str(b.location, 120),
     audience, created, updated: Date.now(),
   };
@@ -243,10 +245,97 @@ async function describe(prev: any, next: any, byName: string) {
   if (next.kind === "mine" && !prev) return { title: where, body: `${n} has plans: ${next.title} · ${d}. wanna come?`, locked: false };
   if (next.kind === "locked" && prev?.kind === "mine") return { title: where, body: `${n} is joining ${next.title} · ${d}. it's a group thing now ✦`, locked: true };
   if (next.kind === "locked" && prev?.kind !== "locked") return { title: where, body: `it's happening ✦ ${next.title} · ${d}${next.tickets ? " · grab tickets" : next.link ? " · rsvp at the link" : ""}`, locked: true };
-  if (!prev && next.kind === "idea") return { title: where, body: `${n} floated an idea: ${next.title}? · ${next.dates.map(shortDate).join(" or ")}`, locked: false };
+  if (!prev && next.kind === "idea") return { title: where, body: next.dates.length > 1 ? `${n} floated ${next.title}: which day works? ${next.dates.map((x: string) => shortDate(x).split(",")[0] + " " + Number(x.slice(8))).join(", ")}${next.voteBy ? " · vote by " + shortDate(next.voteBy).split(",")[0] : ""}` : `${n} floated an idea: ${next.title}? · ${d}`, locked: false };
   return null;
 }
 
+
+/* ---------------- day voting ---------------- */
+const planUrl = (p: any) => p.audience?.groups?.[0] ? `/g/${p.audience.groups[0]}${p.kind === "idea" && p.dates.length > 1 ? "?v=" + p.id : ""}` : "/";
+const dayName = (k: string) => shortDate(k).split(",")[0];
+async function tally(plan: any) {
+  const who = await audienceOf(plan); who.add(plan.owner);
+  const users = (await Promise.all([...who].map((u) => getJ(`u/${u}`)))).filter(Boolean) as any[];
+  const counts: Record<string, number> = {}, free: Record<string, number> = {}, voters: Record<string, string[]> = {};
+  plan.dates.forEach((d: string) => { counts[d] = 0; free[d] = 0; voters[d] = []; });
+  for (const u of users) {
+    const v: string[] = (u.votes || {})[plan.id] || [];
+    for (const d of v) if (d in counts) { counts[d]++; voters[d].push(u.id); }
+    for (const d of plan.dates) if ((u.days || {})[d] === "free") free[d]++;
+  }
+  const order = [...plan.dates].sort((a: string, b: string) => counts[b] - counts[a] || free[b] - free[a] || a.localeCompare(b));
+  return { users, counts, voters, top: order[0], voted: users.filter((u) => ((u.votes || {})[plan.id] || []).length).map((u) => u.id) };
+}
+async function lockPlan(plan: any, day: string, byUid: string, auto: boolean) {
+  const s = store();
+  if (plan.kind !== "idea" || !plan.dates.includes(day)) return plan;
+  const t = await tally(plan);
+  const next = { ...plan, kind: "locked", dates: [day], voteBy: "", updated: Date.now(), lockedFrom: plan.dates };
+  await s.setJSON(`x/${plan.id}`, next); await reindex(plan, next);
+  // the people who picked the winning day are going
+  for (const uid of t.voters[day] || []) {
+    const u: any = await getJ(`u/${uid}`); if (!u) continue;
+    if (!(u.reactions || {})[plan.id]) await s.setJSON(`u/${uid}`, { ...u, reactions: { ...(u.reactions || {}), [plan.id]: "down" } });
+  }
+  const n = (t.counts[day] || 0);
+  const who = await audienceOf(next);
+  await notify(who, auto ? "" : byUid, `🔒 ${dayName(day)} it is!`, `${next.title} is locked in for ${shortDate(day)}${next.slot ? ", " + next.slot : ""}. ${n} voted for it. ur in?`, true, next.audience?.groups?.[0] ? `/g/${next.audience.groups[0]}` : "/");
+  return next;
+}
+async function runCron(kind: string) {
+  const s = store(), now = today(); let n = 0;
+  for (const id of await keysUnder("x/")) {
+    const p: any = await getJ(`x/${id}`);
+    if (!p || p.kind !== "idea" || !p.voteBy || p.cancelled) continue;
+    if (kind === "lock" && p.voteBy <= now) { const t = await tally(p); await lockPlan(p, t.top, "", true); n++; }
+    else if (kind === "remind" && p.voteBy === now && p.remindedFor !== now) {
+      const t = await tally(p);
+      await s.setJSON(`x/${id}`, { ...p, remindedFor: now });
+      const who = await audienceOf(p); t.voted.forEach((v) => who.delete(v));
+      await notify(who, "", "⏰ voting closes tonight", `${p.title}: ${dayName(t.top)} ${Number(t.top.slice(8))} is winning. last call to vote`, false, planUrl(p)); n++;
+    }
+  }
+  return n;
+}
+/* ---------------- link previews for shared links ---------------- */
+let shellCache: { html: string; t: number } | null = null;
+const escH = (v: string) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+async function sharePage(url: URL, gid: string) {
+  if (!shellCache || Date.now() - shellCache.t > 300000) { const r = await fetch(`${url.origin}/index.html`); shellCache = { html: await r.text(), t: Date.now() }; }
+  let html = shellCache.html;
+  const g: any = ID.test(gid) ? await getJ(`g/${gid}`) : null;
+  const okInvite = g && g.inviteHash && (await sha(url.searchParams.get("i") || "")) === g.inviteHash;
+  let title = "", desc = "", img = "";
+  if (g && okInvite) {
+    const gname = `${g.emoji ? g.emoji + " " : ""}${g.name}`;
+    const vid = url.searchParams.get("v") || "";
+    const p: any = ID.test(vid) ? await getJ(`x/${vid}`) : null;
+    if (p && !p.cancelled && (p.audience?.groups || []).includes(gid) && !(p.audience?.hide || []).length) {
+      const t = await tally(p);
+      if (p.kind === "idea" && p.dates.length > 1) {
+        title = `${p.vibe ? p.vibe + " " : ""}${p.title}? · which day works?`;
+        desc = `${p.dates.map((d: string) => dayName(d) + " " + Number(d.slice(8))).join(" · ")} · ${t.voted.length} voted${p.voteBy ? " · vote by " + dayName(p.voteBy) : ""}`;
+      } else {
+        const going = new Set<string>([p.owner]); t.users.forEach((u) => { if ((u.reactions || {})[p.id] === "down") going.add(u.id); });
+        title = `${p.vibe ? p.vibe + " " : ""}${p.title} · ${shortDate(p.dates[0])}`;
+        desc = `${going.size} pulling up · tap to say ur in · ${gname}`;
+      }
+      img = p.photoV ? `${url.origin}/api/plans/${p.id}/photo?v=${p.photoV}` : p.image || "";
+    } else {
+      const names = (await Promise.all(g.members.slice(0, 3).map((m: string) => getJ(`u/${m}`)))).filter(Boolean).map((u: any) => u.name);
+      title = `join ${gname} on outthegc`;
+      desc = `${names.join(", ")}${g.members.length > 3 ? ` +${g.members.length - 3}` : ""} ${g.members.length === 1 ? "is" : "are"} planning here. tap the days ur free.`;
+    }
+    if (!img && g.photoV) img = `${url.origin}/api/g/${g.id}/photo?v=${g.photoV}`;
+  }
+  if (title) {
+    html = html.replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${escH(title)}">`)
+      .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${escH(desc)}">`)
+      .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${escH(url.origin + url.pathname)}">`);
+    if (img) html = html.replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${escH(img)}">`).replace(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${escH(img)}">`).replace(/<meta property="og:image:width"[^>]*>\s*<meta property="og:image:height"[^>]*>/, "");
+  }
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=0, s-maxage=60" } });
+}
 /* ---------------- event link preview ----------------
    Reads only what a page publishes for link previews (Open Graph / Twitter tags) and
    schema.org Event data (what pages publish for search engines). Same thing iMessage or
@@ -476,6 +565,7 @@ async function snapshot(uid: string) {
   const plans = ((await Promise.all([...planIds].map((p) => getJ(`x/${p}`)))).filter(Boolean) as any[])
     .filter((p) => p.dates?.some((d: string) => d >= cutoff))
     .filter((p) => p.owner === uid || !(p.audience?.hide || []).includes(uid)); // surprises stay hidden from the person they're for
+  for (let i = 0; i < plans.length; i++) { const p = plans[i]; if (p.kind === "idea" && p.voteBy && p.voteBy < today() && !p.cancelled) { try { plans[i] = await lockPlan(p, (await tally(p)).top, "", true); } catch (e) { console.error(e); } } }
   const visible = new Set(plans.map((p) => p.id));
   const uids = new Set<string>([uid, ...fids]);
   groups.forEach((g) => g.members.forEach((m: string) => uids.add(m)));
@@ -483,7 +573,7 @@ async function snapshot(uid: string) {
   plans.forEach((p) => { uids.add(p.owner); (p.audience?.people || []).forEach((x: string) => uids.add(x)); });
   const people = (await Promise.all([...uids].map((u) => getJ(`u/${u}`)))).filter(Boolean).map((u: any) => publicUser(u, visible));
   return {
-    me: { id: me.id, name: me.name, handle: me.handle || "", color: me.color, photoV: me.photoV || 0, days: me.days || {}, reactions: me.reactions || {}, push: me.push || "all" },
+    me: { id: me.id, name: me.name, handle: me.handle || "", color: me.color, photoV: me.photoV || 0, days: me.days || {}, reactions: me.reactions || {}, votes: me.votes || {}, push: me.push || "all" },
     groups: groups.map((g) => ({ id: g.id, name: g.name, emoji: g.emoji || "", photoV: g.photoV || 0, members: g.members, admins: g.admins, created: g.created })),
     friends: fids, people, plans,
   };
@@ -512,6 +602,12 @@ export default async function handle(req: Request): Promise<Response> {
   /* ---------- public bits ---------- */
   if (a === "pushkey" && method === "GET") return json({ key: (await vapid()).publicKey });
 
+  if (a === "page" && b === "g" && c && method === "GET") return sharePage(url, c);
+  if (a === "cron" && (b === "lock" || b === "remind") && method === "GET") {
+    const sec = process.env.CRON_SECRET;
+    if (sec && req.headers.get("authorization") !== `Bearer ${sec}`) return bad("nope", 401);
+    return json({ ok: true, n: await runCron(b) });
+  }
   if (a === "plans" && c === "photo" && method === "GET" && ID.test(b || "")) {
     const img = await s.get(`xp/${b}`, { type: "arrayBuffer" });
     if (!img) return bad("no photo", 404);
@@ -736,6 +832,15 @@ export default async function handle(req: Request): Promise<Response> {
       for (const [k, v] of Object.entries(body.reactions).slice(0, 600)) if (ID.test(k) && (v === "down" || v === "maybe" || v === "pass")) out[k] = v as string;
       next.reactions = out;
     }
+    if (body.votes && typeof body.votes === "object") {
+      const out: Record<string, string[]> = {};
+      for (const [k, v] of Object.entries(body.votes).slice(0, 300)) {
+        if (!ID.test(k) || !Array.isArray(v)) continue;
+        const ds = [...new Set((v as unknown[]).filter((d) => typeof d === "string" && (DATE.test(d) || d === "none")))].slice(0, 7) as string[];
+        out[k] = ds.includes("none") ? ["none"] : ds;
+      }
+      next.votes = out;
+    }
     if (["all", "locked", "off"].includes(body.push)) next.push = body.push;
     if (typeof body.color === "string" && COLORS.includes(body.color)) next.color = body.color;
     await s.setJSON(`u/${uid}`, next);
@@ -898,14 +1003,40 @@ export default async function handle(req: Request): Promise<Response> {
     } else audience = await cleanAudience(uid, body.audience);
     const plan: any = cleanPlan(body, id, owner, audience, prev?.created || Date.now());
     plan.photoV = prev?.photoV || 0;
+    if (prev?.nudgedAt) plan.nudgedAt = prev.nudgedAt;
+    if (prev?.remindedFor && prev.remindedFor === plan.voteBy) plan.remindedFor = prev.remindedFor;
     if (!plan.title) return bad("plans need a name");
     if (!plan.dates.length) return bad("pick a day");
     await s.setJSON(`x/${id}`, plan);
     await reindex(prev, plan);
     const me: any = await getJ(`u/${uid}`);
     const msg = await describe(prev, plan, me?.name || "");
-    if (msg) context.waitUntil(audienceOf(plan).then((who) => notify(who, uid, msg.title, msg.body, msg.locked, plan.audience.groups[0] ? `/g/${plan.audience.groups[0]}` : "/")).catch((e) => console.error(e)));
+    if (msg) context.waitUntil(audienceOf(plan).then((who) => notify(who, uid, msg.title, msg.body, msg.locked, planUrl(plan))).catch((e) => console.error(e)));
     return json(plan);
+  }
+  if (a === "plans" && b && (c === "lock" || c === "nudge")) {
+    const prev: any = await getJ(`x/${b}`);
+    if (!prev || !(await canSee(uid, prev))) return bad("not found", 404);
+    if (!(await canEdit(uid, prev))) return bad("only the person who floated it can do that");
+    if (c === "lock" && method === "POST") {
+      if (prev.kind !== "idea") return json(prev);
+      const day = typeof body.date === "string" && prev.dates.includes(body.date) ? body.date : (await tally(prev)).top;
+      return json(await lockPlan(prev, day, uid, false));
+    }
+    const t = await tally(prev);
+    const pending = t.users.filter((u) => u.id !== uid && !t.voted.includes(u.id) && !(prev.audience?.hide || []).includes(u.id));
+    const withPush = new Set<string>();
+    for (const u of pending) if ((await keysUnder(`s/${u.id}/`)).length && u.push !== "off" && u.push !== "locked") withPush.add(u.id);
+    const wait = prev.nudgedAt ? Math.max(0, prev.nudgedAt + 12 * 3600e3 - Date.now()) : 0;
+    if (c === "nudge" && method === "GET") return json({ pending: pending.map((u) => ({ id: u.id, push: withPush.has(u.id) })), wait });
+    if (c === "nudge" && method === "POST") {
+      if (wait > 0) return bad(`u can nudge again in ${Math.ceil(wait / 3600e3)}h`);
+      await s.setJSON(`x/${b}`, { ...prev, nudgedAt: Date.now() });
+      const me: any = await getJ(`u/${uid}`);
+      const days = prev.dates.map((d: string) => dayName(d) + " " + Number(d.slice(8)));
+      await notify(withPush, uid, `${me?.name || "someone"}'s waiting on u 👀`, `which day works for ${prev.title}? ${days.slice(0, -1).join(", ")}${days.length > 1 ? " or " : ""}${days[days.length - 1]}${prev.voteBy ? " · vote by " + dayName(prev.voteBy) : ""}`, false, planUrl(prev));
+      return json({ pinged: withPush.size });
+    }
   }
   if (a === "plans" && b && c === "photo" && method === "POST") {
     const prev: any = await getJ(`x/${b}`);
